@@ -595,8 +595,11 @@ function clean(kept,N=240){const S=hops(kept),all=1+2*S.reduce((a,b)=>a+b,0),c=[
 // Fit that bounce to a drop: hits are 1, 1+2a, 1+2a+2ab... fall times after letting go. null if the footage does not look like it.
 function fitDrop(d,t,curve){const kept=[],gap=k=>t(d.hit[k+1])-t(d.hit[k]);let s=1;d.e.every((q,k)=>{if(k&&(s*s<.04||gap(k)>=gap(k-1)))return false;s*=q;return kept.push(Math.min(q,.9))}); // too small to trust, or a longer flight: we missed a hit
   const S=hops(kept),U=[1];for(const q of S)U.push(U[U.length-1]+2*q);const H=d.hit.slice(0,kept.length+1).map(i=>t(i)),n=H.length,mu=U.slice(0,n).reduce((a,b)=>a+b)/n,mh=H.reduce((a,b)=>a+b)/n;
-  const fall=H.reduce((a,h,k)=>a+(h-mh)*(U[k]-mu),0)/H.reduce((a,_,k)=>a+(U[k]-mu)**2,0),t0=mh-fall*mu,c=clean(kept),len=fall*c.all,dots=curve.map(([i,v])=>[+((i-t0)/len).toFixed(3),v]).filter(q=>q[0]>=0&&q[0]<=1);
-  const off=Math.sqrt(dots.reduce((a,[u,v])=>a+(v-bounce(u,kept))**2,0)/dots.length);return fall>0&&off<.08?{curve:c.curve,len,dots,off}:null}
+  let fall=Math.max(1,H.reduce((a,h,k)=>a+(h-mh)*(U[k]-mu),0)/H.reduce((a,_,k)=>a+(U[k]-mu)**2,0)),t0=mh-fall*mu;const c=clean(kept);
+  // The hits give a first guess. Then line it up with every point, because smoothing moves a hit by a frame or two.
+  const miss=(f,o)=>{const q=curve.filter(([i])=>i>=o&&i<=o+f*c.all);return Math.sqrt(q.reduce((a,[i,v])=>a+(v-bounce((i-o)/f/c.all,kept))**2,0)/q.length)};let off=miss(fall,t0);
+  for(let d=1;d>.02;){const n=[[d,0],[-d,0],[0,d],[0,-d],[d,-d],[-d,d]].map(([a,b])=>[miss(fall+a,t0+b),fall+a,t0+b]).sort((a,b)=>a[0]-b[0])[0];if(n[0]<off-1e-6)[off,fall,t0]=n;else d/=2}
+  const len=fall*c.all,dots=curve.map(([i,v])=>[+((i-t0)/len).toFixed(3),v]).filter(q=>q[0]>=0&&q[0]<=1);return fall>1&&off<.08?{curve:c.curve,len,dots,off}:null}
 // Rebuild a bounce from the time between hits: height goes with time squared. Starts at the top of the first whole bounce; after the last hit we saw, the same loss repeats.
 function fromHits({gaps,e,from},J,name,fps){const keep=e.reduce((a,b)=>a+b)/e.length;
   const kept=e.map(q=>Math.min(q,.9)),c=clean([...kept,keep]),N=Math.ceil(gaps[0]/2*c.all),curve=c.curve;let h=gaps[0]/2;const floor=[h,...gaps.slice(1).map(g=>h+=g)]; // the only thing we timed, so the only dots
