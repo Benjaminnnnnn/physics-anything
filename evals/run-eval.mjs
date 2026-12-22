@@ -80,6 +80,13 @@ async function runSuite2GraderCalibration(browser, server) {
       expectedDefectCodes: [],
     },
     {
+      name: 'known-good-measured-bounce',
+      url: server.urlFor('known-good-measured-bounce'),
+      actions: [{ type: 'click', selector: '#save' }],
+      checkReducedMotion: true,
+      expectedDefectCodes: [],
+    },
+    {
       name: 'flawed-interruptibility-drawer',
       url: server.urlFor('flawed-interruptibility-drawer'),
       actions: [{ type: 'click', selector: '#toggle-btn' }],

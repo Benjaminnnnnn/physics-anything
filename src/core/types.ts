@@ -124,6 +124,7 @@ export interface AnimationRecord {
   rect?: ElementRect;
   transformOrigin?: string;
   timelineType?: 'document' | 'scroll' | 'view';
+  keyframeCount?: number;
 }
 
 export interface VisibilityTransitionRecord {

@@ -300,6 +300,8 @@ export const TELEMETRY_BOOTSTRAP_SCRIPT = `(() => {
         else if (ctor === 'ScrollTimeline') timelineType = 'scroll';
       }
     } catch (_) {}
+    let keyframeCount;
+    try { keyframeCount = effect.getKeyframes().length; } catch (_) {}
     if (!existing) {
       state.animationMap.set(key, {
         id: 'anim-' + (state.animationMap.size + 1),
@@ -320,6 +322,7 @@ export const TELEMETRY_BOOTSTRAP_SCRIPT = `(() => {
         rect: curRect,
         transformOrigin,
         timelineType,
+        keyframeCount,
       });
     } else {
       for (const p of props) {

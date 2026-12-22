@@ -683,7 +683,8 @@ export function analyzeMotion(params: {
       anim.durationMs >= 150 &&
       anim.timelineType !== 'scroll' &&
       anim.timelineType !== 'view' &&
-      (norm === 'linear' || norm === 'ease')
+      // Linear between many keyframes is a curve written out point by point, not constant speed.
+      ((norm === 'linear' && (anim.keyframeCount ?? 0) < 8) || norm === 'ease')
     ) {
       const key = `${anim.targetSelector}|robotic-${norm}`;
       if (seenEasing.has(key)) continue;
