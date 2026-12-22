@@ -73,6 +73,18 @@ await Promise.all([
     assert.equal(await line(), at);
     assert.equal(await p.innerText('#hold'), 'Play');
   }),
+  visit('the agent demo starts when you reach it, and pauses', async (p) => {
+    await p.goto(url);
+    const typed = () => p.$eval('.term', (e) => e.innerText);
+    assert.doesNotMatch(await typed(), /Make/);
+    await p.locator('#demo').scrollIntoViewIfNeeded();
+    await p.waitForFunction(() => /Make the/.test(document.querySelector('.term').innerText));
+    await p.click('#dhold');
+    const now = await typed();
+    await p.waitForTimeout(400);
+    assert.equal(await typed(), now);
+    assert.equal(await p.innerText('#dhold'), 'Play');
+  }),
   visit('the game can be finished', async (p) => {
     await p.goto(url + '#guess');
     for (let i = 0; i < 5; i++) {
@@ -84,6 +96,10 @@ await Promise.all([
   visit('nothing plays by itself with reduced motion', async (p) => {
     await p.goto(url);
     assert.equal(await p.innerText('#hold'), 'Play');
+    // The whole demo is played at once here, so a broken step shows up.
+    await p.waitForSelector('.six .art.in');
+    assert.match(await p.innerText('.term .log'), /Six parts, one bounce/);
+    assert.equal(await p.innerText('#dhold'), 'Replay');
     await p.goto(url + '#ball');
     assert.equal(await p.innerText('#play'), 'Play');
   }, { reducedMotion: 'reduce' }),
