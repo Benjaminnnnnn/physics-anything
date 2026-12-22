@@ -43,7 +43,7 @@ function simplify(points: Key[], eps: number): Key[] {
 }
 
 function keyframes(pose: Material['parts'][number]['pose'], durationMs: number, [tx, ty]: [number, number]): Key[] {
-  const steps = Math.max(60, Math.ceil(durationMs / 8));
+  const steps = Math.max(60, Math.ceil(durationMs / 2));
   const points = Array.from({ length: steps + 1 }, (_, i) => {
     const p = { x: 0, y: 0, r: 0, o: 1, ...pose((i / steps) * durationMs, durationMs) };
     return { u: i / steps, x: p.x * tx, y: -p.y * ty, r: p.r, o: p.o * 20 }; // opacity x20 so eps treats a fade like a few px

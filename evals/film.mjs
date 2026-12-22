@@ -21,6 +21,9 @@ try {
   assert.equal(ball.status, 'saved', ball.message);
   const kept = ball.motion.facts.filter(([k]) => /bounce/i.test(k)).slice(-2).map(([, v]) => parseFloat(v));
   assert.ok(Math.abs(kept[0] - 64) <= 3 && Math.abs(kept[1] - 73) <= 3, `read ${kept.join('% and ')}%, expected 64% and 73%`);
+  // At 30 frames a second the clip never shows the moment of contact, but the motion must have it.
+  const { curve } = ball.motion, up = curve.findIndex((v, i) => i && v > curve[i - 1]);
+  assert.deepEqual([curve[0], curve[up - 1], curve.at(-1)], [1, 0, 0], 'starts at the top, touches the floor on the first hit, ends at rest');
   const css = materialCss(findMaterial('my-ball', motions), { component: 'button', durationMs: 700 });
   assert.match(css, /@keyframes my-ball[\s\S]*100% \{ transform: translate\(0px, 0px\)[\s\S]*prefers-reduced-motion/);
 
