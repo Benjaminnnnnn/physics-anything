@@ -28,6 +28,7 @@ jobs:
       - run: |
           for branch in $(gh pr list --label "autorelease: pending" --json headRefName --jq '.[].headRefName'); do
             gh workflow run ci.yml --ref "$branch"
+            gh workflow run pages.yml --ref "$branch"
           done
         env:
           GH_TOKEN: ${{ github.token }}
