@@ -24,7 +24,8 @@ try {
   const css = materialCss(findMaterial('my-ball', motions), { component: 'button', durationMs: 700 });
   assert.match(css, /@keyframes my-ball[\s\S]*100% \{ transform: translate\(0px, 0px\)[\s\S]*prefers-reduced-motion/);
 
-  assert.equal(doubtful.status, 'unsure', 'a doubtful reading must not be saved');
+  // A blank wall: some systems read a doubtful wobble in it, others nothing at all.
+  assert.ok(['unsure', 'nothing'].includes(doubtful.status), `a doubtful reading was ${doubtful.status}`);
   assert.deepEqual(fs.readdirSync(motions), ['my-ball.json']);
   await assert.rejects(filmMotion(path.join(dir, 'none.mp4')), /no file/);
   await assert.rejects(filmMotion(clip, { name: 'ball' }), /built-in/);
