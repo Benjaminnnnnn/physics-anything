@@ -55,6 +55,7 @@ export {
   sanitizeUntrustedWebString,
   wrapUntrustedTelemetry,
 } from './core/security.js';
+export { filmMotion, findMaterial, savedMotions, type FilmOptions, type FilmResult, type SavedMotion } from './film.js';
 export { launchChromium } from './core/browser.js';
 export { startDemoServer, type DemoServerHandle } from './demo/server.js';
 export { startWebStudioServer, type WebStudioHandle } from './web/server.js';

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
+import { toMaterial } from '../dist/film.js';
 import { MATERIALS, getMaterial, materialCss, materialPrompt } from '../dist/physics/index.js';
 
 test('every material produces valid, bounded CSS on every component it fits', () => {
@@ -48,4 +49,13 @@ test('the package and materials.html give the same CSS', () => {
     for (const component of page.fits(m))
       for (const durationMs of [m.min, m.ms, m.max])
         assert.equal(materialCss(m.id, { component, durationMs }), page.cssFor(m, component, durationMs), `${m.id} on ${component} at ${durationMs} ms`);
+});
+
+test('a saved motion works like a material, and bad files are refused', () => {
+  const saved = { id: 'my-door', name: 'Door', line: 'Closes.', axis: 'x', curve: [1, 0.6, 0.2, 0.05, 0], ms: 500, min: 250, max: 2400, facts: [['Length', '1 s']], read: { clip: 'door.mov' } };
+  const css = materialCss(toMaterial(saved), { component: 'card' });
+  assert.match(css, /0% \{ transform: translate\(60px, 0px\)/);
+  assert.match(css, /100% \{ transform: translate\(0px, 0px\)/);
+  assert.throws(() => toMaterial({ ...saved, id: 'x{}body' }), /not a motion/);
+  assert.throws(() => toMaterial({ ...saved, curve: [1, null] }), /not a motion/);
 });

@@ -1,8 +1,8 @@
 ---
 name: physics-anything
 description: |
-  Turn real-world physics into UI motion. Gives measured CSS keyframes for how real things move (rubber ball, jelly, balloon, dropped book, metronome, steel spring, ball on a ball), and audits, fixes and verifies existing web motion in a live browser.
-  Trigger when: adding or improving an animation, making UI "bounce", "wobble", "swing", "drop", "feel physical", "feel heavy" or "feel alive"; or implementing, auditing or debugging CSS transitions, WAAPI, View Transitions, scroll-driven animation, drawers, modals, menus, reduced motion, layout shift or dropped frames.
+  Turn real-world physics into UI motion. Gives measured CSS keyframes for how real things move (rubber ball, jelly, balloon, dropped book, metronome, steel spring, ball on a ball), turns the user's own video into a reusable motion, and audits, fixes and verifies existing web motion in a live browser.
+  Trigger when: the user gives a video or a real thing as a motion reference; adding or improving an animation, making UI "bounce", "wobble", "swing", "drop", "feel physical", "feel heavy" or "feel alive"; or implementing, auditing or debugging CSS transitions, WAAPI, View Transitions, scroll-driven animation, drawers, modals, menus, reduced motion, layout shift or dropped frames.
   Do NOT trigger for: backend logic, database or API routes, or non-UI scripts.
 ---
 
@@ -30,7 +30,20 @@ description: |
 
 5. **Use it sparingly.** One physical moment on a screen is memorable, five are noise. For plain hovers and fades, use the project's normal easing.
 
-If nothing fits, say so. Do not invent measurements or present a made-up curve as measured.
+If nothing fits, use a video (below) or say so. Do not invent measurements or present a made-up curve as measured.
+
+# Make a motion from a video
+
+For "make it move like this clip". Saved motions live in `motions/` in the user's project, so look there first with `get_physics_motion()`: it lists them next to the built-in materials.
+
+1. **Get the sheet.** `film_motion({ clip: "door.mov" })`, or `npx physics-anything film door.mov` and open the picture it names. If the motion starts late, add `start`.
+2. **Point at the thing.** Pick a frame where it is sharp and read its position off the rulers: `film_motion({ clip: "door.mov", at: [180, 95], frame: 7, name: "door" })`. For something soft, point right on its edge.
+3. **Look at the second sheet before you go on.** The red circle must be on the thing in every frame. If it slips off, point again on a sharper frame, or try another `follow`: `colour` for one bright thing, `patch` for a solid thing, `mover` for something small and fast, `edge` for something soft.
+4. **`unsure` means it was not saved.** Tell the user why, and what to film instead: phone standing still, one object, plain background, slow motion for anything quick. Use `force` only if the circle holds in every frame, and then tell the user the numbers are rough.
+5. **Use it like any material:** `get_physics_motion({ material: "door", component: "card", durationMs: 600 })`. The same motion works on a card, a row or a button at any length. Commit `motions/` so the next person can use it.
+6. **Compare.** Play the result next to the clip and tell the user what differs. The start, rest and rhythm should match. The size and length will not, because interface motion is smaller and shorter.
+
+Only use footage the user made or may use.
 
 ---
 

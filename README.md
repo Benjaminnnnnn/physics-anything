@@ -81,9 +81,22 @@ Every material links to its clip, and says what we could not measure: [where the
 
 ## Film your own
 
-[Open the page](https://benjaminnnnnn.github.io/physics-anything/#film), drop in a clip and click the thing that moves. No footage? It has a sample. The video stays on your computer. (Offline, clone the repo and open `materials.html`. There is nothing to build.)
+**In the browser:** [open the page](https://benjaminnnnnn.github.io/physics-anything/#film), drop in a video and click the thing that moves. No footage? It has a sample. Your video stays on your device.
 
-This part is experimental. It reads clean clips well. On ten real clips it was right about half the time, and it warned us every time it was wrong. We tuned it on those same clips, so yours may do worse. [How we score it](evals/film/README.md).
+**With your agent:** give it a clip and say what should move that way.
+
+> Make the drawer close like the door in door.mov.
+
+It looks at the frames, points at the door, checks what was followed and saves the motion in `motions/`. From then on it works like a built-in material, on any part and at any length. By hand it is:
+
+```bash
+npx playwright install chromium
+npx physics-anything film door.mov                               # a sheet of frames with rulers
+npx physics-anything film door.mov --at 180,95 --name door       # follows it, saves motions/door.json
+npx physics-anything materials door --on card --ms 600
+```
+
+iPhone videos need ffmpeg here. A reading that may be wrong is not saved, and it tells you why. This part is experimental. It reads clean clips well. On ten real clips it was right about half the time, and it warned us every time it was wrong. We tuned it on those same clips, so yours may do worse. Bounces, drops and slides work best. Jelly, pendulums and springs often fail. [How we score it](evals/film/README.md).
 
 ## Audit a site
 

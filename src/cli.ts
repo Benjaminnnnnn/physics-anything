@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { createRequire } from 'node:module';
 import { execFile } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { Command } from 'commander';
 import type {
@@ -15,7 +16,8 @@ import { compareMotion, inspectMotion } from './core/inspector.js';
 import { extractMotion } from './core/extractor.js';
 import { auditSite } from './core/site-auditor.js';
 import { queryMotionGuidelines } from './core/guidelines.js';
-import { MATERIALS, getMaterial, materialCss, materialPrompt } from './physics/index.js';
+import { MATERIALS, materialCss, materialPrompt } from './physics/index.js';
+import { READERS, filmMotion, findMaterial, savedMotions } from './film.js';
 import { getMotionGuidelineById, searchMotionGuidelines } from './core/guidance-registry.js';
 import { getImprovementSummary, markImprovement } from './core/tracker.js';
 import { startDemoServer } from './demo/server.js';
@@ -582,12 +584,12 @@ program
   .action((id: string | undefined, opts) => {
     if (!id) {
       if (opts.json) {
-        console.log(JSON.stringify(MATERIALS, null, 2));
+        console.log(JSON.stringify([...MATERIALS, ...savedMotions()], null, 2));
         return;
       }
       console.log(`\n${c.bold(c.cyan('Physics Anything · Materials'))} ${c.dim('measured from real footage')}`);
       console.log(c.dim('─'.repeat(78)));
-      for (const m of MATERIALS) {
+      for (const m of [...MATERIALS, ...savedMotions()]) {
         console.log(`  ${c.bold(c.cyan(m.id.padEnd(9)))} ${c.white(m.name.padEnd(16))} ${m.job}`);
         console.log(`  ${' '.repeat(26)} ${c.dim(`${m.facts[0][0]}: ${m.facts[0][1]} · fits ${m.fits.join(', ')}`)}`);
       }
@@ -595,9 +597,35 @@ program
       return;
     }
     const options = { component: opts.on, durationMs: opts.ms };
-    const css = materialCss(id, options);
-    if (opts.json) console.log(JSON.stringify({ ...getMaterial(id), css }, null, 2));
-    else console.log(opts.prompt ? materialPrompt(id, options) : css);
+    const material = findMaterial(id);
+    const css = materialCss(material, options);
+    if (opts.json) console.log(JSON.stringify({ ...material, css }, null, 2));
+    else console.log(opts.prompt ? materialPrompt(material, options) : css);
+  });
+
+program
+  .command('film <clip>')
+  .description('Turn a video of a real thing into a motion saved in motions/. Run it once to get a sheet of frames, then again with --at')
+  .option('--at <x,y>', 'The thing to follow, in the pixels shown on the sheet')
+  .option('--frame <n>', 'Frame that --at refers to', Number, 0)
+  .option('--start <seconds>', 'Where to start reading. Five seconds are read', Number, 0)
+  .option('--follow <what>', `Force one way of following: ${READERS.join(', ')}`)
+  .option('--name <name>', 'Name to save it under. Default: the file name')
+  .option('--force', 'Save it even when the reading may be wrong')
+  .option('--json', 'Output strict JSON to stdout')
+  .action(async (clip: string, opts) => {
+    const { sheet, ...result } = await filmMotion(clip, { ...opts, at: opts.at?.split(',').map(Number) });
+    const file = path.join('.physics-anything', 'film', `${path.parse(clip).name}${opts.at ? '-followed' : ''}.jpg`);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, sheet!);
+    if (opts.json) console.log(JSON.stringify({ ...result, sheet: file }, null, 2));
+    else {
+      console.log(`\n${result.message}\n\n  Sheet: ${file} (${result.frames} frames, each ${result.width} x ${result.height})`);
+      if (result.motion) console.log(`  ${result.motion.line}\n${result.motion.facts.map(([k, v]) => `  ${k}: ${v}`).join('\n')}`);
+      if (result.status === 'saved') console.log(`\n  Next: physics-anything materials ${result.motion!.id} --on card`);
+      console.log('');
+    }
+    if (result.status === 'unsure' || result.status === 'nothing') process.exitCode = 2;
   });
 
 program

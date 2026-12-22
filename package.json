@@ -12,6 +12,7 @@
     "dist",
     "guidance",
     "skills",
+    "materials.html",
     "README.md",
     "LICENSE"
   ],
@@ -28,7 +29,7 @@
     "mcp": "node dist/cli.js mcp",
     "clean": "rm -rf dist",
     "test": "node --test tests/*.test.mjs",
-    "test:page": "node evals/page.mjs",
+    "test:page": "node evals/page.mjs && node evals/film.mjs",
     "media": "node scripts/readme-media.mjs",
     "prepare": "node scripts/setup-git.mjs",
     "prepublishOnly": "npm run build && npm test"

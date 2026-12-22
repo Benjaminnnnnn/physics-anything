@@ -64,8 +64,8 @@ export function getMaterial(id: string): Material {
   return m;
 }
 
-function resolve(id: string, options: MaterialOptions) {
-  const m = getMaterial(id);
+function resolve(material: string | Material, options: MaterialOptions) {
+  const m = typeof material === 'string' ? getMaterial(material) : material;
   const kind = (options.component ?? m.fits[0]) as ComponentKind;
   if (!m.fits.includes(kind)) throw new Error(`${m.name} does not suit "${kind}". Use one of: ${m.fits.join(', ')}.`);
   const durationMs = options.durationMs ?? m.ms;
@@ -74,8 +74,8 @@ function resolve(id: string, options: MaterialOptions) {
 }
 
 /** CSS keyframes for a material on a component. Timing is linear because the curve is already in the numbers. */
-export function materialCss(id: string, options: MaterialOptions = {}): string {
-  const { m, component, durationMs } = resolve(id, options);
+export function materialCss(material: string | Material, options: MaterialOptions = {}): string {
+  const { m, component, durationMs } = resolve(material, options);
   const lag = durationMs * (m.stagger ?? 0);
   const each = durationMs * (1 - (m.stagger ?? 0));
   const selectors = m.parts.map((p) => p.selector ?? component.selector);
@@ -97,8 +97,8 @@ export function materialCss(id: string, options: MaterialOptions = {}): string {
 }
 
 /** The same motion as a prompt to paste into a coding agent. */
-export function materialPrompt(id: string, options: MaterialOptions = {}): string {
-  const { m, component, durationMs } = resolve(id, options);
+export function materialPrompt(material: string | Material, options: MaterialOptions = {}): string {
+  const { m, component, durationMs } = resolve(material, options);
   return `Make my ${component.name} move like ${/^[aeiou]/i.test(m.name) ? 'an' : 'a'} ${m.name.toLowerCase()}.
 
 ${m.line}
@@ -107,5 +107,5 @@ Length: ${durationMs} ms${m.loop ? ', looping' : ''}.
 
 Use these keyframes as they are, with linear timing between them (the curve is already in the numbers). Only animate transform and opacity. Turn it off for people who ask for reduced motion.
 
-${materialCss(id, options)}`;
+${materialCss(material, options)}`;
 }

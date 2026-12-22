@@ -39,7 +39,8 @@ import {
   recordImprovementsFromInspection,
 } from '../core/tracker.js';
 import { startDemoServer } from '../demo/server.js';
-import { MATERIALS, getMaterial, materialCss } from '../physics/index.js';
+import { MATERIALS, materialCss } from '../physics/index.js';
+import { READERS, filmMotion, findMaterial, savedMotions } from '../film.js';
 
 const VERSION: string = createRequire(import.meta.url)('../../package.json').version;
 
@@ -128,13 +129,41 @@ export async function runMcpServer(): Promise<void> {
     async ({ material, component, durationMs }) => {
       const reply = (data: unknown) => ({ content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] });
       if (!material) {
-        return reply(MATERIALS.map(({ id, name, line, job, fits, ms, min, max }) => ({ id, name, line, job, fits, ms, min, max })));
+        return reply([...MATERIALS, ...savedMotions()].map(({ id, name, line, job, fits, ms, min, max }) => ({ id, name, line, job, fits, ms, min, max })));
       }
       try {
-        const { name, line, facts, source } = getMaterial(material);
-        return reply({ name, line, measured: facts, source, css: materialCss(material, { component, durationMs }) });
+        const m = findMaterial(material);
+        return reply({ name: m.name, line: m.line, measured: m.facts, how: m.how, source: m.source, css: materialCss(m, { component, durationMs }) });
       } catch (err) {
         return { isError: true, ...reply({ error: err instanceof Error ? err.message : String(err) }) };
+      }
+    }
+  );
+
+  server.tool(
+    'film_motion',
+    'Turn a video of a real thing (a ball bouncing, a door closing) into a reusable motion saved in motions/. Two steps: call with only a clip to see a sheet of frames with pixel rulers, then call again with "at" and "frame" pointing at the moving thing. The second sheet shows a red circle on what was followed: check it stays on the thing in every frame. Readings that may be wrong are not saved. Then use get_physics_motion with the saved id.',
+    {
+      clip: z.string().describe('Path of a video on this computer'),
+      at: z.tuple([z.number(), z.number()]).optional().describe('[x, y] of the thing to follow, in the pixels shown on the sheet'),
+      frame: z.number().optional().describe('Frame number that "at" refers to'),
+      start: z.number().optional().describe('Seconds into the clip to start. Five seconds are read'),
+      follow: z.enum(READERS).optional().describe('Force one way of following it, when the suggested one drifts'),
+      name: z.string().optional().describe('Name to save it under'),
+      force: z.boolean().optional().describe('Save despite a warning. Only after checking the circle on the sheet'),
+    },
+    async ({ clip, ...options }) => {
+      try {
+        const { sheet, motion, ...result } = await filmMotion(clip, options);
+        const { curve: _curve, ...shown } = motion ?? {};
+        return {
+          content: [
+            { type: 'text' as const, text: JSON.stringify({ ...result, motion: motion && shown }, null, 2) },
+            { type: 'image' as const, data: sheet!.toString('base64'), mimeType: 'image/jpeg' },
+          ],
+        };
+      } catch (err) {
+        return { isError: true, content: [{ type: 'text' as const, text: err instanceof Error ? err.message : String(err) }] };
       }
     }
   );
