@@ -21,7 +21,10 @@ async function stage(browser, width, height, html, css = '') {
   await page.evaluate(({ html, css }) => {
     stopAll();
     document.head.insertAdjacentHTML('beforeend', `<style>html,body{margin:0;height:100%;overflow:hidden;background:var(--table)}.sheet,pre{aspect-ratio:auto!important;height:auto!important;min-height:0!important;max-height:none!important;border-radius:0}${css}</style>`);
+    const shading = document.querySelector('body > svg:has(defs)');
     document.body.innerHTML = html;
+    document.body.append(shading);
+    document.querySelectorAll('.toast:empty').forEach((e) => (e.innerHTML = TOAST()));
     return document.fonts.ready;
   }, { html, css });
   return page;
@@ -30,7 +33,7 @@ async function stage(browser, width, height, html, css = '') {
 async function gif(page, name, frames, draw) {
   const file = path.join(out, name);
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(1000 / STEP), '-i', '-', '-vf', 'split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle', file], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(1000 / STEP), '-i', '-', '-vf', 'split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle', file], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = new Promise((ok, no) => ff.on('error', no).on('close', (code) => (code ? no(new Error(`ffmpeg failed on ${name}`)) : ok())));
   for (let i = 0; i < frames; i++) {
     await page.evaluate(draw, i);
@@ -47,13 +50,13 @@ const HERO = { w: 1080, h: 430 };
 const heroHtml = `<div class="hero">
   <section><h2><i>1</i>Film it</h2><div class="sheet"><img id="clip"><svg id="dots" viewBox="0 0 320 300"></svg></div></section>
   <section><h2><i>2</i>Measure it</h2><div class="sheet"><svg id="curve" viewBox="0 0 320 300"></svg></div></section>
-  <section><h2><i>3</i>Ship it</h2><div class="sheet"><div class="app-bar"></div><div class="app-line"></div><div class="app-line s"></div><div id="card" class="u-card">Changes saved</div></div></section></div>`;
+  <section><h2><i>3</i>Ship it</h2><div class="sheet"><div class="app-bar"></div><div class="app-line"></div><div class="app-line s"></div><div id="card" class="u-card toast"></div></div></section></div>`;
 const heroCss = `.hero{display:grid;grid-template:minmax(0,1fr)/repeat(3,1fr);gap:20px;padding:26px;height:100%;box-sizing:border-box}
   .hero section{display:grid;grid-template-rows:auto minmax(0,1fr);gap:14px;min-width:0}.hero h2{margin:0;font-size:25px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;color:var(--ink)}
   .hero h2 i{font-style:normal;font-size:15px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;letter-spacing:0}
   .hero .sheet{position:relative;overflow:hidden;background:var(--paper);border-radius:6px;box-shadow:0 1px 2px #1b1f2426,0 8px 22px -10px #1b1f2440}
   .hero .sheet>svg,.hero .sheet>img{position:absolute;inset:0;width:100%;height:100%}.hero img{object-fit:cover;object-position:42% 50%}
-  .hero text{font:600 14px var(--font)}#card{position:absolute;left:50%;top:0;width:200px;margin-left:-100px;box-sizing:border-box;font-size:17px;background:var(--blue-t)}
+  .hero text{font:600 14px var(--font)}#card{position:absolute;left:50%;top:0;width:248px;margin-left:-124px;box-sizing:border-box;font-size:15.5px}
   .app-bar{position:absolute;inset:auto 24px 24px;height:12px;border-radius:6px;background:var(--line)}.app-line{display:none}`;
 
 async function heroStage(browser) {
@@ -116,10 +119,10 @@ const scenes = {
 
   async 'before-after'(browser) {
     const page = await stage(browser, 880, 300,
-      `<div class="ba"><section><h2>Default <code>ease</code></h2><div class="sheet"><div class="u-card grey">Changes saved</div></div></section><section><h2>Rubber ball</h2><div class="sheet"><div class="u-card notice">Changes saved</div></div></section></div>`,
+      `<div class="ba"><section><h2>Default <code>ease</code></h2><div class="sheet"><div class="u-card toast plain"></div></div></section><section><h2>Rubber ball</h2><div class="sheet"><div class="u-card toast notice"></div></div></section></div>`,
       `.ba{display:grid;grid-template:minmax(0,1fr)/1fr 1fr;gap:20px;padding:22px;height:100%;box-sizing:border-box}.ba section{display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}.ba h2{margin:0;font-size:22px;letter-spacing:-.02em}.ba code{font:600 20px var(--mono)}
        .ba .sheet{position:relative;background:var(--paper);border-radius:6px;display:grid;place-items:end center;padding-bottom:44px;box-shadow:0 1px 2px #1b1f2426,0 8px 22px -10px #1b1f2440}.ba .sheet:after{content:"";position:absolute;inset:auto 15% 43px;border-bottom:1.5px solid var(--line2)}
-       .ba .u-card{width:200px;font-size:17px}.ba .grey{background:#eef0f3;border-color:#77818d;color:#4b535d;animation:plain 900ms ease both}@keyframes plain{from{transform:translate(0,-110px)}}
+       .ba .u-card{width:250px;font-size:16px}.ba .plain{animation:plain 900ms ease both}@keyframes plain{from{transform:translate(0,-110px)}}
        ${materialCss('ball', { component: 'card', durationMs: 900 })}`);
     await page.evaluate(() => { const a = document.getAnimations(); a.forEach((q) => q.pause()); window.draw = (i) => a.forEach((q) => (q.currentTime = Math.max(0, i - 6) * 30)); });
     await gif(page, 'before-after.gif', 62, (i) => window.draw(i));
@@ -128,9 +131,9 @@ const scenes = {
   async agent(browser) {
     const css = materialCss('ball', { component: 'card', durationMs: 900 });
     const page = await stage(browser, 880, 400,
-      `<div class="ag"><pre id="term"></pre><div class="sheet"><div class="mock"><i></i><i></i><i></i></div><div class="u-card notice">Changes saved</div></div></div>`,
+      `<div class="ag"><pre id="term"></pre><div class="sheet"><div class="mock"><i></i><i></i><i></i></div><div class="u-card toast notice"></div></div></div>`,
       `.ag{display:grid;grid-template:minmax(0,1fr)/1.35fr 1fr;height:100%}.ag pre{margin:0;padding:24px;background:#14181d;color:#d5dbe3;font:14px/1.6 var(--mono);white-space:pre-wrap;overflow:hidden}.ag pre b{color:#fff;font-weight:600}.ag pre em{font-style:normal;color:#8fb2ff}.ag pre s{text-decoration:none;color:#8d97a3}
-       .ag .sheet{position:relative;background:var(--paper);display:grid;place-items:end center;padding-bottom:70px}.ag .u-card{width:190px;font-size:16px}.mock{position:absolute;inset:24px 24px auto;display:grid;gap:12px}.mock i{height:12px;border-radius:6px;background:var(--line);width:60%}.mock i+i{width:90%}.mock i+i+i{width:75%}
+       .ag .sheet{position:relative;background:var(--paper);display:grid;place-items:end center;padding-bottom:70px}.ag .u-card{width:240px;font-size:15px}.mock{position:absolute;inset:24px 24px auto;display:grid;gap:12px}.mock i{height:12px;border-radius:6px;background:var(--line);width:60%}.mock i+i{width:90%}.mock i+i+i{width:75%}
        ${css}`);
     await page.evaluate((css) => {
       const a = document.getAnimations(), term = document.querySelector('#term'), card = document.querySelector('.notice');
@@ -151,7 +154,7 @@ const scenes = {
 for (const m of MATERIALS)
   scenes[m.id] = async (browser) => {
     const page = await stage(browser, 440, 230, '<div class="tile-1"><div id="cam"></div><div class="ui" id="ui"></div></div>',
-      `.tile-1{display:grid;grid-template-columns:1fr 1fr;height:100%;background:var(--paper)}#cam{padding:16px;min-width:0;min-height:0}#cam svg{width:100%;height:198px;display:block;overflow:visible}.tile-1 .ui{position:relative;inset:auto;border-left:1.5px dashed var(--line)}.tile-1 .u-card{min-width:0}.tile-1 .u-row{gap:5px}.tile-1 .u-row div{width:30px;height:30px}`);
+      `.tile-1{display:grid;grid-template-columns:1fr 1fr;height:100%;background:var(--paper)}#cam{padding:16px;min-width:0;min-height:0}#cam svg{width:100%;height:198px;display:block;overflow:visible}.tile-1 .ui{position:relative;inset:auto;border-left:1.5px dashed var(--line)}.tile-1 .hold{zoom:.78}`);
     const frames = await page.evaluate((id) => {
       const m = find(id), c = cam(m), rest = m.loop ? 0 : 480, period = m.ms + rest;
       document.querySelector('#cam').innerHTML = c.svg;
