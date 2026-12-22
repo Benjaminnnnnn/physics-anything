@@ -22,7 +22,7 @@ Ask an agent for "a nice bounce" and it guesses a curve. physics-anything gives 
 
 ## Install
 
-**Claude Code**, skill and tools together:
+**Claude Code**, skills and tools together:
 
 ```bash
 /plugin install physics-anything --marketplace Benjaminnnnnn/physics-anything
@@ -34,7 +34,17 @@ Ask an agent for "a nice bounce" and it guesses a curve. physics-anything gives 
 { "mcpServers": { "physics-anything": { "command": "npx", "args": ["-y", "physics-anything", "mcp"] } } }
 ```
 
+**Only the skills**, for any agent that reads them: `npx skills add Benjaminnnnnn/physics-anything`
+
 **Only the terminal:** `npx physics-anything materials`
+
+### Skills
+
+| Skill | Say something like |
+| --- | --- |
+| [`physics-motion`](skills/physics-motion/SKILL.md) | "Make the saved notice land like a rubber ball" |
+| [`physics-film`](skills/physics-film/SKILL.md) | "Make the drawer close like the door in door.mov" |
+| [`physics-audit`](skills/physics-audit/SKILL.md) | "Find out why this menu stutters, and fix it" |
 
 ## Use it
 

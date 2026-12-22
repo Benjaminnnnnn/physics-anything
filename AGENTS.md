@@ -1,6 +1,6 @@
 # Rules for coding agents
 
-physics-anything turns measured real-world physics into UI motion: a CLI, an MCP server, a skill and a web studio.
+physics-anything turns measured real-world physics into UI motion: a CLI, an MCP server, agent skills and a web studio.
 
 ## Git: always
 
@@ -32,7 +32,7 @@ npm run eval            # when you touch src/core. About a minute. Run it alone:
 | `web/` | React studio, served by `src/web/server.ts` |
 | `materials.html` | The website. One file, opens without a build. `.github/workflows/pages.yml` publishes it |
 | `guidance/rules/` | Versioned motion guidelines, one JSON file each |
-| `skills/physics-anything/` | The skill agents load |
+| `skills/` | What agents load. One job per skill, and the folder name must match its `name`. `npm test` checks that every tool, rule and option they mention exists |
 | `evals/` | Checks against pages and clips with known answers |
 | `assets/`, `scripts/readme-media.mjs` | README pictures and the script that records them |
 
