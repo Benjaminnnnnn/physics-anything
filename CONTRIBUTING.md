@@ -35,7 +35,7 @@ Wanted: sponge or foam, a ruler on a table edge (240 frames a second), a spinnin
 
 ## Releases
 
-Nobody writes a changelog or picks a version by hand. Each merge to `main` updates one open pull request, "chore(main): release ...", with the next version and what changed. Merge it when you want to ship. That tags the version and publishes the GitHub release.
+Nobody writes a changelog or picks a version by hand. Each merge to `main` updates one open pull request, "chore(main): release ...", with the next version and what changed. Merge it when you want to ship. That tags the version and publishes the GitHub release. If GitHub says it is blocked, close and reopen it: checks do not start by themselves on a pull request a workflow opened.
 
 - `fix` raises the last number, `feat` the middle one. `docs`, `ci`, `chore` and the like do not cause a release.
 - npm: publish the first version by hand (`npm publish --access public`). Then on npmjs.com, add this repo and `release.yml` as a trusted publisher for the package, and run `gh variable set NPM_PUBLISH --body true`. Later releases publish themselves, with no token stored.
