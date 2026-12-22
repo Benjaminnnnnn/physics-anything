@@ -154,7 +154,7 @@ const scenes = {
 for (const m of MATERIALS)
   scenes[m.id] = async (browser) => {
     const page = await stage(browser, 440, 230, '<div class="tile-1"><div id="cam"></div><div class="ui" id="ui"></div></div>',
-      `.tile-1{display:grid;grid-template-columns:1fr 1fr;height:100%;background:var(--paper)}#cam{padding:16px;min-width:0;min-height:0}#cam svg{width:100%;height:198px;display:block;overflow:visible}.tile-1 .ui{position:relative;inset:auto;border-left:1.5px dashed var(--line)}.tile-1 .hold{zoom:.78}`);
+      `.tile-1{display:grid;grid-template-columns:1fr 1fr;height:100%;background:#f1f2f4}#cam{padding:16px;min-width:0;min-height:0}#cam svg{width:100%;height:198px;display:block;overflow:visible}.tile-1 .ui{position:relative;inset:auto}.tile-1 .hold{zoom:.74}`);
     const frames = await page.evaluate((id) => {
       const m = find(id), c = cam(m), rest = m.loop ? 0 : 480, period = m.ms + rest;
       document.querySelector('#cam').innerHTML = c.svg;
