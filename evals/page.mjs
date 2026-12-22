@@ -79,7 +79,12 @@ await Promise.all([
       for (const view of ['all', 'ball', 'stack', 'guess', 'film', 'use']) {
         await p.setViewportSize({ width, height: 800 });
         await p.goto(`${url}#${view}`);
-        assert.ok((await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `#${view} is too wide at ${width} px`);
+        await p.evaluate(() => new Promise(requestAnimationFrame)); // let the view change
+        // Also with a wider font, because the same text takes more room on some systems.
+        for (const font of ['', 'Verdana, "DejaVu Sans"']) {
+          await p.evaluate((f) => document.documentElement.style.setProperty('--font', f || null), font);
+          assert.ok((await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `#${view} is too wide at ${width} px ${font}`);
+        }
       }
   }),
 ]);

@@ -234,7 +234,7 @@ a.item{color:inherit;text-decoration:none}a.item[aria-current]{color:#fff}
 .screen .err{color:#ffb4a8!important}
 @media (max-width:1120px){.wall{grid-template-columns:repeat(2,minmax(0,1fr))}.film{grid-template-columns:1fr}}
 @media (max-width:760px){
- .ways section{grid-template-columns:1fr;gap:12px;padding:18px 16px}.nav a{padding:0 9px}
+ .ways section{grid-template-columns:1fr;gap:12px;padding:18px 16px}.nav{width:calc(100% + 16px);overflow-x:auto;scrollbar-width:none}.nav a{padding:0 9px;flex:none}
  .wide .top{height:auto;position:static}.top .away{order:2}.page{padding:24px 16px 56px}
  .wall{grid-auto-rows:220px;gap:12px}.wall .tile .cap{padding:0 12px 12px}
  .wall .tile:not(.broad):not(.tall) .pic{grid-template-columns:1fr}.wall .tile:not(.broad):not(.tall) .pic .cam{display:none}.tile:not(.broad):not(.tall) .ui{border-left:0}
@@ -482,7 +482,7 @@ function deal(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCod
 function quizState(){const s=store('guess')||{all:{},streak:0},d=day();if(s.day!=d){s.day=d;s.got=[]}return{...s,right:s.got.filter(g=>g[0]==g[1]).length,done:s.got.length>=5}}
 function quiz(practice){let s=quizState(),got=practice?[]:s.got,set5=deal(practice||s.day),raf=0;const nm=id=>OPTS.find(o=>o[0]==id)[1];
   const save=()=>{const q={day:s.day,got:s.got,all:s.all,streak:s.streak,last:s.last};store('guess',q)};
-  const ask=()=>{const k=got.length;if(k>=5)return over();const id=set5[k],D=700;
+  const ask=()=>{stopAll();const k=got.length;if(k>=5)return over();const id=set5[k],D=700;
     $('#view').innerHTML=`<main class="page"><div class="quiz"><h1>What is this row made of?</h1><p>Every move lasts 0.7 seconds. Go by how it feels.</p><ol class="bar5" aria-label="Move ${k+1} of 5">${set5.map((_,i)=>`<li class="${i<k?got[i][0]==got[i][1]?'y':'n':i==k?'c':''}"></li>`).join('')}</ol><div class="stage grey"><div class="ui" id="ui"></div></div><div class="ctl" style="margin-top:14px"><button class="btn main" id="again">Play again</button></div><div class="picks">${OPTS.map(o=>`<button class="btn" data-o="${o[0]}">${o[1]}</button>`).join('')}</div><div class="say2" aria-live="polite" id="fb"></div></div></main>`;
     const play=()=>{rig($('#ui'),{id},'row',D).forEach(a=>a.play())};$('#again').onclick=play;const w=setTimeout(play,350);stopAll=()=>clearTimeout(w);if(!practice&&k==0||k>0)$('#again').focus({preventScroll:true});
     $$('.picks .btn').forEach(b=>b.onclick=()=>{const p=b.dataset.o;got.push([id,p]);const a=s.all[id]||(s.all[id]={});a[p]=(a[p]||0)+1;if(!practice&&got.length==5){const y=new Date();y.setDate(y.getDate()-1);s.streak=s.last==day(y)?(s.streak||0)+1:1;s.last=s.day}save();
@@ -509,7 +509,10 @@ const FW=360,FPS=30,SECS=5;
 async function videoFrames(v,start,secs,tick){
   const ev=(n,f)=>new Promise((y,x)=>{const t=setTimeout(()=>x(new Error('slow')),8000);v.addEventListener(n,()=>{clearTimeout(t);y()},{once:true});f&&f()});
   const k=FW/Math.max(v.videoWidth,v.videoHeight),w=Math.round(v.videoWidth*k),h=Math.round(v.videoHeight*k),n=Math.floor(Math.min(secs,v.duration-start)*FPS),o=[],c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});
-  for(let i=0;i<n;i++){const at=Math.min(v.duration-.001,start+(i+.5)/FPS);if(Math.abs(v.currentTime-at)>1e-4)await ev('seeked',()=>v.currentTime=at);g.drawImage(v,0,0,w,h);o.push(g.getImageData(0,0,w,h));if(i%6==0&&tick(i/n)===false)return null}
+  // "seeked" can come before the new picture is ready to draw, so also wait for the picture. It never comes when two samples share a frame, hence the limit.
+  const go=async at=>{const shown=v.requestVideoFrameCallback&&new Promise(y=>v.requestVideoFrameCallback(y));await ev('seeked',()=>v.currentTime=at);if(shown)await Promise.race([shown,new Promise(y=>setTimeout(y,150))])};
+  if(v.seeking)await ev('seeked');
+  for(let i=0;i<n;i++){const at=Math.min(v.duration-.001,start+(i+.5)/FPS);if(Math.abs(v.currentTime-at)>1e-4)await go(at);g.drawImage(v,0,0,w,h);o.push(g.getImageData(0,0,w,h));if(i%6==0&&tick(i/n)===false)return null}
   return{w,h,frames:o}}
 const READ=[['colour','Follow the colour','Best for one thing in a colour of its own.'],['patch','Follow the spot','Best for solid things that move as one piece.'],['mover','Follow what moves','Best for small or fast things in front of a still background.'],['edge','Follow the edge','Best for soft things that bulge, dip or ripple.']];
 // Smooth, long and big enough to be a real motion? Lower is better.

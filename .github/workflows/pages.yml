@@ -23,7 +23,7 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install chromium
       - run: npm run build:server
       - run: npm run test:page
       - run: mkdir _site && cp materials.html _site/index.html && cp assets/social-preview.png _site/
