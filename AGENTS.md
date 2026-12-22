@@ -9,6 +9,7 @@ physics-anything turns measured real-world physics into UI motion: a CLI, an MCP
 3. **Work on a branch**, named `type/short-topic`. Open a pull request; it is squashed into one commit whose message is the PR title.
 4. **Never skip the hooks** (`--no-verify`, or changing `core.hooksPath`). If a hook refuses, fix what it says. CI runs the same check.
 5. One topic per pull request. Fill in `.github/PULL_REQUEST_TEMPLATE.md`, including what you did not check.
+6. Never edit `CHANGELOG.md` or a version number. The release workflow writes both from the commit messages.
 
 ## Before you say it is done
 
