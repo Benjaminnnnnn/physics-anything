@@ -509,7 +509,10 @@ const FW=360,FPS=30,SECS=5;
 async function videoFrames(v,start,secs,tick){
   const ev=(n,f)=>new Promise((y,x)=>{const t=setTimeout(()=>x(new Error('slow')),8000);v.addEventListener(n,()=>{clearTimeout(t);y()},{once:true});f&&f()});
   const k=FW/Math.max(v.videoWidth,v.videoHeight),w=Math.round(v.videoWidth*k),h=Math.round(v.videoHeight*k),n=Math.floor(Math.min(secs,v.duration-start)*FPS),o=[],c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});
-  for(let i=0;i<n;i++){const at=Math.min(v.duration-.001,start+(i+.5)/FPS);if(Math.abs(v.currentTime-at)>1e-4)await ev('seeked',()=>v.currentTime=at);g.drawImage(v,0,0,w,h);o.push(g.getImageData(0,0,w,h));if(i%6==0&&tick(i/n)===false)return null}
+  // "seeked" can come before the new picture is ready to draw, so also wait for the picture. It never comes when two samples share a frame, hence the limit.
+  const go=async at=>{const shown=v.requestVideoFrameCallback&&new Promise(y=>v.requestVideoFrameCallback(y));await ev('seeked',()=>v.currentTime=at);if(shown)await Promise.race([shown,new Promise(y=>setTimeout(y,150))])};
+  if(v.seeking)await ev('seeked');
+  for(let i=0;i<n;i++){const at=Math.min(v.duration-.001,start+(i+.5)/FPS);if(Math.abs(v.currentTime-at)>1e-4)await go(at);g.drawImage(v,0,0,w,h);o.push(g.getImageData(0,0,w,h));if(i%6==0&&tick(i/n)===false)return null}
   return{w,h,frames:o}}
 const READ=[['colour','Follow the colour','Best for one thing in a colour of its own.'],['patch','Follow the spot','Best for solid things that move as one piece.'],['mover','Follow what moves','Best for small or fast things in front of a still background.'],['edge','Follow the edge','Best for soft things that bulge, dip or ripple.']];
 // Smooth, long and big enough to be a real motion? Lower is better.
