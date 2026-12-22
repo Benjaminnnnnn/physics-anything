@@ -31,9 +31,9 @@ await Promise.all([
     await p.goto(url + '#film');
     await p.click('#demo');
     await p.click('#read');
-    await p.waitForSelector('.screen canvas');
+    await p.waitForSelector('.screen canvas[tabindex]');
     // The rendered ball starts at 42% across and 17% down.
-    const at = await p.$eval('.screen canvas', (c) => {
+    const at = await p.$eval('.screen canvas[tabindex]', (c) => {
       const r = c.getBoundingClientRect(), k = Math.min(r.width / c.width, r.height / c.height);
       return [r.left + (r.width - c.width * k) / 2 + 0.42 * c.width * k, r.top + (r.height - c.height * k) / 2 + 0.17 * c.height * k];
     });
