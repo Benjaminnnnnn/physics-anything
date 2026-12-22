@@ -15,7 +15,8 @@ physics-anything turns measured real-world physics into UI motion: a CLI, an MCP
 
 ```bash
 npm run typecheck && npm run build && npm test
-npm run test:page       # when you touch materials.html. Uses it like a visitor would
+npm run test:page       # when you touch materials.html or src/film.ts. Uses them like a visitor and an agent would
+node evals/film/score.mjs   # when you touch how videos are read. Needs the clips, see evals/film/README.md
 npm run eval            # when you touch src/core. About a minute. Run it alone: a busy machine causes false FRAME_DROP failures
 ```
 
@@ -24,6 +25,7 @@ npm run eval            # when you touch src/core. About a minute. Run it alone:
 | Path | What it holds |
 | --- | --- |
 | `src/physics/` | Materials and the CSS they produce. One file per material |
+| `src/film.ts` | Video to saved motion. Runs the reader inside `materials.html`, so there is only one |
 | `src/core/` | Website auditing: capture, detectors, guidelines, extraction |
 | `src/artifacts/` | HTML reports, contact sheets, video export |
 | `src/cli.ts`, `src/mcp/server.ts` | The two ways in. Keep them thin |

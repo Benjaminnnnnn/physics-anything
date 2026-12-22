@@ -24,7 +24,7 @@ function page() {
   const cut = (a, b) => { const i = h.indexOf(a), j = h.indexOf(b, i); if (i < 0 || j < 0) throw new Error(`materials.html changed: cannot find "${a}"`); return h.slice(i, j); };
   const c = vm.createContext({ Math, Float32Array, Float64Array, Uint8ClampedArray, Uint8Array, Array, Date, Object, console });
   vm.runInContext(cut('const med=', '/* ---------- materials') + 'const TAU=2*Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),n1=v=>+v.toFixed(1);'
-    + cut('const FW=', 'async function videoFrames') + cut('const READ=', 'let clip=null')
+    + cut('const FW=', 'async function openVideo') + cut('const READ=', 'let clip=null')
     + ';this.S={colour,hits,wobble,patch,mover,edge,judge,suggest,toMaterial,scene,FW,FPS,SECS}', c);
   return c.S;
 }
