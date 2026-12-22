@@ -6,6 +6,10 @@ updates:
     commit-message: { prefix: build, include: scope }
     groups:
       npm: { patterns: ["*"], update-types: [minor, patch] }
+    # Major versions need a person. Security fixes still arrive.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
