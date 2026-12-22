@@ -62,6 +62,17 @@ await Promise.all([
     await p.click('.ways .btn >> nth=1');
     assert.equal(JSON.parse(await clip()).mcpServers['physics-anything'].command, 'npx');
   }),
+  visit('the front page shows the material you pick, and pauses', async (p) => {
+    await p.goto(url);
+    await p.click('.tabs [data-s=book]');
+    assert.match(await p.innerText('#cap2'), /360 ms/);
+    await p.click('#hold');
+    const line = () => p.$eval('#sline', (e) => e.style.clipPath);
+    const at = await line();
+    await p.waitForTimeout(300);
+    assert.equal(await line(), at);
+    assert.equal(await p.innerText('#hold'), 'Play');
+  }),
   visit('the game can be finished', async (p) => {
     await p.goto(url + '#guess');
     for (let i = 0; i < 5; i++) {
@@ -71,6 +82,8 @@ await Promise.all([
     assert.match(await p.innerText('.score'), /of 5/);
   }),
   visit('nothing plays by itself with reduced motion', async (p) => {
+    await p.goto(url);
+    assert.equal(await p.innerText('#hold'), 'Play');
     await p.goto(url + '#ball');
     assert.equal(await p.innerText('#play'), 'Play');
   }, { reducedMotion: 'reduce' }),
