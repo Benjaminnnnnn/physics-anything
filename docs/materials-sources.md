@@ -1,0 +1,24 @@
+# Where the materials come from
+
+Every material in `materials.html` was measured from one of these clips on 2026-12-22. All are marked Creative Commons Attribution (reuse allowed) on YouTube. The footage is not in this repo, only the measured points.
+
+| Material | Clip | From | How it was read | Result |
+|---|---|---|---|---|
+| Rubber ball | [Physics Ball Falling and Bounce 5 times](https://www.youtube.com/watch?v=HfnXBDOhGE0), lookang AI | 1.2 s, 3.3 s long | what moves | keeps 64%, 73%, then about 78% of its speed |
+| Slapped jelly | [Hypnotic slow mo jelly](https://www.youtube.com/watch?v=OYwbouI8-Fg), Luke Slow Mo | 71.8 s, 16 s long | edge, at 7 points | wave crosses in 107 frames, one wobble is 101 to 106; pure wobble match 83% |
+| Ball on a ball | [Conservation of Momentum](https://www.youtube.com/watch?v=2W3bq16f1Cw), Oliver Hector | 40.8 s, 6.6 s long | spot | leaves at 1.8 times its landing speed |
+| Nudged balloon | [The Balloon (bouncing)](https://www.youtube.com/watch?v=hvnT9CFuxvU), Knock On Stuff | 3.4 s, 6.9 s long | spot | 1.007 swings a second, damping 0.0244, match 98.5% |
+| Dropped book | [Dropping book and piece of paper](https://www.youtube.com/watch?v=QwCq9-kImZk), ElyriaHighPhysics | 41 s, 2 s long | spot | no bounce, slides 13% of the drop |
+| Metronome | [Sound Action 094](https://www.youtube.com/watch?v=7k9N7CpLPY4), Alexander Refsum Jensenius | 4.6 s, 4 s long | what moves | 1.163 swings a second, no damping, match 96% |
+| Steel spring | [Damped Harmonic Oscillator](https://www.youtube.com/watch?v=0lWG2yzqnSs), Forrest Charnock | 28.2 s, 5 s long | edge | 10.19 wobbles a second, damping 0.0164, match 98% |
+
+## Limits
+
+- Slow-motion clips do not state their frame rate, so the real speed of the jelly and the ball on a ball is unknown.
+- The spring clip has 30 frames a second. A buzz faster than 15 a second would look slower than it is, so 10.19 could be an alias.
+- The tops of some jelly waves touch the black bar in the clip, so their height is slightly understated.
+- Interface versions settle sooner than the real things. The page shows both curves.
+
+## Tried and left out
+
+Sponges and squishies (hands cover them), a ruler (too fast for 25 frames a second), a spinning coin (8 frames a second), a rainbow ball (leaves the frame), a water drop and two Newton's cradles (computer made, or looked it).

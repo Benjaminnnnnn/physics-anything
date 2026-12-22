@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "PERF-002",
+  "version": "1.0.0",
+  "legacyId": "layout-stability",
+  "title": "Prevent unexpected mid-transition layout shifts (CLS)",
+  "category": "performance-reliability",
+  "classification": "requirement",
+  "evaluationMode": "deterministic",
+  "severity": "critical",
+  "confidence": "high",
+  "summary": "Interactive UI transitions (banners, drawers, toasts, popovers) must not unexpectedly shift surrounding content during or after entry.",
+  "rationale": "Unexpected displacement of sibling content disrupts reading continuity and causes misclicks. The Core Web Vitals CLS threshold defines <= 0.1 as 'Good' globally, and interactive overlays that appear without displacing document flow should produce 0.00 layout shift.",
+  "evidence": [
+    {
+      "title": "Cumulative Layout Shift (CLS)",
+      "source": "web.dev Core Web Vitals",
+      "tier": "normative-standard",
+      "url": "https://web.dev/articles/cls",
+      "note": "Defines Layout Instability API measurement and the <= 0.1 Good threshold."
+    },
+    {
+      "title": "Layout Instability API Specification",
+      "source": "WICG / W3C",
+      "tier": "normative-standard",
+      "url": "https://wicg.github.io/layout-instability/"
+    }
+  ],
+  "calibrationNote": "Standard CLS ignores shifts within 500ms of discrete input (hadRecentInput: true). Physics Anything also measures raw mid-transition displacement (proposed heuristic threshold <= 0.02) because delayed banners or animated inline expansions degrade perceived stability even inside the 500ms input exclusion window.",
+  "applicableInteractions": [
+    "banner",
+    "toast",
+    "drawer",
+    "modal",
+    "dropdown",
+    "popover",
+    "tooltip",
+    "page-load"
+  ],
+  "applicability": "Any transient overlay, status banner, toast, popover, or entering panel triggered on load or during interaction.",
+  "exclusions": [
+    "Intentional in-flow disclosure controls (such as an accordion or 'Show more' section) where the user explicitly expects content below the disclosure trigger to move down."
+  ],
+  "knownFalsePositives": [
+    "Deliberate split-pane resizing where the user drags a divider or toggles a persistent workspace sidebar by design.",
+    "Accordion expansion pushing lower accordion items down when explicitly triggered by clicking the accordion header."
+  ],
+  "requiredObservations": [
+    "PerformanceObserver('layout-shift') entries with sources (previousRect, currentRect, deltaX, deltaY)",
+    "hadRecentInput flag and timestamps relative to trigger"
+  ],
+  "detection": {
+    "method": "Observe LayoutShift entries throughout the interaction capture window and inspect displaced sibling nodes and shift score.",
+    "failureConditions": [
+      "Unexpected layout shift (hadRecentInput === false) exceeds 0.02 during or after a transition.",
+      "An overlay or notification element displaces unrelated main content nodes (deltaX or deltaY > 4px) while entering."
+    ],
+    "mappedDefectCodes": ["LAYOUT_SHIFT_MID_TRANSITION"]
+  },
+  "remediation": {
+    "summary": "Promote overlays/banners/toasts out of document flow or reserve explicit layout geometry prior to motion.",
+    "steps": [
+      "Use native Popover API / <dialog> or position: fixed / position: absolute for transient overlays, drawers, and toasts.",
+      "If an inline banner must occupy flow space, reserve its container height/aspect-ratio up front so sibling content never jumps.",
+      "Animate appearance with transform and opacity rather than transitioning height or margin."
+    ],
+    "agentGuidance": "Check LayoutShift source selectors in evidence to confirm whether the shifted node is an unrelated sibling (fix by moving trigger target out of flow) or an intentional accordion descendant (document as exclusion)."
+  },
+  "examples": {
+    "bad": {
+      "description": "Inline status banner expands height from 0 to 56px after a 180ms timer, pushing the entire board down.",
+      "code": "#status-banner { height: 0; margin-bottom: 0; transition: height 400ms ease; }\n#status-banner.open { height: 56px; margin-bottom: 14px; }"
+    },
+    "good": {
+      "description": "Fixed-position overlay toast animated with transform and opacity causes zero sibling displacement.",
+      "code": "#status-banner {\n  position: fixed; bottom: 20px; left: 20px;\n  transform: translate3d(0, 14px, 0); opacity: 0;\n  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease-out;\n}\n#status-banner.open { transform: translate3d(0, 0, 0); opacity: 1; }"
+    }
+  },
+  "browserCompatibility": {
+    "baseline": "widely-available",
+    "since": "2015",
+    "featureNotes": "CSS fixed/absolute overlay positioning and aspect-ratio reservation are Baseline Widely Available. Native Popover API is Baseline Newly Available (2024).",
+    "fallbackStrategy": "No fallback required for position: fixed/absolute with transform/opacity."
+  },
+  "verification": {
+    "method": "Re-run Playwright interaction capture with PerformanceObserver('layout-shift') and confirm mid-transition CLS === 0.",
+    "regressionChecks": [
+      "Assert layoutShifts cumulative value <= 0.01 for overlay/banner/drawer interactions.",
+      "Confirm sibling landmark bounding boxes remain constant before, during, and after the transition."
+    ]
+  },
+  "keywords": ["cls", "layout shift", "stability", "reflow", "jump", "banner", "toast", "overlay"]
+}

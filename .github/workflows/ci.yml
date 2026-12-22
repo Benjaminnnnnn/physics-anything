@@ -1,0 +1,65 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  commits:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: PR title and every commit follow Conventional Commits, with no merge commits
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          failed=0
+          check() { printf '%s\n' "$1" > "$RUNNER_TEMP/msg"; .githooks/commit-msg "$RUNNER_TEMP/msg" || failed=1; }
+          check "$TITLE"
+          for sha in $(git rev-list "$BASE..$HEAD"); do check "$(git log -1 --format=%s "$sha")"; done
+          if [ -n "$(git rev-list --merges "$BASE..$HEAD")" ]; then echo "::error::Rebase on main instead of merging it in."; failed=1; fi
+          exit $failed
+
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+
+  # Each suite gets its own machine: they time real frames, so sharing one would skew the numbers.
+  evals:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:server
+      - run: npm run eval -- ${{ matrix.suite }}

@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "INT-004",
+  "version": "1.0.0",
+  "title": "Preserve keyboard focus and accessible state across animated transitions",
+  "category": "interaction-quality",
+  "classification": "requirement",
+  "evaluationMode": "deterministic",
+  "severity": "critical",
+  "confidence": "high",
+  "summary": "Animated disclosures, modals, drawers, and route transitions must preserve visible keyboard focus, prevent focus from entering hidden/off-screen animated layers, and avoid stranding focus on unmounted elements.",
+  "rationale": "When an element fades out with opacity: 0 or slides off-screen with transform without inert/visibility: hidden, keyboard users can Tab into invisible controls. Conversely, unmounting an active element after an exit animation without returning focus to the trigger strands keyboard focus on document.body.",
+  "evidence": [
+    {
+      "title": "WCAG 2.2 Success Criterion 2.4.3: Focus Order (Level A) & 2.4.7: Focus Visible (Level AA)",
+      "source": "W3C WAI",
+      "tier": "normative-standard",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html"
+    },
+    {
+      "title": "HTML inert attribute",
+      "source": "WHATWG HTML Standard / MDN",
+      "tier": "normative-standard",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/inert"
+    }
+  ],
+  "applicableInteractions": [
+    "modal",
+    "drawer",
+    "dropdown",
+    "accordion",
+    "tabs",
+    "navigation",
+    "popover"
+  ],
+  "applicability": "Any animated overlay, collapsible region, or route transition that hides, reveals, or unmounts focusable controls.",
+  "exclusions": [
+    "Purely decorative non-focusable elements containing no interactive descendants."
+  ],
+  "knownFalsePositives": [
+    "Native <dialog>.showModal() and Popover API handle top-layer focus/inert automatically; verify activeElement rather than assuming manual attributes are missing."
+  ],
+  "requiredObservations": [
+    "document.activeElement before trigger, during transition, and after exit completes",
+    "Tab-order reachability of hidden/off-screen animated panels (visibility, inert, aria-hidden)"
+  ],
+  "detection": {
+    "method": "Operate the control via keyboard (Enter/Space/Escape/Tab), inspect document.activeElement across open and close transitions, and check whether closed off-screen panels still expose focusable descendants.",
+    "failureConditions": [
+      "Closed animated panels remain keyboard-focusable (opacity: 0 or translated off-screen without inert, visibility: hidden, or display: none).",
+      "Closing an animated modal/drawer drops focus to document.body instead of returning focus to the invoking trigger or logical landmark."
+    ],
+    "mappedDefectCodes": []
+  },
+  "remediation": {
+    "summary": "Use native <dialog>/Popover or pair transform/opacity transitions with the inert attribute and explicit focus restoration on close.",
+    "steps": [
+      "Set inert (or visibility: hidden transitioned cleanly) on closed off-screen drawers and collapsible panels.",
+      "Move focus into opened modals/drawers and restore focus to the invoking trigger when closing completes or starts.",
+      "Ensure Escape dismisses animated dialogs/menus cleanly even mid-transition."
+    ],
+    "agentGuidance": "Whenever converting a display:none drawer to transform/opacity for GPU transitions, ALWAYS add inert (or visibility: hidden) to the closed state so hidden buttons cannot trap Tab focus."
+  },
+  "examples": {
+    "bad": {
+      "description": "Closed drawer only sets opacity: 0 and transform: translateX(100%), leaving its close button focusable while invisible.",
+      "code": ".drawer { opacity: 0; transform: translate3d(100%, 0, 0); pointer-events: none; }"
+    },
+    "good": {
+      "description": "Closed drawer uses the inert attribute (or transitioned visibility) so keyboard users cannot tab into hidden controls, and restores focus on close.",
+      "code": "drawer.inert = !isOpen;\ndrawer.classList.toggle('open', isOpen);\nif (!isOpen) triggerBtn.focus();"
+    }
+  },
+  "browserCompatibility": {
+    "baseline": "widely-available",
+    "since": "2023",
+    "featureNotes": "The HTML inert attribute is Baseline Widely Available across Chrome, Edge, Safari, and Firefox.",
+    "fallbackStrategy": "Pair with visibility: hidden on the closed state (transitioned via transition-behavior: allow-discrete or delayed visibility) for maximum resilience."
+  },
+  "verification": {
+    "method": "Drive the interaction exclusively with keyboard (Tab, Enter, Escape) in Playwright and assert focus never enters hidden layers and returns to the trigger on dismiss.",
+    "regressionChecks": [
+      "Assert closed panel has inert === true or computed visibility === 'hidden' / display === 'none'.",
+      "Assert dismissing an open dialog/drawer restores focus to trigger or valid visible control (not document.body)."
+    ]
+  },
+  "keywords": ["focus", "keyboard", "inert", "tab", "escape", "dialog", "accessibility", "a11y"]
+}

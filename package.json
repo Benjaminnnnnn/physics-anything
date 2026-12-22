@@ -1,0 +1,79 @@
+{
+  "name": "physics-anything",
+  "version": "0.1.0",
+  "description": "Turn real-world physics into UI motion your coding agent can ship. CLI, MCP server and agent skill.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "physics-anything": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "guidance",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "npm run build:server && npm run build:web",
+    "build:server": "tsc -p tsconfig.json && chmod +x dist/cli.js",
+    "build:web": "vite build --config web/vite.config.ts",
+    "dev": "tsc -w -p tsconfig.json",
+    "dev:web": "vite --config web/vite.config.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p web/tsconfig.json",
+    "eval": "node evals/run-eval.mjs",
+    "demo": "node dist/cli.js demo",
+    "web": "node dist/cli.js web",
+    "mcp": "node dist/cli.js mcp",
+    "clean": "rm -rf dist",
+    "test": "node --test tests/*.test.mjs",
+    "test:page": "node evals/page.mjs",
+    "media": "node scripts/readme-media.mjs",
+    "prepare": "node scripts/setup-git.mjs",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "keywords": [
+    "physics",
+    "animation",
+    "motion",
+    "motion-design",
+    "spring",
+    "easing",
+    "css-animation",
+    "ui-animation",
+    "ai-agents",
+    "agent-skills",
+    "claude-code",
+    "mcp",
+    "mcp-server",
+    "cursor",
+    "playwright"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "commander": "^13.1.0",
+    "playwright": "^1.52.0",
+    "zod": "^3.25.32"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.5.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Benjaminnnnnn/physics-anything.git"
+  },
+  "homepage": "https://benjaminnnnnn.github.io/physics-anything/",
+  "bugs": "https://github.com/Benjaminnnnnn/physics-anything/issues"
+}

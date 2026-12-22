@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+
+# Reports, tracked improvements and eval results written by the tool
+.physics-anything/
+.physics-anything-clip-*/
+# Rendered clips for evals/film, and the folder names used before the rename
+.motion-lab/
+.agent-motion-lab/
+
+# Local tool state
+.impeccable/
+.claude/settings.local.json

@@ -1,0 +1,106 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "A11Y-001",
+  "version": "1.0.0",
+  "legacyId": "reduced-motion",
+  "title": "Honor prefers-reduced-motion: reduce for nonessential spatial motion",
+  "category": "accessibility",
+  "classification": "requirement",
+  "evaluationMode": "deterministic",
+  "severity": "critical",
+  "confidence": "high",
+  "summary": "When prefers-reduced-motion: reduce is active, disable or replace nonessential spatial movement (translations, zooms, rotations, parallax) with instant state changes or subtle opacity fades.",
+  "rationale": "Large-scale spatial motion, parallax, and zooming triggered by interaction can cause dizziness, vertigo, nausea, and migraine in users with vestibular disorders. Respecting the OS reduced-motion preference is an explicit WCAG 2.2 accessibility criterion and platform HIG requirement.",
+  "evidence": [
+    {
+      "title": "WCAG 2.2 Success Criterion 2.3.3: Animation from Interactions (Level AAA)",
+      "source": "W3C WAI",
+      "tier": "normative-standard",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html"
+    },
+    {
+      "title": "Technique C39: Using the CSS reduce-motion query to prevent motion",
+      "source": "W3C WAI",
+      "tier": "normative-standard",
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/css/C39"
+    },
+    {
+      "title": "Technique SCR40: Modern scripting with matchMedia prefers-reduced-motion",
+      "source": "W3C WAI",
+      "tier": "normative-standard",
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/client-side-script/SCR40"
+    },
+    {
+      "title": "Human Interface Guidelines — Motion (Reduce Motion)",
+      "source": "Apple Developer",
+      "tier": "design-system",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/motion"
+    }
+  ],
+  "applicableInteractions": [
+    "drawer",
+    "modal",
+    "dropdown",
+    "scroll-reveal",
+    "parallax",
+    "navigation",
+    "toast",
+    "carousel",
+    "hover-card"
+  ],
+  "applicability": "Any nonessential animation involving spatial displacement, scaling, rotation, or parallax triggered by interaction or scroll.",
+  "exclusions": [
+    "Essential motion required to convey the core functionality or data itself (e.g., an interactive physics simulator, video playback explicitly started by the user, or a live progress indicator communicating ongoing work).",
+    "Subtle opacity-only crossfades or color state changes without spatial travel."
+  ],
+  "knownFalsePositives": [
+    "Progress spinners or skeleton loaders communicating ongoing async work (essential state feedback) may still animate slowly under reduce unless replaced with a static/subtle pulsing indicator.",
+    "Short opacity-only crossfades (< 120ms) should NOT be flagged as reduced-motion violations."
+  ],
+  "requiredObservations": [
+    "Emulated prefers-reduced-motion: reduce browser context pass",
+    "Active WAAPI/CSS/JS animations with spatial properties (transform, translate, scale, rotate, top, left, width, height) and duration > 50ms"
+  ],
+  "detection": {
+    "method": "Run the target interaction inside a Playwright context configured with reducedMotion: 'reduce' and inspect all resulting animations for non-trivial spatial transforms or layout movement.",
+    "failureConditions": [
+      "Spatial animations (translate, scale, rotate, or positional layout properties) continue playing with duration > 50ms under prefers-reduced-motion: reduce.",
+      "The reduced-motion rule hides or breaks the final functional state instead of reaching the destination state immediately or via gentle opacity fade."
+    ],
+    "mappedDefectCodes": ["MISSING_REDUCED_MOTION"]
+  },
+  "remediation": {
+    "summary": "Gate spatial motion behind @media (prefers-reduced-motion: no-preference) or provide an opacity-only fallback under @media (prefers-reduced-motion: reduce), and check matchMedia in JS/WAAPI code.",
+    "steps": [
+      "Wrap spatial transform transitions/animations inside @media (prefers-reduced-motion: no-preference).",
+      "Under @media (prefers-reduced-motion: reduce), set transform: none (preserving final state) and use either instant swap or a gentle opacity transition (e.g. 80–120ms).",
+      "In JavaScript / WAAPI / React animation libraries, check window.matchMedia('(prefers-reduced-motion: reduce)').matches (or use MotionConfig reducedMotion='user').",
+      "Verify that disabling animation does NOT skip animationend/transitionend state callbacks that reveal content."
+    ],
+    "agentGuidance": "Never blindly set animation: none without checking if JS code awaits animationend/transitionend to complete state transitions; prefer tiny durations or explicit matchMedia branching that still updates state."
+  },
+  "examples": {
+    "bad": {
+      "description": "Large spatial slide and scale transitions run identically even when the user enables Reduce Motion.",
+      "code": ".drawer {\n  transform: translate3d(100%, 0, 0);\n  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);\n}\n.drawer.open { transform: translate3d(0, 0, 0); }"
+    },
+    "good": {
+      "description": "Spatial motion opts in via no-preference; reduced-motion users receive a calm opacity crossfade with zero spatial travel.",
+      "code": ".drawer { opacity: 0; pointer-events: none; transition: opacity 90ms ease-out; }\n.drawer.open { opacity: 1; pointer-events: auto; }\n@media (prefers-reduced-motion: no-preference) {\n  .drawer {\n    transform: translate3d(100%, 0, 0);\n    transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease-out;\n  }\n  .drawer.open { transform: translate3d(0, 0, 0); }\n}"
+    }
+  },
+  "browserCompatibility": {
+    "baseline": "widely-available",
+    "since": "2020",
+    "featureNotes": "prefers-reduced-motion CSS media query and window.matchMedia are Baseline Widely Available across all modern browsers and operating systems.",
+    "fallbackStrategy": "Opting into spatial motion inside @media (prefers-reduced-motion: no-preference) is naturally progressive."
+  },
+  "verification": {
+    "method": "Execute the interaction in Playwright with reducedMotion: 'reduce' and assert zero spatial animations > 50ms while verifying the target reaches its expected final visible state.",
+    "regressionChecks": [
+      "Assert activeSpatialAnimations.length === 0 under reducedMotion: 'reduce'.",
+      "Assert target element still reaches its functional open/closed visual state under reducedMotion: 'reduce'."
+    ]
+  },
+  "keywords": ["accessibility", "a11y", "wcag", "2.3.3", "prefers-reduced-motion", "vestibular", "reduce motion"]
+}

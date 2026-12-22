@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "TEMP-003",
+  "version": "1.0.0",
+  "legacyId": "exit-symmetry",
+  "title": "Pair animated entrances with intentional, responsive exits",
+  "category": "temporal-behavior",
+  "classification": "recommendation",
+  "evaluationMode": "deterministic",
+  "severity": "warning",
+  "confidence": "high",
+  "summary": "Transient surfaces (drawers, modals, menus, popovers, toasts) that animate into view should also animate cleanly out of view—typically slightly faster than entrance—rather than vanishing abruptly in 0ms.",
+  "rationale": "When an overlay glides in smoothly but snaps to display: none on close, the visual discontinuity feels broken or unfinished. Shorter exits respect user intent to dismiss and get back to work quickly.",
+  "evidence": [
+    {
+      "title": "Material Design 3 — Applying Easing and Duration (Shorter Exits)",
+      "source": "Google Material Design",
+      "tier": "design-system",
+      "url": "https://m3.material.io/styles/motion/easing-and-duration/applying-easing-and-duration"
+    },
+    {
+      "title": "CSS Transitions Level 2 — transition-behavior: allow-discrete & @starting-style",
+      "source": "W3C CSS Working Group / MDN",
+      "tier": "normative-standard",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/transition-behavior",
+      "note": "Enables pure-CSS exit animations on elements transitioning to display: none or overlay top-layer."
+    }
+  ],
+  "calibrationNote": "Exit duration being ~70–85% of entrance duration is a design-system convention (Material 3 / Carbon), not a hard mathematical law.",
+  "applicableInteractions": [
+    "drawer",
+    "modal",
+    "dropdown",
+    "popover",
+    "toast",
+    "tooltip",
+    "sheet"
+  ],
+  "applicability": "Reversible overlays and disclosures that entered with an animation >= 60ms and can be dismissed via a close control, outside click, or Escape.",
+  "exclusions": [
+    "Elements operating under prefers-reduced-motion: reduce where instant dismissal is intentional.",
+    "Instant-dismiss menus where the user triggered a full route navigation that replaces the entire view."
+  ],
+  "knownFalsePositives": [
+    "React/Vue components that unmount synchronously on state toggle without AnimatePresence / CSS allow-discrete — genuinely missing exit transitions, not false positives, unless immediate unmount was explicitly required for security/redaction."
+  ],
+  "requiredObservations": [
+    "Entrance animation records (enterDurationMs >= 60ms)",
+    "Close/dismiss action pass visibility transitions & animation records"
+  ],
+  "detection": {
+    "method": "Execute the entrance interaction, record elements that entered with duration >= 60ms, then execute the close/dismiss action and verify those elements either animate out (>= 40ms) or were intentionally reduced-motion.",
+    "failureConditions": [
+      "An element that entered with an animation >= 60ms disappears abruptly in 0ms with no exit animation when closed."
+    ],
+    "mappedDefectCodes": ["MISSING_EXIT_TRANSITION"]
+  },
+  "remediation": {
+    "summary": "Keep the element mounted during exit (or use CSS transition-behavior: allow-discrete + @starting-style) and animate transform/opacity out slightly faster than entrance.",
+    "steps": [
+      "Avoid immediately setting display: none on close without transition-behavior: allow-discrete.",
+      "For CSS overlays, keep element mounted with inert + opacity: 0 + off-screen transform, or adopt @starting-style + transition-behavior: allow-discrete for <dialog>/popover.",
+      "In React, wrap conditional overlays with AnimatePresence / exit transition hooks."
+    ],
+    "agentGuidance": "When adding an exit transition, make sure closing sets inert or pointer-events: none immediately so the dismissing panel never intercepts clicks meant for content underneath."
+  },
+  "examples": {
+    "bad": {
+      "description": "Close button sets display: none immediately, aborting any exit transition.",
+      "code": "closeBtn.onclick = () => { drawer.style.display = 'none'; drawer.classList.remove('open'); };"
+    },
+    "good": {
+      "description": "Close toggles state class and inert; drawer animates out smoothly in 180ms using ease-in.",
+      "code": ".drawer { transform: translate3d(100%, 0, 0); opacity: 0; transition: transform 180ms cubic-bezier(0.4, 0, 1, 1), opacity 160ms ease-in; }\n.drawer.open { transform: translate3d(0, 0, 0); opacity: 1; transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease-out; }"
+    }
+  },
+  "browserCompatibility": {
+    "baseline": "newly-available",
+    "since": "2024",
+    "featureNotes": "Standard mounted opacity/transform transitions are Baseline Widely Available. @starting-style and transition-behavior: allow-discrete are Baseline Newly Available (Chrome 117+, Safari 17.5+, Firefox 129+).",
+    "fallbackStrategy": "When using transition-behavior: allow-discrete, unsupported browsers degrade gracefully to instant hide without breaking functionality; or keep the node mounted with inert."
+  },
+  "verification": {
+    "method": "Run inspect_motion with closeActions / closeClick and confirm exitCheck.passed === true and animatedExits >= 1.",
+    "regressionChecks": [
+      "Assert exitCheck.abruptDisappearances.length === 0 on reversible overlays."
+    ]
+  },
+  "keywords": ["exit", "close", "dismiss", "asymmetric", "allow-discrete", "starting-style", "unmount"]
+}

@@ -1,0 +1,15 @@
+{
+  "about": "Real clips. marks: [frame at 30 a second, x, y] of the object's centre (or its edge, for jelly), read by eye off ruled frames 360 px on the long side, good to about 2 px. The footage is not in the repo: put it in .motion-lab/film-real/ID.webm. start: seconds into the source.",
+  "cases": [
+    { "id": "phone-tennis", "src": "own iPhone clip, handheld", "size": 38, "kind": "bounce", "kept": [0.780, 0.792, 0.803], "keptFrom": "time between floor hits in the sound, starting with the second hit", "marks": [[3,111,210],[9,108,350],[15,114,227],[21,119,227],[27,117,316],[33,122,222],[39,117,246],[45,120,232],[51,127,246],[57,131,248],[63,129,276],[69,128,299]] },
+    { "id": "rubber-ball", "src": "https://www.youtube.com/watch?v=HfnXBDOhGE0", "size": 7, "kind": "bounce", "click": 2, "marks": [[3,132,82],[13,130,196],[23,127,174],[33,124,175],[44,119,204],[54,117,213],[64,115,214],[74,116,222],[84,120,230]] },
+    { "id": "balloon", "src": "https://www.youtube.com/watch?v=hvnT9CFuxvU", "size": 77, "kind": "swing", "marks": [[3,161,82],[21,191,91],[39,188,92],[56,166,90],[74,204,90],[92,168,91],[110,189,94],[127,185,94],[145,173,94]] },
+    { "id": "spring", "src": "https://www.youtube.com/watch?v=0lWG2yzqnSs", "size": 62, "click": 3, "marks": [[3,160,104],[17,160,93],[31,160,96],[45,160,99.5],[59,160,97.7],[73,160,97.2],[87,160,97.7],[101,160,97.7],[115,160,98]] },
+    { "id": "book", "src": "https://www.youtube.com/watch?v=QwCq9-kImZk", "size": 70, "marks": [[3,240,43],[10,236,89],[16,220,171],[23,195,170],[29,192,169],[36,192,169],[42,193,169],[49,193,169],[55,193,169]] },
+    { "id": "ball-on-ball", "src": "https://www.youtube.com/watch?v=2W3bq16f1Cw", "size": 17, "marks": [[3,188,46],[21,189,65],[39,190,84],[56,191,105],[74,192,127],[92,193,148],[110,193,157],[127,186,120],[145,179,81]] },
+    { "id": "jelly", "src": "https://www.youtube.com/watch?v=OYwbouI8-Fg", "size": 40, "soft": true, "marks": [[3,190,59],[21,190,56],[39,190,51.5],[56,190,57],[74,190,64],[92,190,63],[110,190,59],[127,190,57],[145,190,51]] },
+    { "id": "pendulum", "src": "https://www.youtube.com/watch?v=9w0EcbWcpCY", "start": 4, "size": 10, "kind": "swing", "marks": [[3,198,170],[21,198,170],[39,162,167],[56,207,169],[74,188,170],[92,167,168],[110,214,169],[127,177,169],[145,176,169]] },
+    { "id": "hanging-spring", "src": "https://www.youtube.com/watch?v=Jg15l7C7e4w", "start": 20, "size": 8, "marks": [[3,189,173],[21,186,144],[39,181,141],[56,185,174],[74,184,161],[92,185,161],[110,185,173],[127,184,156],[145,194,138]] },
+    { "id": "pingpong-roll", "src": "https://www.youtube.com/watch?v=J04SR6HMzrY", "start": 1.6, "size": 44, "marks": [[3,184,137],[12,180,137],[21,177,133],[29,175,128],[38,170,132],[47,168,141],[56,168,150],[64,168,160],[73,167,174]] }
+  ]
+}

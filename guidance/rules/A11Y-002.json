@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "A11Y-002",
+  "version": "1.0.0",
+  "title": "Provide pause, stop, or hide controls for auto-playing motion lasting over 5 seconds",
+  "category": "accessibility",
+  "classification": "requirement",
+  "evaluationMode": "semi-deterministic",
+  "severity": "critical",
+  "confidence": "medium",
+  "summary": "Any nonessential animation that starts automatically, runs alongside other content, and lasts longer than 5 seconds must provide a user mechanism to pause, stop, or hide it.",
+  "rationale": "Continuous ambient motion (auto-playing carousels, marquees, looping hero illustrations, animated tickers) creates persistent visual distraction for users with attention or cognitive disabilities and interferes with screen-reader reading.",
+  "evidence": [
+    {
+      "title": "WCAG 2.2 Success Criterion 2.2.2: Pause, Stop, Hide (Level A)",
+      "source": "W3C WAI",
+      "tier": "normative-standard",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html"
+    }
+  ],
+  "applicableInteractions": [
+    "page-load",
+    "carousel",
+    "marquee",
+    "background-animation",
+    "ambient-decorative"
+  ],
+  "applicability": "Animations that start automatically without user interaction, are presented in parallel with other content, and run for > 5 seconds or iterations: infinite.",
+  "exclusions": [
+    "Essential loading/progress indicators where stopping the indicator would break communication of an active background operation.",
+    "Short entrance animations that finish within 5 seconds."
+  ],
+  "knownFalsePositives": [
+    "Active loading spinners visible during initial skeleton load before data arrives.",
+    "A pause/stop button that exists elsewhere on the page (e.g., global motion toggle) and is not automatically linked via aria-controls."
+  ],
+  "requiredObservations": [
+    "Page-load animations with iterations === 'infinite' or (durationMs * iterations) > 5000",
+    "Presence of adjacent/associated pause/stop/play toggle controls in DOM"
+  ],
+  "detection": {
+    "method": "On page load (without user trigger), inspect document.getAnimations() for running animations with infinite iterations or total active duration > 5000ms, and check for an accessible pause/stop control.",
+    "failureConditions": [
+      "An automatic decorative/marquee/carousel animation runs for > 5 seconds or infinitely alongside readable content with no keyboard-accessible pause, stop, or hide mechanism.",
+      "The automatic animation ignores prefers-reduced-motion: reduce."
+    ],
+    "mappedDefectCodes": []
+  },
+  "remediation": {
+    "summary": "Either limit automatic animations to <= 5 seconds or provide a visible, keyboard-accessible Pause/Play button and pause automatically under prefers-reduced-motion: reduce.",
+    "steps": [
+      "Add a focusable <button aria-pressed='...'>Pause animation</button> that toggles animation-play-state: paused or animation.pause()/play().",
+      "Default automatic ambient loops to paused when prefers-reduced-motion: reduce matches.",
+      "Ensure pausing persists across scroll/focus rather than unexpectedly restarting."
+    ],
+    "agentGuidance": "Confirm whether the looping animation is a loading indicator (essential) or decorative/carousel/marquee (requires pause control per WCAG 2.2.2 Level A)."
+  },
+  "examples": {
+    "bad": {
+      "description": "Infinite auto-scrolling marquee next to page copy with no way to pause it.",
+      "code": ".marquee { animation: scroll-x 18s linear infinite; }"
+    },
+    "good": {
+      "description": "Auto-scrolling marquee with keyboard-accessible pause control and reduced-motion default pause.",
+      "code": ".marquee[data-paused='true'] { animation-play-state: paused; }\n@media (prefers-reduced-motion: reduce) { .marquee { animation: none; } }"
+    }
+  },
+  "browserCompatibility": {
+    "baseline": "widely-available",
+    "since": "2015",
+    "featureNotes": "CSS animation-play-state and WAAPI Animation.pause() are Baseline Widely Available.",
+    "fallbackStrategy": "No fallback required."
+  },
+  "verification": {
+    "method": "Inspect page-load animations for >5s/infinite motion, activate the pause control via keyboard, and verify playState transitions to 'paused'.",
+    "regressionChecks": [
+      "Verify no unpausable decorative animation runs > 5s on page load.",
+      "Verify pause button is keyboard reachable and sets animation.playState === 'paused'."
+    ]
+  },
+  "keywords": ["wcag", "2.2.2", "pause", "stop", "hide", "infinite", "autoplay", "carousel", "marquee", "accessibility"]
+}

@@ -1,0 +1,21 @@
+name: Suggest a material
+description: Something in the real world that should become UI motion
+title: "material: "
+labels: [material]
+body:
+  - type: input
+    id: thing
+    attributes: { label: What moves?, placeholder: A ruler flicked on the edge of a table }
+    validations: { required: true }
+  - type: input
+    id: use
+    attributes: { label: Where would you use it?, placeholder: An input that rejects a wrong code }
+    validations: { required: true }
+  - type: input
+    id: clip
+    attributes: { label: Footage, description: Your own video, or a link marked CC BY or CC0. A steady phone is enough., placeholder: https:// }
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Want to build it?
+      options: [{ label: I would like to open the pull request }]

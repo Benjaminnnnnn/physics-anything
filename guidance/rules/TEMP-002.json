@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "TEMP-002",
+  "version": "1.0.0",
+  "legacyId": "easing-physics",
+  "title": "Use purposeful deceleration or spring physics for spatial UI motion",
+  "category": "temporal-behavior",
+  "classification": "design-judgment",
+  "evaluationMode": "semi-deterministic",
+  "severity": "warning",
+  "confidence": "medium",
+  "summary": "Avoid constant-velocity linear easing on spatial UI entrances/exits; prefer intentional deceleration curves (ease-out / emphasized) or damped springs suited to the product's motion character.",
+  "rationale": "Physical objects accelerate and decelerate smoothly; constant-velocity linear spatial translation on UI panels starts and stops abruptly, feeling mechanical. Strong deceleration (ease-out) moves elements quickly into place in response to user action, improving perceived responsiveness.",
+  "evidence": [
+    {
+      "title": "Material Design 3 — Easing Tokens & Motion Physics",
+      "source": "Google Material Design",
+      "tier": "design-system",
+      "url": "https://m3.material.io/styles/motion/easing-and-duration/tokens-specs",
+      "note": "Reserves linear for continuous progress/color/scroll-scrubbed motion; uses emphasized/spring deceleration for spatial UI."
+    },
+    {
+      "title": "IBM Carbon Design System — Productive & Expressive Easing",
+      "source": "IBM Carbon",
+      "tier": "design-system",
+      "url": "https://carbondesignsystem.com/elements/motion/overview/"
+    },
+    {
+      "title": "Human Interface Guidelines — Motion",
+      "source": "Apple Developer",
+      "tier": "design-system",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/motion"
+    }
+  ],
+  "calibrationNote": "This rule is classified as 'design-judgment' (not a normative requirement). Linear easing IS appropriate for scroll-driven animations, progress bars, continuous rotation spinners, and pure opacity/color fades. Flagging browser-default 'ease' is advisory only unless the project specifies an explicit easing token.",
+  "applicableInteractions": [
+    "drawer",
+    "modal",
+    "dropdown",
+    "toast",
+    "tooltip",
+    "tabs",
+    "scroll-reveal"
+  ],
+  "applicability": "Time-based spatial translations or scale transitions on interactive UI surfaces (>= 150ms).",
+  "exclusions": [
+    "Scroll-driven animations (animation-timeline: scroll() / view()) where linear easing preserves a direct 1:1 coupling to scroll position.",
+    "Continuous rotating loading spinners or deterministic progress indicators.",
+    "Pure opacity or color transitions where linear is often perceptually fine.",
+    "Intentionally mechanical/retro/brutalist aesthetic choices documented by the design team."
+  ],
+  "knownFalsePositives": [
+    "CSS default 'ease' (cubic-bezier(0.25, 0.1, 0.25, 1)) is actually a mild ease-out curve and can be acceptable for small UI elements — treat default 'ease' as low-confidence advisory rather than a hard failure unless an explicit token policy is set.",
+    "Scroll-linked animations using linear easing intentionally."
+  ],
+  "requiredObservations": [
+    "WAAPI / CSS computed timing.easing and keyframe easing",
+    "Animated property set (spatial vs opacity/color)",
+    "Timeline type (document time vs scroll/view timeline)"
+  ],
+  "detection": {
+    "method": "Inspect timing.easing on time-driven spatial animations (excluding infinite spinners and scroll-driven timelines) and compare against explicit expectedEasing tokens or constant-velocity 'linear' anti-pattern.",
+    "failureConditions": [
+      "A time-driven spatial UI transition (>= 150ms, non-infinite, non-scroll-timeline) uses constant-velocity 'linear' easing.",
+      "Easing deviates from an explicitly configured project token (--expected-easing)."
+    ],
+    "mappedDefectCodes": ["ROBOTIC_DEFAULT_MOTION", "EASING_MISMATCH"]
+  },
+  "remediation": {
+    "summary": "Replace linear easing on spatial UI transitions with an intentional deceleration curve (ease-out / emphasized) for entrances, acceleration (ease-in) for exits, or a calibrated spring.",
+    "steps": [
+      "For entering elements, apply a strong deceleration curve (e.g., cubic-bezier(0.16, 1, 0.3, 1), Material Emphasized Decelerate cubic-bezier(0.05, 0.7, 0.1, 1), or Carbon Productive Entrance cubic-bezier(0, 0, 0.38, 0.9)).",
+      "For exiting elements leaving the viewport, apply a brisk ease-in curve (e.g., cubic-bezier(0.4, 0, 1, 1)).",
+      "For springs in CSS without JS libraries, use CSS linear(...) stops with a cubic-bezier fallback."
+    ],
+    "agentGuidance": "Adopt the project's existing design-system curves if present (Material, Carbon, Tailwind, Radix, custom tokens) rather than overwriting an established system with arbitrary curves."
+  },
+  "examples": {
+    "bad": {
+      "description": "Drawer slides spatially with mechanical constant-velocity linear easing.",
+      "code": ".drawer { transition: transform 300ms linear; }"
+    },
+    "good": {
+      "description": "Drawer decelerates smoothly into rest with a custom ease-out token.",
+      "code": ".drawer { transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1); }"
+    }
+  },
+  "browserCompatibility": {
+    "baseline": "widely-available",
+    "since": "2015",
+    "featureNotes": "cubic-bezier() is Baseline Widely Available; CSS linear() easing for multi-stop springs is Baseline Widely Available across modern engines (Chrome 113+, Firefox 112+, Safari 17.2+).",
+    "fallbackStrategy": "When using CSS linear(...) springs, declare a standard cubic-bezier() rule immediately before it for older browsers."
+  },
+  "verification": {
+    "method": "Inspect WAAPI getTiming().easing on the target interaction and verify it matches the intended deceleration or spring token.",
+    "regressionChecks": [
+      "Assert time-driven spatial drawer/modal transitions do not resolve to 'linear' or 'cubic-bezier(0, 0, 1, 1)'."
+    ]
+  },
+  "keywords": ["easing", "curve", "cubic-bezier", "spring", "linear", "deceleration", "feel", "taste"]
+}

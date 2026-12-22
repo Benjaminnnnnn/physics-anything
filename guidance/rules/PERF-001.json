@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "PERF-001",
+  "version": "1.0.0",
+  "legacyId": "compositor-only",
+  "title": "Restrict interactive animations to compositor-friendly properties",
+  "category": "performance-reliability",
+  "classification": "requirement",
+  "evaluationMode": "deterministic",
+  "severity": "critical",
+  "confidence": "high",
+  "summary": "Animate transform, translate/scale/rotate, opacity, or clip-path rather than layout-triggering or expensive paint properties during interactive UI motion.",
+  "rationale": "In Chromium, WebKit, and Gecko rendering pipelines, animating geometry properties (width, height, top, left, margin, padding) invalidates Layout and Paint on the main thread every frame, creating frame drops and competing with user input. Compositor-friendly properties can execute off the main thread on the GPU compositor.",
+  "evidence": [
+    {
+      "title": "Stick to compositor-only properties and manage layer count",
+      "source": "web.dev / Chrome Rendering Architecture",
+      "tier": "browser-constraint",
+      "url": "https://web.dev/articles/stick-to-compositor-only-properties-and-manage-layer-count",
+      "note": "Explains main-thread Layout/Paint invalidation vs compositor thread execution."
+    },
+    {
+      "title": "CSS and JavaScript animation performance",
+      "source": "MDN Web Docs",
+      "tier": "browser-constraint",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/CSS_JavaScript_animation_performance"
+    },
+    {
+      "title": "Avoid non-composited animations (Lighthouse audit)",
+      "source": "Chrome for Developers",
+      "tier": "browser-constraint",
+      "url": "https://developer.chrome.com/docs/lighthouse/performance/non-composited-animations"
+    }
+  ],
+  "applicableInteractions": [
+    "drawer",
+    "modal",
+    "dropdown",
+    "accordion",
+    "toast",
+    "tooltip",
+    "tabs",
+    "scroll-reveal",
+    "button",
+    "navigation"
+  ],
+  "applicability": "Any CSS transition, CSS animation, Web Animation, or JS-driven style loop animating visual properties during a user interaction or scroll.",
+  "exclusions": [
+    "Explicit one-frame discrete state swaps (0ms duration) with no ongoing frame-by-frame interpolation.",
+    "Small-surface color/background-color micro-hover feedback (< 150ms) where paint cost is negligible and no frame drops occur."
+  ],
+  "knownFalsePositives": [
+    "CSS grid-template-rows accordion workarounds on small isolated subtrees may trigger Layout without exceeding frame budget on desktop, though they remain non-composited and costly on mobile.",
+    "Animating clip-path or filter can fall back to main-thread paint in older browsers or complex stacking contexts."
+  ],
+  "requiredObservations": [
+    "WAAPI / CSS transition & animation property names (getKeyframes / transitionProperty)",
+    "MutationObserver inline style mutations (>= 3 frames)",
+    "rAF frame delta samples and CDP LayoutCount / RecalcStyleCount deltas"
+  ],
+  "detection": {
+    "method": "Inspect animated property sets from Web Animations API, CSS transition/animation events, and multi-frame inline style mutations against known Layout-triggering and high-cost Paint property lists.",
+    "failureConditions": [
+      "An active animation interpolates a layout-triggering property (width, height, top, left, right, bottom, margin*, padding*, border-width, font-size, flex-basis, gap).",
+      "An active animation interpolates a high-cost paint property (box-shadow, border-radius, background-position, background-size) while frames exceed budget."
+    ],
+    "mappedDefectCodes": ["NON_COMPOSITED_ANIMATION", "FRAME_DROP"]
+  },
+  "remediation": {
+    "summary": "Replace layout/paint property animations with GPU-composited transform (translate3d, scale, rotate) and opacity, using pseudo-elements for shadows.",
+    "steps": [
+      "Replace top/left/right/bottom/margin transitions with transform: translate3d(X, Y, 0) or individual transform properties (translate, scale, rotate).",
+      "Replace width/height panel expansion with fixed/absolute overlay positioning + transform, or FLIP (First-Last-Invert-Play) using scale/clip-path.",
+      "Replace animated box-shadow with a static shadow on a ::after pseudo-element whose opacity transitions from 0 to 1.",
+      "Apply will-change sparingly only during active transitions to avoid excessive GPU memory usage."
+    ],
+    "agentGuidance": "Check whether switching from width/height to transform requires changing the element from flow layout to position: fixed/absolute so sibling elements do not reflow. Preserve accessible DOM order and focus visibility."
+  },
+  "examples": {
+    "bad": {
+      "description": "Animating width, padding, and box-shadow on an inline drawer forces full Layout and Paint every frame.",
+      "code": ".drawer {\n  width: 0;\n  padding: 20px 0;\n  box-shadow: 0 0 0 rgba(0,0,0,0);\n  transition: width 320ms ease, padding 320ms ease, box-shadow 320ms ease;\n}\n.drawer.open {\n  width: 340px;\n  padding: 20px;\n  box-shadow: -20px 0 40px rgba(0,0,0,0.16);\n}"
+    },
+    "good": {
+      "description": "Overlay drawer animated exclusively with transform and opacity, with shadow opacity isolated on ::after.",
+      "code": ".drawer {\n  position: fixed; inset: 0 0 0 auto; width: 340px;\n  transform: translate3d(100%, 0, 0); opacity: 0;\n  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease-out;\n}\n.drawer::after {\n  content: ''; position: absolute; inset: 0; pointer-events: none;\n  box-shadow: -20px 0 40px rgba(0,0,0,0.16); opacity: 0;\n  transition: opacity 240ms ease-out;\n}\n.drawer.open { transform: translate3d(0, 0, 0); opacity: 1; }\n.drawer.open::after { opacity: 1; }"
+    }
+  },
+  "browserCompatibility": {
+    "baseline": "widely-available",
+    "since": "2015",
+    "featureNotes": "CSS transform and opacity compositing are Baseline Widely Available across all modern browsers; individual transform properties (translate/scale/rotate) are Baseline Widely Available since 2022.",
+    "fallbackStrategy": "No fallback required for transform/opacity. Prefer transform: translate3d(...) when supporting legacy WebViews."
+  },
+  "verification": {
+    "method": "Re-capture the interaction via Playwright + CDP metrics pass and verify 0 layout-triggering animated properties, CDP LayoutCount delta within baseline, and 0 severe frame drops.",
+    "regressionChecks": [
+      "Assert animated layoutProperties.length === 0 for the target selector.",
+      "Assert CDP LayoutCount delta does not spike during the active transition window.",
+      "Assert peak frame delta stays within frame budget under normal CPU conditions."
+    ]
+  },
+  "keywords": ["compositor", "gpu", "transform", "opacity", "width", "height", "box-shadow", "jank", "fps", "reflow", "paint", "performance"]
+}

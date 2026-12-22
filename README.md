@@ -1,0 +1,115 @@
+<div align="center">
+
+<h1>physics-anything</h1>
+
+<p><b>Film it. Measure it. Ship it as UI motion.</b><br>
+Real-world physics for your coding agent.</p>
+
+<img src="assets/hero.gif" width="100%" alt="A ball drops and bounces. Its path is measured, showing it keeps 64%, 73%, then 78% of its speed. A notification lands with the same bounce.">
+
+<p>
+<a href="https://github.com/Benjaminnnnnn/physics-anything/actions/workflows/ci.yml"><img src="https://github.com/Benjaminnnnnn/physics-anything/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1f55c4" alt="MIT license"></a>
+<a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/add_a-material-c8321f" alt="Add a material"></a>
+</p>
+
+<p><a href="https://benjaminnnnnn.github.io/physics-anything/"><b>Try it in your browser</b></a> · <a href="#install">Install</a> · <a href="#materials">Materials</a> · <a href="#use-it">Use it</a> · <a href="#film-your-own">Film your own</a> · <a href="#audit-a-site">Audit a site</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
+
+</div>
+
+Ask an agent for "a nice bounce" and it guesses a curve. physics-anything gives it one measured from a real object on video, as plain CSS.
+
+## Install
+
+**Claude Code**, skill and tools together:
+
+```bash
+/plugin install physics-anything --marketplace Benjaminnnnnn/physics-anything
+```
+
+**Cursor, Codex or any MCP client:**
+
+```json
+{ "mcpServers": { "physics-anything": { "command": "npx", "args": ["-y", "physics-anything", "mcp"] } } }
+```
+
+**Only the terminal:** `npx physics-anything materials`
+
+## Use it
+
+Say what should happen. The agent picks the material and writes the CSS.
+
+<img src="assets/agent.gif" width="100%" alt="A prompt asks for the saved notice to land like a rubber ball. The agent calls get_physics_motion, receives CSS keyframes, and the notice bounces into place.">
+
+Or do it by hand:
+
+```bash
+npx physics-anything materials ball --on card --ms 900
+```
+
+You get keyframes with no library to install. They animate only `transform` and `opacity`, and turn off for people who ask for reduced motion.
+
+### Next to the default
+
+<img src="assets/before-after.gif" width="100%" alt="Two notices drop at the same moment. The one using default ease slides to a stop. The rubber ball one bounces and settles.">
+
+## Materials
+
+Red is what the camera measured. Blue is the same motion on a piece of interface.
+
+<table>
+<tr>
+<td width="50%"><img src="assets/materials/ball.gif" width="100%" alt="Rubber ball beside a bouncing notice"><br><b>Rubber ball</b> <code>ball</code><br>Keeps 64% of its speed on the first bounce, 73% on the second.<br><i>For things that drop in.</i></td>
+<td width="50%"><img src="assets/materials/jelly.gif" width="100%" alt="Slapped jelly beside a row of tiles passing a wave along"><br><b>Slapped jelly</b> <code>jelly</code><br>The wave takes about one wobble to cross.<br><i>For rows and lists that react together.</i></td>
+</tr>
+<tr>
+<td><img src="assets/materials/stack.gif" width="100%" alt="A small ball riding a big one, beside a like button throwing off a plus one"><br><b>Ball on a ball</b> <code>stack</code><br>The small one leaves 1.8 times faster than it landed.<br><i>For a little reward.</i></td>
+<td><img src="assets/materials/balloon.gif" width="100%" alt="Nudged balloon beside a swinging tag"><br><b>Nudged balloon</b> <code>balloon</code><br>Keeps 86% of each swing.<br><i>For tags, badges and tooltips.</i></td>
+</tr>
+<tr>
+<td><img src="assets/materials/book.gif" width="100%" alt="Dropped book beside a notice that lands dead"><br><b>Dropped book</b> <code>book</code><br>No bounce. Slides 13% of the drop.<br><i>For saved, sent and locked.</i></td>
+<td><img src="assets/materials/metro.gif" width="100%" alt="Metronome beside a loader"><br><b>Metronome</b> <code>metro</code><br>1.16 swings a second, and never settles.<br><i>For waiting.</i></td>
+</tr>
+<tr>
+<td><img src="assets/materials/spring.gif" width="100%" alt="Steel spring beside a buzzing button"><br><b>Steel spring</b> <code>spring</code><br>Buzzes 10 times a second.<br><i>For a quick "no".</i></td>
+<td align="center"><h3>Yours?</h3>Foam, a flicked ruler, a spinning coin.<br>A steady phone is enough to start.<br><br><a href="CONTRIBUTING.md#add-a-material"><b>Add a material</b></a></td>
+</tr>
+</table>
+
+Every material links to its clip, and says what we could not measure: [where the materials come from](docs/materials-sources.md).
+
+## Film your own
+
+[Open the page](https://benjaminnnnnn.github.io/physics-anything/#film), drop in a clip and click the thing that moves. No footage? It has a sample. The video stays on your computer. (Offline, clone the repo and open `materials.html`. There is nothing to build.)
+
+This part is experimental. It reads clean clips well. On ten real clips it was right about half the time, and it warned us every time it was wrong. We tuned it on those same clips, so yours may do worse. [How we score it](evals/film/README.md).
+
+## Audit a site
+
+The same package can open a real page, find motion that stutters, shifts the layout or ignores reduced motion, and give your agent the fix.
+
+<img src="assets/audit.gif" width="100%" alt="The bundled demo app before and after fixing. The score goes from 0 to 100.">
+
+```bash
+npx playwright install chromium                          # once
+npx physics-anything audit https://your-site.com --prompt
+npx physics-anything demo --open                         # the example above
+```
+
+That recording is our own demo app, broken on purpose. [Everything the auditor does](docs/auditing.md).
+
+## How it works
+
+```text
+clip  ->  follow the object  ->  fit the physics  ->  few keyframes  ->  CSS
+```
+
+Each material is one short file in [`src/physics/materials`](src/physics/materials): a formula, the measured numbers and the clip they came from. Curves are reduced to the fewest keyframes that stay within about a third of a pixel.
+
+## Contributing
+
+A material is one file, and the best first contribution. [Start here](CONTRIBUTING.md). Agents are welcome too: [AGENTS.md](AGENTS.md).
+
+## License
+
+[MIT](LICENSE). Clips belong to their authors and are credited in [materials-sources](docs/materials-sources.md).

@@ -1,0 +1,87 @@
+// Uses materials.html the way a visitor would. Run: node evals/page.mjs (needs Chromium, or Google Chrome)
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import http from 'node:http';
+import { launchChromium } from '../dist/index.js';
+
+// Served, not opened from disk: Chrome can drop a save if a file:// page reloads within milliseconds of it.
+const html = fs.readFileSync(new URL('../materials.html', import.meta.url));
+const server = http.createServer((_, res) => res.setHeader('content-type', 'text/html').end(html)).listen(0, '127.0.0.1');
+await new Promise((ok) => server.once('listening', ok));
+const url = `http://127.0.0.1:${server.address().port}/`;
+const browser = await launchChromium();
+const visit = async (name, fn, options = {}) => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, permissions: ['clipboard-read', 'clipboard-write'], ...options });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  try {
+    await fn(page);
+    assert.deepEqual(errors, []);
+    console.log(`pass  ${name}`);
+  } catch (e) {
+    process.exitCode = 1;
+    console.log(`FAIL  ${name}: ${e.message}`);
+  }
+  await context.close();
+};
+
+await Promise.all([
+  visit('the sample clip gives back the answer it was made with', async (p) => {
+    await p.goto(url + '#film');
+    await p.click('#demo');
+    await p.click('#read');
+    await p.waitForSelector('.screen canvas');
+    // The rendered ball starts at 42% across and 17% down.
+    const at = await p.$eval('.screen canvas', (c) => {
+      const r = c.getBoundingClientRect(), k = Math.min(r.width / c.width, r.height / c.height);
+      return [r.left + (r.width - c.width * k) / 2 + 0.42 * c.width * k, r.top + (r.height - c.height * k) / 2 + 0.17 * c.height * k];
+    });
+    await p.mouse.click(...at);
+    await p.waitForSelector('#use');
+    assert.equal(await p.$('.reads label:has(:checked) .unsure'), null, 'the suggested reading is in doubt');
+    await p.click('#use');
+    const facts = await p.innerText('.side table');
+    const [first, second] = [/first bounce\s+(\d+)%/, /Second bounce\s+(\d+)%/].map((q) => +facts.match(q)?.[1]);
+    assert.ok(Math.abs(first - 64) <= 3 && Math.abs(second - 73) <= 3, `read ${first}% and ${second}%, expected 64% and 73%`);
+    assert.match(await p.getAttribute('.side a[href*="issues/new"]', 'href'), /title=material/);
+    await p.reload();
+    assert.equal(await p.innerText('h1'), 'Sample ball');
+  }),
+  visit('a file that is not a video says what to do', async (p) => {
+    await p.goto(url + '#film');
+    await p.setInputFiles('#file', { name: 'clip.mov', mimeType: 'video/quicktime', buffer: Buffer.from('no') });
+    assert.match(await p.innerText('.err'), /Safari.*MP4/);
+  }),
+  visit('code and commands copy', async (p) => {
+    const clip = () => p.evaluate(() => navigator.clipboard.readText());
+    await p.goto(url + '#ball');
+    await p.click('#copy');
+    assert.match(await clip(), /@keyframes ball/);
+    await p.goto(url + '#use');
+    await p.click('.ways .btn >> nth=1');
+    assert.equal(JSON.parse(await clip()).mcpServers['physics-anything'].command, 'npx');
+  }),
+  visit('the game can be finished', async (p) => {
+    await p.goto(url + '#guess');
+    for (let i = 0; i < 5; i++) {
+      await p.click(`.picks .btn >> nth=${i}`);
+      await p.click('#next');
+    }
+    assert.match(await p.innerText('.score'), /of 5/);
+  }),
+  visit('nothing plays by itself with reduced motion', async (p) => {
+    await p.goto(url + '#ball');
+    assert.equal(await p.innerText('#play'), 'Play');
+  }, { reducedMotion: 'reduce' }),
+  visit('every view fits from 340 to 1360 px', async (p) => {
+    for (const width of [1360, 1000, 768, 390, 340])
+      for (const view of ['all', 'ball', 'stack', 'guess', 'film', 'use']) {
+        await p.setViewportSize({ width, height: 800 });
+        await p.goto(`${url}#${view}`);
+        assert.ok((await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `#${view} is too wide at ${width} px`);
+      }
+  }),
+]);
+await browser.close();
+server.close();

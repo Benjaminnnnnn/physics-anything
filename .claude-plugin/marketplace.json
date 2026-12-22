@@ -1,0 +1,8 @@
+{
+  "name": "physics-anything",
+  "description": "Real-world physics as UI motion, for coding agents",
+  "owner": { "name": "Benjaminnnnnn", "url": "https://github.com/Benjaminnnnnn" },
+  "plugins": [
+    { "name": "physics-anything", "source": "./", "description": "Turn real-world physics into UI motion your coding agent can ship." }
+  ]
+}

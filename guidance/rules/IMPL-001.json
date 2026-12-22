@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "IMPL-001",
+  "version": "1.0.0",
+  "title": "Use progressive enhancement with Baseline-aware fallbacks for modern web motion APIs",
+  "category": "implementation-guidance",
+  "classification": "recommendation",
+  "evaluationMode": "semi-deterministic",
+  "severity": "info",
+  "confidence": "high",
+  "summary": "Adopt native platform motion APIs (View Transitions API, Scroll-Driven Animations, @starting-style, CSS linear()) with explicit feature detection and graceful fallbacks aligned to the project's Baseline browser support policy.",
+  "rationale": "Modern browser-native motion APIs run on the compositor with zero JS bundle weight, but newer capabilities (cross-document View Transitions, Scroll-Driven Animations, @starting-style) are Baseline Newly Available or Limited rather than Widely Available. Unchecked usage can leave unsupported browsers with broken invisible states or runtime TypeErrors.",
+  "evidence": [
+    {
+      "title": "MDN Web Docs — View Transitions API",
+      "source": "MDN / W3C CSS View Transitions",
+      "tier": "normative-standard",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API"
+    },
+    {
+      "title": "MDN Web Docs — CSS Scroll-Driven Animations",
+      "source": "MDN / W3C Scroll-Driven Animations",
+      "tier": "normative-standard",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations"
+    },
+    {
+      "title": "Web Platform Baseline",
+      "source": "W3C WebDX Community Group",
+      "tier": "normative-standard",
+      "url": "https://web-platform-dx.github.io/web-features/"
+    }
+  ],
+  "applicableInteractions": [
+    "route-navigation",
+    "scroll-reveal",
+    "modal",
+    "popover",
+    "shared-element",
+    "spring-animation"
+  ],
+  "applicability": "Any implementation using document.startViewTransition, @view-transition, animation-timeline: scroll()/view(), @starting-style, transition-behavior: allow-discrete, or CSS linear().",
+  "exclusions": [
+    "Controlled single-engine environments (e.g., pinned Electron/Tauri runtime) where the project declares an explicit browser policy."
+  ],
+  "knownFalsePositives": [
+    "CSS @supports guards or progressive enhancements where the default unenhanced state is already visible and functional."
+  ],
+  "requiredObservations": [
+    "Feature detection checks (typeof document.startViewTransition === 'function', CSS @supports (animation-timeline: view()))",
+    "Baseline visibility check when modern animation CSS rules are unsupported"
+  ],
+  "detection": {
+    "method": "Verify that JS calls to newly available APIs are feature-detected (never throwing TypeError when undefined) and that CSS scroll-reveal/entry animations keep content visible when @supports fails.",
+    "failureConditions": [
+      "Calling document.startViewTransition(updateDom) without a fallback that still executes updateDom() when unsupported.",
+      "Hiding content at opacity: 0 unconditionally for an animation-timeline: view() reveal without wrapping in @supports (animation-timeline: view()) so unsupported browsers never reveal the content."
+    ],
+    "mappedDefectCodes": []
+  },
+  "remediation": {
+    "summary": "Guard newly available JS APIs with feature detection and wrap initial hidden states for scroll-driven/starting-style effects in @supports + prefers-reduced-motion queries.",
+    "steps": [
+      "Wrap document.startViewTransition: if (!document.startViewTransition) { updateDom(); return; }.",
+      "Wrap scroll-driven reveal opacity: 0 starting states inside @supports (animation-timeline: view()) and @media (prefers-reduced-motion: no-preference).",
+      "Provide a cubic-bezier() declaration immediately before linear(...) spring easing."
+    ],
+    "agentGuidance": "Follow the Modern Web Guidance Baseline policy: Baseline Widely Available features need no fallback; Newly Available or Limited features require graceful progressive enhancement unless the user declared a narrower browser target."
+  },
+  "examples": {
+    "bad": {
+      "description": "Unconditionally invokes startViewTransition (crashes on unsupported browsers) and hides scroll-reveal elements at opacity: 0 without @supports.",
+      "code": "document.startViewTransition(() => renderNextView());\n.reveal { opacity: 0; animation: fadeIn linear both; animation-timeline: view(); }"
+    },
+    "good": {
+      "description": "Feature-detected View Transition and @supports + reduced-motion guarded scroll-driven reveal.",
+      "code": "function transitionView(update) {\n  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {\n    update(); return;\n  }\n  document.startViewTransition(update);\n}\n\n@supports (animation-timeline: view()) {\n  @media (prefers-reduced-motion: no-preference) {\n    .reveal { animation: fadeIn linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }\n  }\n}"
+    }
+  },
+  "browserCompatibility": {
+    "baseline": "newly-available",
+    "since": "2025",
+    "featureNotes": "Same-document View Transitions, CSS linear(), @starting-style, and Scroll-Driven Animations are newly interoperable or rolling out across engines; cross-document @view-transition remains limited.",
+    "fallbackStrategy": "Always ensure DOM updates execute without View Transitions and content stays readable/visible without Scroll-Driven Animations."
+  },
+  "verification": {
+    "method": "Test state transitions both with modern APIs enabled and with feature-detection fallback active (or reduced-motion active) to ensure zero uncaught exceptions and full content visibility.",
+    "regressionChecks": [
+      "Assert state update completes cleanly when document.startViewTransition is absent.",
+      "Assert scroll-reveal sections remain opacity: 1 when @supports (animation-timeline: view()) is false."
+    ]
+  },
+  "keywords": ["view-transitions", "scroll-driven", "starting-style", "linear()", "baseline", "fallback", "progressive-enhancement", "compatibility"]
+}

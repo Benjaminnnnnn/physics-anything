@@ -1,0 +1,35 @@
+/** Where the thing is at one moment. x and y are shares of its travel (y: 1 = start, 0 = home), r is degrees, o is opacity. */
+export interface Pose {
+  x?: number;
+  y?: number;
+  r?: number;
+  o?: number;
+}
+
+export type ComponentKind = 'card' | 'button' | 'row' | 'list' | 'tag' | 'wait' | 'like';
+
+export interface Material {
+  id: string;
+  name: string;
+  /** What makes it feel like itself, in one sentence. */
+  line: string;
+  /** When to reach for it. */
+  job: string;
+  /** Components it suits. The first is the default. */
+  fits: ComponentKind[];
+  /** Default, shortest and longest length in ms. */
+  ms: number;
+  min: number;
+  max: number;
+  loop?: boolean;
+  /** Share of the length spent passing the motion from the first item to the last. */
+  stagger?: number;
+  /** The clip the numbers were measured from. */
+  source: { url: string; by: string; license: string };
+  /** What was measured, as [label, value]. */
+  facts: [string, string][];
+  /** How it was measured, and what we left out. */
+  how: string;
+  /** Moving parts. Leave out `selector` to use the component's own. */
+  parts: { selector?: string; pose: (t: number, durationMs: number) => Pose }[];
+}

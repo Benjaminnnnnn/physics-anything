@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "A11Y-003",
+  "version": "1.0.0",
+  "title": "Prevent photosensitive flashing above 3 flashes per second",
+  "category": "accessibility",
+  "classification": "requirement",
+  "evaluationMode": "semi-deterministic",
+  "severity": "critical",
+  "confidence": "medium",
+  "summary": "Ensure no animation, opacity pulse, or visual effect flashes more than three times in any one-second period above WCAG general or saturated-red flash thresholds.",
+  "rationale": "High-frequency high-contrast luminance or saturated-red flashing (> 3 Hz) can trigger photosensitive epileptic seizures. This is a Level A safety requirement.",
+  "evidence": [
+    {
+      "title": "WCAG 2.2 Success Criterion 2.3.1: Three Flashes or Below Threshold (Level A)",
+      "source": "W3C WAI",
+      "tier": "normative-standard",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html"
+    }
+  ],
+  "applicableInteractions": [
+    "loading-progress",
+    "attention-guidance",
+    "page-load",
+    "error-feedback",
+    "decorative-editorial"
+  ],
+  "applicability": "Any repeating opacity, visibility, background-color, filter/brightness, or canvas/video animation oscillating over >= 1 second.",
+  "exclusions": [
+    "Single non-repeating transitions.",
+    "Subtle low-contrast luminance shifts strictly below WCAG relative luminance thresholds (10% maximum relative luminance change)."
+  ],
+  "knownFalsePositives": [
+    "High-frequency small decorative sparkles occupying far less than the WCAG combined flash area (25% of any 10-degree visual field, approx. 341×256 CSS px at typical viewing distance) require pixel-luminance analysis for definitive pass/fail."
+  ],
+  "requiredObservations": [
+    "Repeating opacity/color/visibility animation period (durationMs < 333ms with iterations >= 3 or alternating keyframes)",
+    "Element bounding box area and luminance contrast (for definitive pixel-level check)"
+  ],
+  "detection": {
+    "method": "Flag any repeating opacity, visibility, or color animation with full cycle period < 333ms (> 3 Hz) or > 3 high-contrast keyframe reversals per second for immediate safety review.",
+    "failureConditions": [
+      "An animation oscillates opacity/visibility/high-contrast color more than 3 times per second (period < 333ms) across a significant screen region."
+    ],
+    "mappedDefectCodes": []
+  },
+  "remediation": {
+    "summary": "Reduce pulse frequency well below 3 Hz (e.g., >= 1000ms gentle ease-in-out cycle) and avoid abrupt full-contrast opacity/red strobing.",
+    "steps": [
+      "Increase repeating pulse duration to >= 1200ms with gentle opacity range (e.g. 0.55 to 1.0) rather than 0 to 1 strobing.",
+      "Replace rapid error blinking with a static accessible alert, subtle border emphasis, or single damped shake."
+    ],
+    "agentGuidance": "Treat any repeating opacity/color animation faster than 333ms per cycle as a safety hazard and slow it down or remove repetition."
+  },
+  "examples": {
+    "bad": {
+      "description": "Error banner strobes opacity 0 to 1 at 5 Hz (200ms cycle).",
+      "code": ".alert-flash { animation: strobe 200ms steps(2) infinite; }"
+    },
+    "good": {
+      "description": "Calm 1600ms subtle pulse well below 1 Hz with reduced-motion static fallback.",
+      "code": ".alert-pulse { animation: soft-pulse 1600ms ease-in-out 2; }\n@keyframes soft-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }"
+    }
+  },
+  "browserCompatibility": {
+    "baseline": "widely-available",
+    "since": "2015",
+    "featureNotes": "Standard CSS animations and keyframes are Baseline Widely Available.",
+    "fallbackStrategy": "No fallback required."
+  },
+  "verification": {
+    "method": "Inspect all repeating animations for cycle frequency <= 3 Hz and validate pixel luminance change if near threshold.",
+    "regressionChecks": [
+      "Assert no repeating opacity/color/visibility animation has period < 333ms."
+    ]
+  },
+  "keywords": ["flashing", "seizure", "wcag", "2.3.1", "strobe", "blink", "safety", "accessibility"]
+}

@@ -1,0 +1,19 @@
+#!/bin/sh
+# Keeps main a straight line: no merge commits, no rewriting, no deleting.
+zero=0000000000000000000000000000000000000000
+while read -r _ local_sha remote_ref remote_sha; do
+  [ "$remote_ref" = refs/heads/main ] || continue
+  if [ "$local_sha" = $zero ]; then
+    echo "Refusing to delete main." >&2; exit 1
+  fi
+  range=$local_sha
+  if [ "$remote_sha" != $zero ]; then
+    if ! git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
+      echo "main has commits you do not have. Run: git pull --rebase origin main" >&2; exit 1
+    fi
+    range=$remote_sha..$local_sha
+  fi
+  if [ -n "$(git rev-list --merges -n 1 "$range")" ]; then
+    echo "main takes no merge commits. Run: git rebase origin/main" >&2; exit 1
+  fi
+done

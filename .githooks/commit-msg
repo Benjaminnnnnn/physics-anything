@@ -1,0 +1,21 @@
+#!/bin/sh
+# Conventional Commits check. CI runs this same file, so skipping it locally only delays the failure.
+subject=$(grep -v '^#' "$1" | sed '/./,$!d' | head -n 1)
+types='feat|fix|docs|refactor|perf|test|build|ci|chore|revert'
+if ! printf '%s\n' "$subject" | grep -Eq "^($types)(\([a-z0-9-]+\))?!?: [^ ].*$"; then
+  cat >&2 <<MSG
+Not a Conventional Commit: "$subject"
+
+  type(scope): what changed        scope is optional, add ! for a breaking change
+  types: $(echo $types | tr '|' ' ')
+
+  feat(physics): add foam material
+  fix(cli): refuse a length of 0
+MSG
+  case $subject in Merge*) echo "Merge commits are not used here. Rebase instead: git rebase origin/main" >&2 ;; esac
+  exit 1
+fi
+if [ "${#subject}" -gt 100 ]; then
+  echo "Subject is ${#subject} characters. Keep it to 100 or fewer and move the rest to the body." >&2
+  exit 1
+fi

@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "PERF-003",
+  "version": "1.0.0",
+  "legacyId": "layout-thrashing",
+  "title": "Eliminate forced synchronous layout thrashing and long tasks during motion",
+  "category": "performance-reliability",
+  "classification": "requirement",
+  "evaluationMode": "deterministic",
+  "severity": "critical",
+  "confidence": "high",
+  "summary": "Do not interleave DOM style writes with synchronous layout reads inside animation frames or scroll handlers, and avoid >50ms main-thread long tasks during active motion.",
+  "rationale": "Reading layout geometry (offsetHeight, offsetWidth, getBoundingClientRect, scrollTop) immediately after mutating styles forces the browser to synchronously execute Style Recalculation and Layout multiple times within a single frame, causing severe frame drops and high INP.",
+  "evidence": [
+    {
+      "title": "Avoid large, complex layouts and layout thrashing",
+      "source": "web.dev Rendering Performance",
+      "tier": "browser-constraint",
+      "url": "https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing"
+    },
+    {
+      "title": "Long Tasks API",
+      "source": "W3C Web Performance Working Group",
+      "tier": "normative-standard",
+      "url": "https://w3c.github.io/longtasks/"
+    },
+    {
+      "title": "Interaction to Next Paint (INP)",
+      "source": "web.dev Core Web Vitals",
+      "tier": "normative-standard",
+      "url": "https://web.dev/articles/inp",
+      "note": "Defines <= 200ms Good responsiveness; long tasks during transition startup directly degrade INP."
+    }
+  ],
+  "calibrationNote": "The CDP LayoutCount delta threshold (> 14 reflows per single interaction) is a proposed heuristic calibrated against typical SPA interaction baselines; complex virtualized lists may legitimately perform several layout passes on initial mount.",
+  "applicableInteractions": [
+    "drawer",
+    "modal",
+    "scroll",
+    "drag",
+    "resize",
+    "list-update",
+    "route-navigation"
+  ],
+  "applicability": "Any interaction accompanied by active CSS/WAAPI/JS animation or scroll-linked visual updates.",
+  "exclusions": [
+    "Initial full-page hydration or lazy-loaded image decoding unrelated to the triggered animation."
+  ],
+  "knownFalsePositives": [
+    "Dev-mode React StrictMode double-renders or unminified hot-reload overlays inflating layout counts compared to production builds."
+  ],
+  "requiredObservations": [
+    "CDP Performance.getMetrics deltas (LayoutCount, LayoutDuration, RecalcStyleCount, ScriptDuration)",
+    "PerformanceObserver('longtask') entries (> 50ms)",
+    "rAF frame delta trace"
+  ],
+  "detection": {
+    "method": "Capture CDP Performance.getMetrics before and after the interaction in a zero-screencast pass alongside PerformanceObserver('longtask') and rAF frame deltas.",
+    "failureConditions": [
+      "CDP LayoutCount increases excessively (> 14 layout passes) during a single animated interaction.",
+      "One or more main-thread long tasks (> 50ms) overlap the active animation window and correlate with dropped frames."
+    ],
+    "mappedDefectCodes": ["LAYOUT_THRASHING", "FRAME_DROP"]
+  },
+  "remediation": {
+    "summary": "Batch all DOM geometry reads before DOM writes, remove synchronous layout reads from rAF/scroll callbacks, and offload animation to CSS/WAAPI.",
+    "steps": [
+      "Separate read phase (getBoundingClientRect / ResizeObserver) from write phase (style.transform) rather than alternating inside loops.",
+      "Replace rAF layout-measuring animation loops with CSS transitions, WAAPI, or Scroll-Driven Animations.",
+      "Defer non-urgent state or analytics work until after the transition settles."
+    ],
+    "agentGuidance": "Inspect event handlers and rAF loops triggered by the interaction for offsetWidth/offsetHeight/getBoundingClientRect interleaved with style mutations, and remove or batch them."
+  },
+  "examples": {
+    "bad": {
+      "description": "Interleaving offsetHeight reads with style writes in a loop inside requestAnimationFrame forces repeated synchronous layouts.",
+      "code": "function tick() {\n  for (const row of rows) {\n    const h = row.offsetHeight; // forces layout!\n    row.style.paddingLeft = (16 + (h % 2)) + 'px';\n  }\n  requestAnimationFrame(tick);\n}"
+    },
+    "good": {
+      "description": "Measure once via ResizeObserver or before mutations, then animate exclusively with GPU transform.",
+      "code": "const heights = rows.map((row) => row.getBoundingClientRect().height);\nfor (let i = 0; i < rows.length; i++) {\n  rows[i].style.transform = `translate3d(${heights[i] % 2}px, 0, 0)`;\n}"
+    }
+  },
+  "browserCompatibility": {
+    "baseline": "widely-available",
+    "since": "2020",
+    "featureNotes": "ResizeObserver and IntersectionObserver are Baseline Widely Available and eliminate manual scroll/rAF geometry polling.",
+    "fallbackStrategy": "No fallback required."
+  },
+  "verification": {
+    "method": "Re-run zero-overhead CDP metrics pass during the interaction and verify LayoutCount delta and long task count drop within budget.",
+    "regressionChecks": [
+      "Assert cdpMetrics.layoutCountDelta <= 14 (target 0–2 for GPU transitions).",
+      "Assert zero >50ms longTasks overlap the animation window."
+    ]
+  },
+  "keywords": ["thrashing", "reflow", "layout", "long task", "inp", "main thread", "raf", "jank"]
+}

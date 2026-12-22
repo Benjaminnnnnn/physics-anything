@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "INT-003",
+  "version": "1.0.0",
+  "legacyId": "interruptibility",
+  "title": "Interactive transitions should be interruptible",
+  "category": "interaction-quality",
+  "classification": "recommendation",
+  "evaluationMode": "deterministic",
+  "severity": "warning",
+  "confidence": "high",
+  "summary": "Reversible interactive transitions (menus, drawers, accordions, modals, toggles) must remain responsive mid-flight, reversing smoothly from their current visual state without jumping or desynchronizing state.",
+  "rationale": "Users frequently change their mind or rapidly toggle controls. Ignoring input until an animation finishes makes the interface feel sluggish and unresponsive; snapping back to the origin before reversing breaks spatial continuity; and race conditions between timers/animationend callbacks and app state leave the visual UI contradicting ARIA/application state.",
+  "evidence": [
+    {
+      "title": "Human Interface Guidelines — Motion & Designing Fluid Interfaces",
+      "source": "Apple Developer / WWDC",
+      "tier": "design-system",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/motion",
+      "note": "Defines interruptibility and mid-flight retargeting as foundational properties of fluid interfaces."
+    },
+    {
+      "title": "CSS Transitions Level 1 — Starting of transitions (reversing interrupted transitions)",
+      "source": "W3C CSS Working Group",
+      "tier": "normative-standard",
+      "url": "https://drafts.csswg.org/css-transitions/#reversing",
+      "note": "Specifies native browser reversing-adjusted start value and shortening factor when a CSS transition is interrupted mid-flight."
+    },
+    {
+      "title": "Web Animations API — Animation.reverse() & commitStyles()",
+      "source": "W3C CSS Working Group / MDN",
+      "tier": "normative-standard",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Animation/reverse"
+    }
+  ],
+  "applicableInteractions": [
+    "menu",
+    "drawer",
+    "accordion",
+    "toggle",
+    "modal",
+    "dropdown",
+    "popover",
+    "tabs",
+    "sheet"
+  ],
+  "applicability": "Reversible interactions such as menus, drawers, accordions, modals, popovers, and toggles where the user can trigger the opposite state while an animation is still running.",
+  "exclusions": [
+    "Intentionally non-interruptible sequences where interruption would invalidate an essential or destructive operation (e.g., an in-flight payment submission lock or irreversible confirmation commit)."
+  ],
+  "knownFalsePositives": [
+    "Very short micro-transitions (< 100ms) where the interaction finishes before a human or automated reverse trigger can fire mid-flight.",
+    "Controls whose open trigger and close trigger are different elements where the close button is intentionally off-screen until open (probe must use the accessible close/Escape/toggle trigger)."
+  ],
+  "requiredObservations": [
+    "Initial, mid-flight (before interrupt), post-interrupt immediate tick (+16–32ms), and settled bounding boxes/transforms/opacity",
+    "Trigger button/element disabled or pointer-events state during motion",
+    "DOM/ARIA application state (aria-expanded, open attribute, data-state) vs final visual visibility/position",
+    "transitioncancel / animationcancel events"
+  ],
+  "detection": {
+    "method": "Trigger the forward interaction, wait until the animation is mid-flight (~30–50% of duration), then trigger the opposite interaction (toggle click, close button, or Escape) and observe continuity and final convergence.",
+    "failureConditions": [
+      "The opposite interaction is ignored until the original animation completes (e.g., an isAnimating guard or disabled/pointer-events:none lock).",
+      "The element jumps abruptly back to its initial or destination endpoint (> 24px discontinuity within a single frame after interruption) instead of reversing from its current visual position.",
+      "The final visual state contradicts the application's state (e.g., aria-expanded='false' while the panel remains visually open, or vice versa)."
+    ],
+    "mappedDefectCodes": ["NON_INTERRUPTIBLE_TRANSITION"]
+  },
+  "remediation": {
+    "summary": "Cancel, retarget, or reverse the ongoing animation from its current visual state instead of locking input or relying on one-way @keyframes and fixed setTimeout guards.",
+    "steps": [
+      "Prefer CSS transitions on transform/opacity (which browsers natively reverse from the current computed value per CSS Transitions L1) or velocity-preserving spring physics over one-way CSS @keyframes.",
+      "Remove boolean isAnimating / isTransitioning input locks on reversible controls.",
+      "If using Web Animations API, call animation.reverse() or commitStyles() + cancel() before starting the retargeted animation.",
+      "Avoid setTimeout/animationend cleanup race conditions: check current state before hiding or unmounting, or cancel pending exit timers on re-open."
+    ],
+    "agentGuidance": "Inspect the component's open/close handler for `if (isAnimating) return;`, `pointer-events: none` during transition, `@keyframes` toggled via class swaps, or uncancelled `setTimeout` timers. Replace with reversible CSS transitions (or WAAPI `reverse()` / spring retargeting) so visual state always converges with application state."
+  },
+  "examples": {
+    "bad": {
+      "description": "Locks toggle clicks during a one-way @keyframes animation and snaps position when interrupted.",
+      "code": "let isAnimating = false;\ntoggleBtn.addEventListener('click', () => {\n  if (isAnimating) return; // Ignores user input mid-flight!\n  isAnimating = true;\n  drawer.classList.toggle('open');\n  setTimeout(() => { isAnimating = false; }, 450);\n});"
+    },
+    "good": {
+      "description": "Stateless CSS transition with immediate state toggling; browser natively reverses from the exact mid-flight transform with zero jump.",
+      "code": ".drawer {\n  transform: translate3d(100%, 0, 0); opacity: 0;\n  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease-out;\n}\n.drawer.open { transform: translate3d(0, 0, 0); opacity: 1; }\n\ntoggleBtn.addEventListener('click', () => {\n  const nextOpen = !drawer.classList.contains('open');\n  drawer.classList.toggle('open', nextOpen);\n  toggleBtn.setAttribute('aria-expanded', String(nextOpen));\n});"
+    }
+  },
+  "browserCompatibility": {
+    "baseline": "widely-available",
+    "since": "2015",
+    "featureNotes": "CSS transition reversal and WAAPI Animation.reverse() are Baseline Widely Available across Chrome, Edge, Safari, and Firefox.",
+    "fallbackStrategy": "No fallback required; ensure aria-expanded/open attributes stay synchronized even when transitions are disabled under prefers-reduced-motion: reduce."
+  },
+  "verification": {
+    "method": "Execute repeated open-close and mid-flight reversal interactions at multiple progress points (e.g., 25%, 50%, 75% of duration). Confirm input is accepted immediately, no single-frame jump occurs, and final visual and ARIA/DOM states converge.",
+    "regressionChecks": [
+      "Assert inputIgnoredDuringMotion === false when reversing at ~40% of transition duration.",
+      "Assert visualJumpPx <= 24 immediately after mid-flight reversal.",
+      "Assert finalVisualMatchesAppState === true after single and rapid triple-toggle sequences."
+    ]
+  },
+  "keywords": ["interruptible", "interruptibility", "reverse", "retarget", "cancel", "toggle", "drawer", "menu", "accordion", "state"]
+}

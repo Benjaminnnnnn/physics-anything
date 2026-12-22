@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "TEMP-001",
+  "version": "1.0.0",
+  "legacyId": "duration-scale",
+  "title": "Align transition duration with interaction scale, distance, and intent",
+  "category": "temporal-behavior",
+  "classification": "recommendation",
+  "evaluationMode": "semi-deterministic",
+  "severity": "warning",
+  "confidence": "medium",
+  "summary": "Choose durations proportional to visual travel distance and task frequency: quick for routine utilitarian controls, longer only for large spatial transitions or expressive brand storytelling.",
+  "rationale": "Overly slow routine controls delay task completion and feel sluggish; abrupt 0ms transitions can break spatial continuity on large overlays. Major design systems (IBM Carbon, Material Design 3) deliberately scale duration by component size and productive vs. expressive intent rather than enforcing a single universal number.",
+  "evidence": [
+    {
+      "title": "IBM Carbon Design System — Motion Duration Scale (70ms fast-01 to 700ms slow-02)",
+      "source": "IBM Carbon",
+      "tier": "design-system",
+      "url": "https://carbondesignsystem.com/elements/motion/overview/",
+      "note": "Distinguishes Productive motion (70–240ms) from Expressive large-surface motion (400–700ms)."
+    },
+    {
+      "title": "Material Design 3 — Easing and Duration Tokens",
+      "source": "Google Material Design",
+      "tier": "design-system",
+      "url": "https://m3.material.io/styles/motion/easing-and-duration/tokens-specs",
+      "note": "Defines short (50–200ms), medium (250–400ms), long (450–600ms), and extra-long (700–1000ms) token ranges."
+    },
+    {
+      "title": "Response Times: The 3 Important Limits",
+      "source": "Nielsen Norman Group (citing Card, Robertson & Mackinlay 1991; Miller 1968)",
+      "tier": "empirical-research",
+      "url": "https://www.nngroup.com/articles/response-times-3-important-limits/",
+      "note": "~100ms feels instantaneous; ~1000ms is the upper bound before user flow breaks."
+    }
+  ],
+  "calibrationNote": "No universal duration ceiling exists across all web experiences. Physics Anything's default > 550ms flag for routine interactive controls is a PROPOSED HEURISTIC calibrated for productive UI controls (menus, drawers, buttons, toasts). Calibrate per product using explicit expectedDurationMs or exclude editorial/hero/full-screen scenes.",
+  "applicableInteractions": [
+    "button",
+    "toggle",
+    "dropdown",
+    "tooltip",
+    "toast",
+    "drawer",
+    "modal",
+    "tabs"
+  ],
+  "applicability": "Routine interactive UI controls (buttons, toggles, menus, popovers, drawers, modals, toasts) in task-oriented applications.",
+  "exclusions": [
+    "Intentional editorial storytelling, hero choreography, ambient backgrounds, or progress bars whose duration reflects real progress.",
+    "Full-viewport expressive page transitions or modal backdrop fades (e.g., IBM Carbon slow-02 700ms when intentional)."
+  ],
+  "knownFalsePositives": [
+    "Deliberate slow atmospheric fades on marketing hero sections or portfolio storytelling pages.",
+    "Indeterminate loading indicators or marquee loops (evaluate under A11Y-002 instead)."
+  ],
+  "requiredObservations": [
+    "Computed WAAPI / CSS animation durationMs and delayMs",
+    "Element viewport area and interaction type (routine control vs full-screen/editorial)"
+  ],
+  "detection": {
+    "method": "Measure animation durationMs from WAAPI/CSSOM and compare against either explicit design-token expectations (--expected-duration) or calibrated productive-UI heuristic bounds (> 550ms for routine interactive controls).",
+    "failureConditions": [
+      "Measured duration deviates from explicit project token expectation beyond tolerance.",
+      "A routine interactive control (dropdown, drawer, toast, toggle) exceeds the calibrated 550ms productive-UI heuristic without an editorial/expressive exclusion."
+    ],
+    "mappedDefectCodes": ["DURATION_MISMATCH"]
+  },
+  "remediation": {
+    "summary": "Adopt a tiered semantic duration token scale matched to travel distance and interaction frequency.",
+    "steps": [
+      "Use micro durations (~70–150ms) for button presses, switches, and small opacity fades.",
+      "Use medium durations (~180–300ms) for dropdowns, toasts, drawers, and modals.",
+      "Reserve longer durations (>= 400ms) strictly for large viewport-scale or expressive storytelling choreography."
+    ],
+    "agentGuidance": "Check if the project already defines duration tokens before introducing new ones. Never shorten an explicitly branded hero reveal unless the user asked to speed it up."
+  },
+  "examples": {
+    "bad": {
+      "description": "Routine inspector drawer takes 840ms to open, delaying user reading and next clicks.",
+      "code": "#inspector-drawer { transition: transform 840ms ease; }"
+    },
+    "good": {
+      "description": "Routine inspector drawer opens in 240ms using a semantic duration token.",
+      "code": ":root { --motion-dur-surface: 240ms; }\n#inspector-drawer { transition: transform var(--motion-dur-surface) cubic-bezier(0.16, 1, 0.3, 1); }"
+    }
+  },
+  "browserCompatibility": {
+    "baseline": "widely-available",
+    "since": "2015",
+    "featureNotes": "CSS custom properties and transition-duration are Baseline Widely Available.",
+    "fallbackStrategy": "No fallback required."
+  },
+  "verification": {
+    "method": "Inspect computed WAAPI timing.duration across the triggered interaction and confirm alignment with the target token scale.",
+    "regressionChecks": [
+      "Assert routine control durationMs falls within the project's configured token budget."
+    ]
+  },
+  "keywords": ["duration", "timing", "sluggish", "speed", "tokens", "ms", "carbon", "material"]
+}
