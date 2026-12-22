@@ -33,6 +33,13 @@ Wanted: sponge or foam, a ruler on a table edge (240 frames a second), a spinnin
 - Pull requests are squashed, so the PR title becomes the commit on `main`.
 - Coding agents are welcome. They follow [AGENTS.md](AGENTS.md).
 
+## Releases
+
+Nobody writes a changelog or picks a version by hand. Each merge to `main` updates one open pull request, "chore(main): release ...", with the next version and what changed. Merge it when you want to ship. That tags the version and publishes the GitHub release.
+
+- `fix` raises the last number, `feat` the middle one. `docs`, `ci`, `chore` and the like do not cause a release.
+- npm: publish the first version by hand (`npm publish --access public`). Then on npmjs.com, add this repo and `release.yml` as a trusted publisher for the package, and run `gh variable set NPM_PUBLISH --body true`. Later releases publish themselves, with no token stored.
+
 ## Maintainers: run once after creating the GitHub repo
 
 ```bash
@@ -41,5 +48,6 @@ gh api -X PATCH repos/$R -F allow_merge_commit=false -F allow_rebase_merge=false
   -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=PR_BODY
 gh api repos/$R/rulesets --input .github/rulesets/main.json
 gh api -X POST repos/$R/pages -f build_type=workflow      # the website
+gh api -X PUT repos/$R/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=true   # lets release.yml open its pull request
 gh repo edit $R --homepage https://benjaminnnnnn.github.io/physics-anything/ --add-topic agent-skills,claude-skills,claude-code,mcp,ai-agents,physics,physics-animation,spring-animation,animation,motion-design,css-animation,ui-animation
 ```

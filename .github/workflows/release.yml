@@ -1,0 +1,53 @@
+name: Release
+# Keeps one open pull request with the next version and its changelog. Merging it tags and publishes the release.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+    outputs:
+      released: ${{ steps.rp.outputs.release_created }}
+    steps:
+      - id: rp
+        uses: googleapis/release-please-action@v5
+      # GitHub does not start checks for pull requests opened by a workflow, and main requires them, so start them here.
+      - run: |
+          for branch in $(gh pr list --label "autorelease: pending" --json headRefName --jq '.[].headRefName'); do
+            gh workflow run ci.yml --ref "$branch"
+            gh workflow run pages.yml --ref "$branch"
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
+  # Off until the first version is on npm and npm trusts this workflow. See CONTRIBUTING.md.
+  npm:
+    needs: release
+    if: needs.release.outputs.released == 'true' && vars.NPM_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm publish --access public

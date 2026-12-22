@@ -4,6 +4,7 @@ on:
     branches: [main]
   pull_request:
     types: [opened, synchronize, reopened, edited]
+  workflow_dispatch: # release.yml starts it for the release pull request
 
 permissions:
   contents: read
@@ -35,6 +36,7 @@ jobs:
 
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -49,6 +51,7 @@ jobs:
   # Each suite gets its own machine: they time real frames, so sharing one would skew the numbers.
   evals:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
