@@ -31,6 +31,7 @@ npm run eval            # when you touch src/core. About a minute. Run it alone:
 | `guidance/rules/` | Versioned motion guidelines, one JSON file each |
 | `skills/physics-anything/` | The skill agents load |
 | `evals/` | Checks against pages and clips with known answers |
+| `docs/design/` | Old mock-ups, not connected to anything |
 | `assets/`, `scripts/readme-media.mjs` | README pictures and the script that records them |
 
 ## House rules

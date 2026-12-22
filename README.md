@@ -9,6 +9,7 @@ Real-world physics for your coding agent.</p>
 
 <p>
 <a href="https://github.com/Benjaminnnnnn/physics-anything/actions/workflows/ci.yml"><img src="https://github.com/Benjaminnnnnn/physics-anything/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="https://github.com/Benjaminnnnnn/physics-anything/releases"><img src="https://img.shields.io/github/v/release/Benjaminnnnnn/physics-anything?color=1b1f24" alt="Latest release"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1f55c4" alt="MIT license"></a>
 <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/add_a-material-c8321f" alt="Add a material"></a>
 </p>
@@ -108,7 +109,9 @@ Each material is one short file in [`src/physics/materials`](src/physics/materia
 
 ## Contributing
 
-A material is one file, and the best first contribution. [Start here](CONTRIBUTING.md). Agents are welcome too: [AGENTS.md](AGENTS.md).
+A material is one file, and the best first contribution. [Start here](CONTRIBUTING.md), or pick a [good first issue](https://github.com/Benjaminnnnnn/physics-anything/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). Agents are welcome too: [AGENTS.md](AGENTS.md).
+
+Questions and ideas go in [Discussions](https://github.com/Benjaminnnnnn/physics-anything/discussions). What changed is in [Releases](https://github.com/Benjaminnnnnn/physics-anything/releases).
 
 ## License
 
