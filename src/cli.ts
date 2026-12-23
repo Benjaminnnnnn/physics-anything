@@ -577,7 +577,7 @@ program
 program
   .command('materials [id]')
   .description('List measured real-world materials, or print one as CSS (e.g. materials ball --on card)')
-  .option('--on <component>', 'Component to move (card, button, row, list, tag, wait, like)')
+  .option('--on <component>', 'Component to move (card, button, row, list, tag, wait, like, badge, panel)')
   .option('--strength <how>', `How hard it lands: ${STRENGTHS.join(', ')}. Default: subtle`)
   .option('--as <format>', `${FORMATS.join(' or ')}. linear is one easing curve for a transition. Default: keyframes`)
   .option('--ms <ms>', 'Length in milliseconds. Default: what suits the strength', Number)

@@ -6,7 +6,7 @@ export interface Pose {
   o?: number;
 }
 
-export type ComponentKind = 'card' | 'button' | 'row' | 'list' | 'tag' | 'wait' | 'like';
+export type ComponentKind = 'card' | 'button' | 'row' | 'list' | 'tag' | 'wait' | 'like' | 'badge' | 'panel';
 
 /** How hard it is dropped, pushed or hit. Never changes what was measured. */
 export type Strength = 'subtle' | 'clear' | 'full';
@@ -25,6 +25,8 @@ export interface Material {
   min: number;
   max: number;
   loop?: boolean;
+  /** Turns about a point above it, not about its middle. */
+  hangs?: boolean;
   /** A lower drop takes less time. A gentler push does not: a swing keeps its rhythm. */
   falls?: boolean;
   /** Share of the motion still worth showing when it starts at `push` (0 to 1) of full strength. The rest is too small to see. */
