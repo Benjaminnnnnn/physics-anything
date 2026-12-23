@@ -5,7 +5,8 @@
 <p><b>Film it. Measure it. Ship it as UI motion.</b><br>
 Real-world physics for your coding agent.</p>
 
-<img src="assets/hero.gif" width="100%" alt="A ball drops and bounces. Its path is measured, showing it keeps 64%, 73%, then 78% of its speed. A notification lands with the same bounce.">
+<img src="assets/hero.gif" width="100%" alt="Real footage of a coin spinning to a stop. Its wobble is measured frame by frame, getting quicker as it stops. A streak badge lands with the same wobble.">
+<br><sub>Footage: <a href="https://www.youtube.com/watch?v=LCS8kJv02D0">Mário J.R. Matos</a>, CC BY 4.0, cropped and brightened.</sub>
 
 <p>
 <a href="https://github.com/Benjaminnnnnn/physics-anything/actions/workflows/ci.yml"><img src="https://github.com/Benjaminnnnnn/physics-anything/actions/workflows/ci.yml/badge.svg" alt="CI"></a>

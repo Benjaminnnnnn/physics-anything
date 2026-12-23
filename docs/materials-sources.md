@@ -21,7 +21,7 @@ Every material in `materials.html` was measured from one of these clips on 2026-
 - The spring clip has 30 frames a second. A buzz faster than 15 a second would look slower than it is, so 10.19 could be an alias.
 - The tops of some jelly waves touch the black bar in the clip, so their height is slightly understated.
 - The coin's last three or four wobbles are quicker than the clip's frames, so nobody saw them. The end of the motion carries the measured rule on. The lean comes from the coin's rim, traced through the last 42 frames of the third spin. It starts near 8 degrees and fades as time left to the power 1.07 (match 83%); a rolling coin should give 0.88, and we use 1. The interface version leans 16 degrees, twice as far, so it shows on a small badge.
-- The coin clip is slow motion at an unknown rate.
+- The coin clip is slow motion at an unknown rate. Its last 42 frames of the third spin are inside `materials.html` and the README picture, cropped and brightened, under CC BY 4.0.
 - The cradle's far ball leaves the picture at the top of its swing. That part, and the near ball, are drawn from the fitted swing. The page marks only the frames that were measured.
 - The doors are measured as the camera sees them, not as an angle. A hand pushes both, so how far the rush goes (a third to 0.6 of the way, depending on where you start counting) is a choice. The steady speed after it is not.
 - Interface versions settle sooner than the real things. The page shows both curves.

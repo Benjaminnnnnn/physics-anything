@@ -3,11 +3,11 @@
 //   npm run build && npm run media              everything
 //   npm run media -- hero ball                  only these
 // Needs ffmpeg. Output goes to assets/.
-import { execFileSync, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { launchChromium, MATERIALS, getMaterial, materialCss } from '../dist/index.js';
+import { launchChromium, MATERIALS, materialCss } from '../dist/index.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'assets');
@@ -48,66 +48,48 @@ async function gif(page, name, frames, draw) {
 
 const HERO = { w: 1080, h: 430 };
 const heroHtml = `<div class="hero">
-  <section><h2><i>1</i>Film it</h2><div class="sheet"><img id="clip"><svg id="dots" viewBox="0 0 320 300"></svg></div></section>
-  <section><h2><i>2</i>Measure it</h2><div class="sheet"><svg id="curve" viewBox="0 0 320 300"></svg></div></section>
-  <section><h2><i>3</i>Ship it</h2><div class="sheet"><div class="app-bar"></div><div class="app-line"></div><div class="app-line s"></div><div id="card" class="u-card toast"></div></div></section></div>`;
-const heroCss = `.hero{display:grid;grid-template:minmax(0,1fr)/repeat(3,1fr);gap:20px;padding:26px;height:100%;box-sizing:border-box}
+  <section><h2><i>1</i>Film it</h2><div class="sheet" id="clip"></div></section>
+  <section><h2><i>2</i>Measure it</h2><div class="sheet"><svg id="curve"></svg></div></section>
+  <section><h2><i>3</i>Ship it</h2><div class="sheet"><div class="ui" id="badge"></div></div></section></div>`;
+const heroCss = `.hero{display:grid;grid-template:minmax(0,1fr)/repeat(3,1fr);gap:20px;padding:26px;height:100%;box-sizing:border-box;text-align:left}
   .hero section{display:grid;grid-template-rows:auto minmax(0,1fr);gap:14px;min-width:0}.hero h2{margin:0;font-size:25px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;color:var(--ink)}
   .hero h2 i{font-style:normal;font-size:15px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;letter-spacing:0}
-  .hero .sheet{position:relative;overflow:hidden;background:var(--paper);border-radius:6px;box-shadow:0 1px 2px #1b1f2426,0 8px 22px -10px #1b1f2440}
-  .hero .sheet>svg,.hero .sheet>img{position:absolute;inset:0;width:100%;height:100%}.hero img{object-fit:cover;object-position:42% 50%}
-  .hero text{font:600 14px var(--font)}#card{position:absolute;left:50%;top:0;width:248px;margin-left:-124px;box-sizing:border-box;font-size:15.5px}
-  .app-bar{position:absolute;inset:auto 24px 24px;height:12px;border-radius:6px;background:var(--line)}.app-line{display:none}`;
+  .hero .sheet{position:relative;overflow:hidden;border:0;background:var(--paper);border-radius:6px;box-shadow:0 1px 2px #1b1f2426,0 8px 22px -10px #1b1f2440}
+  .hero .sheet>svg{position:absolute;inset:0;width:100%;height:100%}.hero text{font:500 14px var(--font)}.hero .ui{zoom:1.25}
+  #clip:after{content:"Footage: Mário J.R. Matos, CC BY 4.0";position:absolute;left:12px;bottom:10px;font-size:11.5px;color:#ffffffc0}`;
 
+// The coin's real frames, its curve and the badge, all on one clock. 1.8 s is close to the speed of the clip.
 async function heroStage(browser) {
-  const tmp = fs.mkdtempSync(path.join(root, '.physics-anything-clip-'));
-  try {
-    execFileSync('ffmpeg', ['-loglevel', 'error', '-i', path.join(out, 'source/ball-rendered.webm'), path.join(tmp, '%03d.jpg')]);
-    const clip = fs.readdirSync(tmp).sort().map((f) => `data:image/jpeg;base64,${fs.readFileSync(path.join(tmp, f)).toString('base64')}`);
-    const { truth, fps } = JSON.parse(fs.readFileSync(path.join(out, 'source/ball-rendered.json'), 'utf8'));
-    const page = await stage(browser, HERO.w, HERO.h, heroHtml, heroCss);
-    // The clip waits 0.2 s, then falls 2 units at 16 units/s^2, so the whole bounce lasts 0.5 s x (1 + 2 x the speeds kept).
-    let s = 0.64, sum = 0;
-    for (let k = 1; s * s > 0.02; k++) { sum += s; s *= [0.64, 0.73, 0.78][Math.min(k, 2)]; }
-    const D = 500 * (1 + 2 * sum), ball = getMaterial('ball').parts[0].pose;
-    const y = truth.map((_, i) => ball((i / fps) * 1000 - 200 < 0 ? 0 : (i / fps) * 1000 - 200, D).y);
-    await page.evaluate(async ({ clip, truth, y }) => {
-      const imgs = await Promise.all(clip.map(async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; }));
-      const n = truth.length, img = document.querySelector('#clip'), box = img.getBoundingClientRect(), k = Math.max(box.width / 640, box.height / 360);
-      const ox = (box.width - 640 * k) * 0.42, oy = (box.height - 360 * k) * 0.5;
-      const dots = document.querySelector('#dots'), curve = document.querySelector('#curve'), card = document.querySelector('#card');
-      for (const svg of [dots, curve]) svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
-      const X = (i) => 28 + (i / (n - 1)) * (box.width - 56), top = 40, floor = box.height - 58, Y = (v) => floor - v * (floor - top);
-      const ground = box.height - 38 - card.offsetHeight;
-      window.draw = (f) => {
-        const i = Math.min(f, n - 1);
-        img.src = imgs[Math.min(i, imgs.length - 1)].src;
-        dots.innerHTML = truth.slice(0, i + 1).map((p, j) => `<circle cx="${ox + p[0] * k + (j - i) * 1.6}" cy="${oy + p[1] * k}" r="${j === i ? 6 : 3}" fill="${j === i ? '#fff' : 'var(--red)'}" stroke="${j === i ? 'var(--red)' : '#fff'}" stroke-width="${j === i ? 3 : 1}"/>`).join('')
-          + `<text x="14" y="${box.height - 14}" fill="#fff" style="font-size:12px;paint-order:stroke;stroke:#0008;stroke-width:3px">Rendered clip</text>`;
-        const pts = y.slice(0, i + 1).map((v, j) => `${X(j)} ${Y(v)}`), label = (at, text) => (i >= at ? `<text x="${X(at)}" y="${Y(y[at]) - 12}" text-anchor="middle" fill="var(--ink)">${text}</text>` : '');
-        const peaks = y.map((v, j) => j).filter((j) => j > 8 && y[j] > 0.04 && y[j] >= y[j - 1] && y[j] > y[j + 1]);
-        curve.innerHTML = `<path d="M20 ${floor}H${box.width - 20}" stroke="var(--line2)"/><path d="M${pts.join('L')}" fill="none" stroke="var(--red)" stroke-width="3" stroke-linejoin="round"/><circle cx="${X(i)}" cy="${Y(y[i])}" r="6" fill="var(--red)"/>`
-          + ['64%', '73%', '78%'].map((t, q) => (peaks[q] ? label(peaks[q], t) : '')).join('') + `<text x="${box.width / 2}" y="${box.height - 24}" text-anchor="middle" fill="var(--ink2)">speed kept at each bounce</text>`;
-        card.style.transform = `translateY(${ground - y[i] * (ground - 34)}px)`;
-      };
-    }, { clip, truth, y });
-    return { page, frames: truth.length };
-  } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
-  }
+  const page = await stage(browser, HERO.w, HERO.h, heroHtml, heroCss);
+  await page.evaluate(async () => {
+    const m = find('coin'), D = 1800, c = reel(m), clip = document.querySelector('#clip'), curve = document.querySelector('#curve');
+    clip.innerHTML = c.svg;
+    await Object.assign(new Image(), { src: REEL.coin.src }).decode();
+    const anims = rig(document.querySelector('#badge'), m, 'badge', D, 'full');
+    const { width: w, height: h } = curve.getBoundingClientRect(), X = (u) => 24 + u * (w - 48), Y = (v) => h * 0.44 - v * h * 0.3, f = curveOf(m, D, 1);
+    curve.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    window.draw = (t) => {
+      const u = Math.min(1, Math.max(0, t / D)), k = Math.round(u * 300);
+      c.at(clip, frameAt(m, c, Math.max(0, t), D, 1));
+      anims.forEach((a) => (a.currentTime = Math.max(0, t)));
+      curve.innerHTML = `<path d="M${Array.from({ length: k + 1 }, (_, i) => `${X(i / 300)} ${Y(f(i / 300))}`).join('L')}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/>`
+        + FILM.coin.dots.filter((q) => q[0] <= u).map((q) => `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="3.6" fill="var(--red)"/>`).join('')
+        + `<text x="${w / 2}" y="${h - 24}" text-anchor="middle" fill="var(--ink2)">It speeds up as it stops</text>`;
+    };
+  });
+  return page;
 }
 
 const scenes = {
   async hero(browser) {
-    const { page, frames } = await heroStage(browser);
-    await gif(page, 'hero.gif', frames + 16, (i) => window.draw(i));
+    await gif(await heroStage(browser), 'hero.gif', 100, (i) => window.draw((i - 8) * 30));
   },
 
   async social(browser) {
-    const { page } = await heroStage(browser);
+    const page = await heroStage(browser);
     await page.setViewportSize({ width: 1280, height: 640 });
     await page.evaluate(() => {
-      window.draw(34);
+      window.draw(848);
       const hero = document.querySelector('.hero');
       hero.style.cssText = 'height:430px;width:1080px;zoom:1.02;margin:auto';
       hero.insertAdjacentHTML('beforebegin', '<div style="padding:44px 115px 0;color:var(--ink)"><div style="font-size:68px;font-weight:700;letter-spacing:-.04em;line-height:1">physics-anything</div><div style="font-size:28px;color:var(--ink2);margin-top:12px">Real-world physics as UI motion, for your coding agent.</div></div>');
@@ -160,7 +142,7 @@ for (const m of MATERIALS)
       document.querySelector('#cam').innerHTML = c.svg;
       const anims = rig(document.querySelector('#ui'), m, fits(m)[0], D, SHOW);
       const total = Math.max(1, Math.round(Math.min(2600, (c.n / fps(m)) * 1000) / period)) * period;
-      window.draw = (i) => { const t = i * 30; c.at(document, (t / total) * c.n); anims.forEach((a) => (a.currentTime = t % period)); };
+      window.draw = (i) => { const t = i * 30; c.at(document, m.loop ? (t / total) * c.n : frameAt(m, c, t, D, PUSH[SHOW], total)); anims.forEach((a) => (a.currentTime = t % period)); };
       return Math.round(total / 30);
     }, m.id);
     await gif(page, `materials/${m.id}.gif`, frames, (i) => window.draw(i));

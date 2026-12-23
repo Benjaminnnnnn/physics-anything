@@ -29,7 +29,7 @@ export const coin: Material = {
     {
       pose: (t, D, push) => {
         const left = 1 - clamp(t / D);
-        return { r: 16 * left * Math.cos(TAU * count(push) * left ** QUICKEN) };
+        return { r: -16 * left * Math.cos(TAU * count(push) * left ** QUICKEN) };
       },
     },
   ],

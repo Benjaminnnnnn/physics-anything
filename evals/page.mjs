@@ -71,7 +71,14 @@ await Promise.all([
   }),
   visit('the front page shows the material you pick, and pauses', async (p) => {
     await p.goto(url);
+    // Real frames play beside the badge, and both stop together.
+    const frame = () => p.$eval('.show .film', (e) => e.getAttribute('viewBox'));
+    await p.click('.tabs [data-s=coin]'); // stay on it, however slow the machine
+    const first = await frame();
+    await p.waitForFunction((v) => document.querySelector('.show .film').getAttribute('viewBox') !== v, first);
+    assert.match(await p.innerText('#filmby'), /CC BY 4\.0/);
     await p.click('.tabs [data-s=book]');
+    assert.equal(await p.locator('.show .film').count(), 0);
     assert.match(await p.innerText('#cap2'), /250 ms/);
     await p.click('#hold');
     const line = () => p.$eval('#sline', (e) => e.style.clipPath);
