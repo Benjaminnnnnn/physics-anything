@@ -14,6 +14,7 @@ export const stack: Material = {
   ms: 700,
   min: 350,
   max: 1400,
+  falls: true,
   source: youtube('2W3bq16f1Cw', 40, 'Oliver Hector'),
   facts: [
     ['Speed leaving, against landing', '1.8 times'],

@@ -449,15 +449,24 @@ const FILM={"ball":{"trace":[[35.4,3.8],[35.5,9],[36.1,17.9],[37.3,25.7],[37.1,4
    x and y in shares of its travel (y 1 = start, 0 = home), r in degrees about its top edge. */
 const TAU=2*Math.PI,settle=u=>u>=1?0:(1-u)**1.6,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const MEAS={ball:[.64,.73,.78],balloonZ:.0244,balloonHz:1.007,springZ:.0164,springHz:10.19,jellyZ:.04,kick:1.8,slide:.13,metroHz:1.163};
-// e: speed kept at each bounce, last value repeats. Bounces under 2% of the drop are left out.
-function hops(e){const o=[];for(let s=e[0],k=1;s*s>.02;k++){o.push(s);s*=e[Math.min(k,e.length-1)]}return o}
-function bounce(u,e){const S=hops(e);let q=u*(1+2*S.reduce((a,b)=>a+b,0));if(q<1)return 1-q*q;q-=1;for(const s of S){if(q<2*s)return q*(2*s-q);q-=2*s}return 0}
+// push: share of the full drop, push or hit. It never changes what was measured.
+const PUSH={subtle:.25,clear:.5,full:1};
+// e: speed kept at each bounce, last value repeats. Bounces nobody would see (about 3 px on a card) are left out, so a lower drop has fewer.
+function hops(e,p=1){const o=[];for(let s=e[0],k=1;s*s>.027/p;k++){o.push(s);s*=e[Math.min(k,e.length-1)]}return o}
+const falls=(e,p=1)=>1+2*hops(e,p).reduce((a,b)=>a+b,0);
+function bounce(u,e,p=1){const S=hops(e,p);let q=u*falls(e,p);if(q<1)return 1-q*q;q-=1;for(const s of S){if(q<2*s)return q*(2*s-q);q-=2*s}return 0}
+// A gentler push dies away sooner, so fewer swings are shown.
+const COUNT={balloon:p=>1+2*Math.sqrt(p),spring:p=>1+4*Math.sqrt(p),jelly:p=>1+Math.sqrt(p)};
+// Share of the full motion still worth showing. Falls also take less time from lower down; swings keep their rhythm.
+const kept=(m,p)=>m.id=='ball'?falls(MEAS.ball,p)/falls(MEAS.ball):COUNT[m.id]?COUNT[m.id](p)/COUNT[m.id](1):1;
+const pushOf=(m,how='full')=>m.id=='metro'?1:PUSH[how];
+function lengths(m,how){const p=pushOf(m,how),k=(m.curve||['ball','book','stack'].includes(m.id)?Math.sqrt(p):1)*kept(m,p);return[m.min||250,m.ms,m.max||2000].map(v=>Math.round(v*k/10)*10)}
 const POSE={
-  ball:(t,D)=>({y:bounce(clamp(t/D),MEAS.ball)}),
-  book:(t,D)=>{const f=D*.42,u=clamp(t/f),v=clamp((t-f)/(D-f));return{y:1-u*u,x:MEAS.slide*(1-v)**3}},
-  balloon:(t,D)=>{const w=TAU*3*t/D;return{r:12*Math.exp(-MEAS.balloonZ*w)*Math.cos(w)*settle(t/D)}},
-  spring:(t,D)=>{const w=TAU*5*t/D;return{y:.3*Math.exp(-MEAS.springZ*w)*Math.cos(w)*settle(t/D)}},
-  jelly:(t,D)=>{const w=TAU*2*t/D;return{y:t<=0?0:.35*Math.exp(-MEAS.jellyZ*w)*Math.sin(w)*settle(t/D)}},
+  ball:(t,D,p=1)=>({y:bounce(clamp(t/D),MEAS.ball,p),o:clamp(t/D*falls(MEAS.ball,p))}), // fades in while it falls
+  book:(t,D)=>{const f=D*.42,u=clamp(t/f),v=clamp((t-f)/(D-f));return{y:1-u*u,x:MEAS.slide*(1-v)**3,o:u}},
+  balloon:(t,D,p=1)=>{const w=TAU*COUNT.balloon(p)*t/D;return{r:12*Math.exp(-MEAS.balloonZ*w)*Math.cos(w)*settle(t/D)}},
+  spring:(t,D,p=1)=>{const w=TAU*COUNT.spring(p)*t/D;return{y:.3*Math.exp(-MEAS.springZ*w)*Math.cos(w)*settle(t/D)}},
+  jelly:(t,D,p=1)=>{const w=TAU*COUNT.jelly(p)*t/D;return{y:t<=0?0:.35*Math.exp(-MEAS.jellyZ*w)*Math.sin(w)*settle(t/D)}},
   metro:(t,D)=>({x:Math.cos(TAU*t/D)}),
   stack:(t,D)=>{const f=D*.2,h=.3;return t<f?{y:-h*(t/f)**2}:{y:-h*(1-clamp((t-f)/(D-f)*2))**3}},
   thrown:(t,D)=>{const f=D*.2,h=.3,k=MEAS.kick,q=(t-f)/f;if(t<f)return{y:-h*(t/f)**2,o:0};return{y:-h+h*(2*k*Math.min(q,k)-Math.min(q,k)**2),o:clamp((D-t)/(D*.25))}},
@@ -522,20 +531,26 @@ const FITS={ball:['card','row','button'],jelly:['row','list','button'],stack:['l
 const fits=m=>FITS[m.id]||['card','row','button'];
 function poseOf(m){return POSE[m.id]||((t,D)=>{const u=clamp(t/D),c=m.curve,i=u*(c.length-1),a=i|0,v=(c[a]+((c[a+1]??c[a])-c[a])*(i-a))*(u>.8?1-((u-.8)/.2)**2:1);return m.axis=='x'?{x:v}:{y:v}})}
 // Keyframes for one moving part. The page plays exactly what it exports.
-function keys(f,D,[TX,TY]){const N=Math.max(60,Math.ceil(D/2)),P=[];for(let i=0;i<=N;i++){const p={x:0,y:0,r:0,o:1,...f(i/N*D,D)};P.push({u:i/N,x:p.x*TX,y:-p.y*TY,r:p.r,o:p.o*20})}return simplify(P,['x','y','r','o'],.35)}
-function plan(m,kind,D){const c=COMP[kind];
-  if(m.id=='stack')return{dur:D,sets:[{sel:'.plus-one',k:keys(POSE.thrown,D,c.T)},{sel:'.like',k:keys(POSE.stack,D,c.T)}]};
-  if(m.id=='jelly')return{dur:Math.round(D*(1-LAG)),lag:D*LAG,sets:[{sel:'.item',k:keys(POSE.jelly,D*(1-LAG),c.T)}]};
-  return{dur:D,loop:m.loop,sets:[{sel:'.'+(kind=='card'?'notice':kind=='wait'?'loader':kind),k:keys(poseOf(m),D,c.T)}]}}
+function keys(f,D,[TX,TY],push=1){const N=Math.max(60,Math.ceil(D/2)),P=[];for(let i=0;i<=N;i++){const p={x:0,y:0,r:0,o:1,...f(i/N*D,D,push)};P.push({u:i/N,x:p.x*TX*push,y:-p.y*TY*push,r:p.r*push,o:p.o*20})}return simplify(P,['x','y','r','o'],.35)}
+function plan(m,kind,D,how){const c=COMP[kind],p=pushOf(m,how);
+  if(m.id=='stack')return{dur:D,sets:[{sel:'.plus-one',k:keys(POSE.thrown,D,c.T,p)},{sel:'.like',k:keys(POSE.stack,D,c.T,p)}]};
+  if(m.id=='jelly')return{dur:Math.round(D*(1-LAG)),lag:D*LAG,sets:[{sel:'.item',k:keys(POSE.jelly,D*(1-LAG),c.T,p)}]};
+  return{dur:D,loop:m.loop,sets:[{sel:'.'+(kind=='card'?'notice':kind=='wait'?'loader':kind),k:keys(poseOf(m),D,c.T,p)}]}}
 const tf=k=>{const s=[];if(k.x||k.y||!k.r)s.push(`translate(${n1(k.x)}px, ${n1(k.y)}px)`);if(k.r)s.push(`rotate(${n1(k.r)}deg)`);return s.join(' ')};
+const SHOW='clear'; // the gallery plays this one: easy to see, not a circus
 const hasFade=k=>k.some(q=>q.o<20),spins=k=>k.some(q=>q.r);
 function mount(box,m,kind){box.innerHTML=`<div class="hold">${COMP[kind].html(m)}</div>`;const P=$$('.part',box);if(m.id=='balloon'&&kind!='tag')P.forEach(p=>p.style.transformOrigin='50% -18px');if(m.id=='stack')P[0].style.opacity=0;return P}
-function rig(box,m,kind,D){const p=plan(m,kind,D),P=mount(box,m,kind);
-  return P.map((el,i)=>{const k=p.sets[Math.min(i,p.sets.length-1)].k,a=el.animate(k.map(q=>({offset:q.u,transform:tf(q),...(hasFade(k)?{opacity:q.o/20}:{})})),{duration:p.dur,delay:p.lag?p.lag*i/(P.length-1):0,fill:'both',iterations:p.loop?Infinity:1});a.pause();a.currentTime=0;return a})}
-function cssFor(m,kind,D){const p=plan(m,kind,D),name=m.id.replace(/[^a-z0-9-]/gi,''),pc=u=>n1(u*100)+'%';let s='';
+function rig(box,m,kind,D,how){const p=plan(m,kind,D,how),P=mount(box,m,kind);
+  return P.map((el,i)=>{const k=p.sets[Math.min(i,p.sets.length-1)].k,a=el.animate(k.map(q=>({offset:q.u,transform:tf(q),...(hasFade(k)&&!m.bare?{opacity:q.o/20}:{})})),{duration:p.dur,delay:p.lag?p.lag*i/(P.length-1):0,fill:'both',iterations:p.loop?Infinity:1});a.pause();a.currentTime=0;return a})}
+function cssFor(m,kind,D,how){const p=plan(m,kind,D,how),name=m.id.replace(/[^a-z0-9-]/gi,''),pc=u=>n1(u*100)+'%';let s='';
   p.sets.forEach((q,i)=>{const nm=name+(i?'-base':'');s+=`@keyframes ${nm} {\n${q.k.map(k=>`  ${pc(k.u)} { transform: ${tf(k)};${hasFade(q.k)?` opacity: ${n1(k.o/20)};`:''} }`).join('\n')}\n}\n${q.sel} {\n  animation: ${nm} ${p.dur}ms linear ${p.loop?'infinite':'both'};${spins(q.k)?'\n  transform-origin: 50% -18px;':''}${p.lag?`\n  /* set --i to 0, 1, 2... and --count on each item */\n  animation-delay: calc(var(--i) / (var(--count) - 1) * ${Math.round(p.lag)}ms);`:''}\n}\n`});
   return s+`@media (prefers-reduced-motion: reduce) {\n  ${p.sets.map(q=>q.sel).join(', ')} { animation: none; }\n}`}
-const promptFor=(m,kind,D)=>`Make my ${COMP[kind].name.toLowerCase()} move like ${/^[aeiou]/i.test(m.name)?'an':'a'} ${m.name.toLowerCase()}.\n\n${m.line||'I measured this from a video.'}\n${m.doubt?'The reading may be wrong, so treat the numbers as rough. ':''}Measured: ${m.facts.map(f=>f[0].toLowerCase()+' '+f[1]).join('; ')}.\nLength: ${D} ms${m.loop?', looping':''}.\n\nUse these keyframes as they are, with linear timing between them (the curve is already in the numbers). Only animate transform and opacity. Turn it off for people who ask for reduced motion.\n\n${cssFor(m,kind,D)}`;
+// The motion as one easing curve, for a transition. Null when more than one value moves.
+function linearFor(m,kind,D,how){const p=plan(m,kind,D,how),F=p.sets[0].k,mv=['x','y','r'].filter(q=>F.some(k=>k[q])),q=mv[0],from=F[0][q],sel=p.sets[0].sel,id=m.id.replace(/[^a-z0-9-]/gi,'');
+  if(p.sets.length>1||p.lag||p.loop||mv.length!=1||!from)return null;
+  const prop=q=='r'?'rotate':'translate',at=q=='r'?n1(from)+'deg':q=='x'?n1(from)+'px 0':`0 ${n1(from)}px`,f=hasFade(F),t=Math.round(F.find(k=>k.o>=20).u*D);
+  return`:root {\n  --${id}: linear(${F.map(k=>+(1-k[q]/from).toFixed(3)+' '+n1(k.u*100)+'%').join(', ')});\n}\n${sel} {\n  transition: ${prop} ${D}ms var(--${id})${f?`, opacity ${t}ms linear`:''};${q=='r'?'\n  transform-origin: 50% -18px;':''}\n}\n/* where it comes from: any distance works */\n@starting-style {\n  ${sel} { ${prop}: ${at};${f?' opacity: 0;':''} }\n}\n@media (prefers-reduced-motion: reduce) {\n  ${sel} { transition: none; }\n}`}
+const promptFor=(m,kind,D,how)=>`Make my ${COMP[kind].name.toLowerCase()} move like ${/^[aeiou]/i.test(m.name)?'an':'a'} ${m.name.toLowerCase()}.\n\n${m.line||'I measured this from a video.'}\n${m.doubt?'The reading may be wrong, so treat the numbers as rough. ':''}Measured: ${m.facts.map(f=>f[0].toLowerCase()+' '+f[1]).join('; ')}.\n${m.id=='metro'?'':`Strength: ${how}.\n`}Length: ${D} ms${m.loop?', looping':''}.\n\nUse these keyframes as they are, with linear timing between them (the curve is already in the numbers). Only animate transform and opacity. Turn it off for people who ask for reduced motion.\n\n${cssFor(m,kind,D,how)}`;
 
 /* ---------- what the camera saw, redrawn from the measured points ---------- */
 const DRAW={
@@ -577,11 +592,11 @@ addEventListener('hashchange',route);
 
 const ARROW='<svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4"/></svg>',ASK='Make the saved notice land like a rubber ball.';
 // The big frame on the front page: one material after another until someone picks one or pauses.
-function showcase(){let m,c,A,len,t0=0,raf=0,held=calm,picked=false;
-  const plot=()=>{const f=curveOf(m,m.ms),P=[...Array(301)].map((_,i)=>f(i/300)),D=FILM[m.id].dots,all=P.concat(D.map(q=>q[1])),lo=Math.min(...all),hi=Math.max(...all),Y=v=>n1((hi-v)/(hi-lo||1)*100);
-    $('#splot').innerHTML=`<path fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke" d="${D.map(q=>`M${n1(q[0]*1000)} ${Y(q[1])}h.01`).join('')}"/><path id="sline" fill="none" stroke="var(--blue)" stroke-width="2" vector-effect="non-scaling-stroke" d="M${P.map((v,i)=>n1(i/.3)+' '+Y(v)).join('L')}"/>`};
-  const at=q=>{A.forEach(a=>a.currentTime=q);c.at($('#scam'),Math.min(1,q/len)*(c.n-1));$('#sline').style.clipPath=`inset(-9px ${n1(100-clamp(q/m.ms)*100)}% -9px -9px)`};
-  const load=id=>{m=find(id);c=cam(m);len=Math.max(m.ms,Math.min(2400,c.n/fps(m)*1000));$('#scam').innerHTML=c.svg;A=rig($('#sui'),m,fits(m)[0],m.ms);plot();$('#cap1').textContent=`${c.n} frames measured`;$('#cap2').textContent=`${COMP[fits(m)[0]].name.toLowerCase()}, ${m.ms} ms`;$$('.tabs [data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==id));t0=performance.now()+350;at(held?m.ms:0)};
+function showcase(){let m,c,A,len,D,t0=0,raf=0,held=calm,picked=false;
+  const plot=()=>{const kp=kept(m,pushOf(m,SHOW)),f=curveOf(m,D,pushOf(m,SHOW)),P=[...Array(301)].map((_,i)=>f(i/300)),dots=FILM[m.id].dots.map(q=>[q[0]/kp,q[1]]).filter(q=>q[0]<=1),all=P.concat(dots.map(q=>q[1])),lo=Math.min(...all),hi=Math.max(...all),Y=v=>n1((hi-v)/(hi-lo||1)*100);
+    $('#splot').innerHTML=`<path fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke" d="${dots.map(q=>`M${n1(q[0]*1000)} ${Y(q[1])}h.01`).join('')}"/><path id="sline" fill="none" stroke="var(--blue)" stroke-width="2" vector-effect="non-scaling-stroke" d="M${P.map((v,i)=>n1(i/.3)+' '+Y(v)).join('L')}"/>`};
+  const at=q=>{A.forEach(a=>a.currentTime=q);c.at($('#scam'),Math.min(1,q/len)*(c.n-1));$('#sline').style.clipPath=`inset(-9px ${n1(100-clamp(q/D)*100)}% -9px -9px)`};
+  const load=id=>{m=find(id);D=lengths(m,SHOW)[1];c=cam(m);len=Math.max(D,Math.min(2400,c.n/fps(m)*1000));$('#scam').innerHTML=c.svg;A=rig($('#sui'),m,fits(m)[0],D,SHOW);plot();$('#cap1').textContent=`${c.n} frames measured`;$('#cap2').textContent=`${COMP[fits(m)[0]].name.toLowerCase()}, ${D} ms`;$$('.tabs [data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==id));t0=performance.now()+350;at(held?D:0)};
   const step=now=>{const q=now-t0;at(Math.max(0,q));if(q>len+1100){if(picked)t0=now+200;else load(MATS[(MATS.indexOf(m)+1)%MATS.length].id)}raf=requestAnimationFrame(step)};
   const hold=v=>{held=v;$('#hold').textContent=v?'Play':'Pause';cancelAnimationFrame(raf);if(!v){t0=performance.now()+200;raf=requestAnimationFrame(step)}};
   $$('.tabs [data-s]').forEach(b=>b.onclick=()=>{picked=true;load(b.dataset.s);hold(false)});$('#hold').onclick=()=>hold(!held);load('ball');hold(held);return()=>cancelAnimationFrame(raf)}
@@ -593,7 +608,7 @@ const SCRIPT=[
   {ask:'Make the saved notice land like the ball in bounce.mp4'},
   {tool:'film_motion(bounce.mp4)',out:'<b>90</b> frames on a sheet',on:'clip'},
   {tool:'film_motion(follow the ball at 151, 34)',out:'Keeps <b>63%</b> of its speed, then <b>71%</b>',on:'track'},
-  {tool:'get_physics_motion(bounce, card, 900 ms)',out:'<b>70</b> keyframes, down to the floor on every hit',on:'curve'},
+  {tool:'get_physics_motion(bounce, card, full, 900 ms)',out:'<b>70</b> keyframes, down to the floor on every hit',on:'curve'},
   {tool:'Edit(notice.css)',out:'Moves <b>transform</b> only, stops for reduced motion',on:'app'},
   {tool:'inspect_motion(localhost:3000)',out:'<b>60</b> frames a second, nothing else shifts',on:'check'},
   {say:'The notice now lands like your ball: same rhythm, same loss at each hit. It is plain CSS, so there is nothing to install.'},
@@ -662,39 +677,42 @@ function wall(){const own=shelf(),shape={ball:'broad',jelly:'broad'},today=quizS
   <ul class="want"><li><b>Sponge or foam</b><span>Hands cover it in every clip we found.</span></li><li><b>Ruler on a table edge</b><span>It moves faster than the camera could see. Needs 240 frames a second.</span></li><li><b>Spinning coin</b><span>The clip has only 8 frames a second.</span></li><li><b>Water drop</b><span>The best clip looked computer made.</span></li></ul><a class="btn main" href="#film" style="text-decoration:none">Film your own</a></main>`;
   $('#askc').onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText(ASK);b.textContent='Copied'}catch{b.textContent='Copying is blocked here'}setTimeout(()=>b.isConnected&&(b.textContent='Copy a prompt'),1600)};
   const endShow=showcase(),endDemo=demo(),live=new Map();let raf=0;
-  const kick=t=>{const m=find(t.dataset.m);if(!m||live.has(t))return;const a=rig($('.ui',t),m,fits(m)[0],m.ms),c=cam(m),len=Math.max(m.ms,Math.min(2400,c.n/fps(m)*1000));live.set(t,{a,c,len,t0:performance.now(),m});if(!raf)raf=requestAnimationFrame(step)};
+  const kick=t=>{const m=find(t.dataset.m);if(!m||live.has(t))return;const D=lengths(m,SHOW)[1],a=rig($('.ui',t),m,fits(m)[0],D,SHOW),c=cam(m),len=Math.max(D,Math.min(2400,c.n/fps(m)*1000));live.set(t,{a,c,len,t0:performance.now(),m});if(!raf)raf=requestAnimationFrame(step)};
   const step=now=>{raf=0;for(const[t,o]of live){const q=now-o.t0;o.c.at(t,q/o.len*o.c.n);o.a.forEach(a=>a.currentTime=q);if(q>o.len+150&&!(o.m.loop&&t.matches(':hover,:focus-visible'))){o.a.forEach(a=>a.currentTime=o.m.loop?0:1e5);live.delete(t)}else if(q>o.len)o.c.at(t,(q%o.len)/o.len*o.c.n)}if(live.size)raf=requestAnimationFrame(step)};
-  $$('.tile[data-m]').forEach(t=>{const m=find(t.dataset.m);rig($('.ui',t),m,fits(m)[0],m.ms).forEach(a=>a.currentTime=m.loop?0:1e5);const c=cam(m);c.at(t,c.n-1);t.onpointerenter=t.onfocus=()=>kick(t)});
+  $$('.tile[data-m]').forEach(t=>{const m=find(t.dataset.m);rig($('.ui',t),m,fits(m)[0],lengths(m,SHOW)[1],SHOW).forEach(a=>a.currentTime=m.loop?0:1e5);const c=cam(m);c.at(t,c.n-1);t.onpointerenter=t.onfocus=()=>kick(t)});
   let io;if(!calm){io=new IntersectionObserver(es=>es.filter(e=>e.isIntersecting).forEach((e,i)=>{io.unobserve(e.target);setTimeout(()=>e.target.isConnected&&kick(e.target),250+i*160)}),{threshold:.5});$$('.tile[data-m]').forEach(t=>io.observe(t))}
   stopAll=()=>{endShow();endDemo();cancelAnimationFrame(raf);live.clear();io?.disconnect()}}
 
-const set={kind:{},ms:{},fmt:'CSS'};
+const set={kind:{},ms:{},how:'subtle',fmt:'CSS'};
 // The one line drawn in the chart: 1 is furthest from home, 0 is home.
-const curveOf=(m,D)=>u=>{if(m.id=='stack')return POSE.thrown(u*D,D).y;const p=poseOf(m)(u*D,m.id=='jelly'?D*(1-LAG):D);return m.main=='r'?p.r/12:m.id=='spring'?p.y/.3:m.id=='jelly'?p.y/.35:p[m.axis||m.main]??0};
-function detail(m){const kinds=fits(m);let kind=set.kind[m.id]||kinds[0],D=set.ms[m.id]||m.ms,t=0,playing=false,slow=false,loop=!!m.loop,raf=0,last=0,anims=[],c=cam(m);const own=!!m.curve,film=m.dots||FILM[m.id].dots;
+const curveOf=(m,D,push=1)=>u=>{if(m.id=='stack')return POSE.thrown(u*D,D).y;const p=poseOf(m)(u*D,m.id=='jelly'?D*(1-LAG):D,push);return m.main=='r'?p.r/12:m.id=='spring'?p.y/.3:m.id=='jelly'?p.y/.35:p[m.axis||m.main]??0};
+function detail(m){const kinds=fits(m);let kind=set.kind[m.id]||kinds[0],how=set.how,lim=lengths(m,how),D=set.ms[m.id+how]||lim[1],t=0,playing=false,slow=false,loop=!!m.loop,raf=0,last=0,anims=[],c=cam(m);const own=!!m.curve,film=m.dots||FILM[m.id].dots;
   $('#view').innerHTML=`<aside class="list" aria-label="Materials"><h2>Materials</h2>${MATS.map(q=>`<a class="item" style="text-decoration:none" href="#${q.id}" ${q.id==m.id?'aria-current="true"':''}><b>${q.name}</b><small>${q.job.replace(/^For /,'').replace(/^./,x=>x.toUpperCase())}</small></a>`).join('')}${shelf().length?`<h2>Filmed by you</h2>${shelf().map(q=>`<a class="item" style="text-decoration:none" href="#${q.id}" ${q.id==m.id?'aria-current="true"':''}><b>${esc(q.name)}</b></a>`).join('')}`:''}</aside>
   <main class="work"><div class="say"><h1>${esc(m.name)}</h1><p>${esc(m.line)} ${m.job||''}</p></div>
   <div class="lanes" id="lanes"><section class="lane b"><h2><b>Measured</b><span>Shapes are frames of the video</span></h2><div class="sheet" id="sb">${c.svg}</div></section><section class="lane a"><h2><b>Your interface</b><span>${COMP[kind].name}</span></h2><div class="sheet"><div class="ui" id="ui" aria-hidden="true"></div></div></section></div>
   <div class="time"><svg id="chart" aria-hidden="true"></svg><input type="range" id="scrub" min="0" max="1000" aria-label="Position in time"></div>
   <div class="ctl"><button class="btn main" id="play">Play</button><output id="now"></output><div class="r"><label><input type="checkbox" id="slow">Slow</label><label><input type="checkbox" id="loop" ${loop?'checked':''}>Loop</label></div></div></main>
   <aside class="side" aria-label="Details"><section><h2>Try it on</h2>${kinds.length>1?`<div class="seg" id="kinds" role="group" aria-label="Piece of interface">${kinds.map(k=>`<button data-k="${k}">${COMP[k].name}</button>`).join('')}</div>`:`<p>${COMP[kind].name}</p>`}
-  <div class="knob"><label for="len">Length</label><output id="lenv"></output><input type="range" id="len" min="${m.min||250}" max="${m.max||2000}" step="10" value="${D}"></div><p class="credit" style="margin-top:6px">Below ${m.min||250} ms the shape is too quick to see.</p></section>
-  <section class="copy"><h2>Copy it</h2><div class="seg" id="fmt" role="group" aria-label="Format"><button data-f="CSS">CSS</button><button data-f="Prompt">Agent prompt</button></div><pre id="code" tabindex="0" aria-label="Code"></pre><button class="btn main" id="copy">Copy</button></section>
+  ${m.id=='metro'?'':`<h2 style="margin-top:16px">How hard</h2><div class="seg" id="hows" role="group" aria-label="How hard it lands">${Object.keys(PUSH).map(k=>`<button data-h="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div><p class="credit" id="howp" style="margin-top:6px"></p>`}<div class="knob"><label for="len">Length</label><output id="lenv"></output><input type="range" id="len" step="10"></div></section>
+  <section class="copy"><h2>Copy it</h2><div class="seg" id="fmt" role="group" aria-label="Format"><button data-f="CSS">CSS</button>${linearFor(m,kind,D,how)?'<button data-f="Curve">One curve</button>':''}<button data-f="Prompt">Prompt</button></div><pre id="code" tabindex="0" aria-label="Code"></pre><button class="btn main" id="copy">Copy</button></section>
   <section><h2>What we measured</h2>${m.doubt?`<p class="unsure"><b>Not sure about these.</b> ${esc(m.doubt)}</p>`:''}<table>${m.facts.map(f=>`<tr><th scope="row">${esc(f[0])}</th><td>${esc(f[1])}</td></tr>`).join('')}</table><p style="margin-top:10px">${m.how||'Measured from your own video, in this browser.'}</p>${m.src?`<p class="credit"><a href="${m.src.url}" target="_blank" rel="noopener">Watch the clip</a> by ${esc(m.src.by)}, CC BY.</p>`:''}</section>${own?`<section><h2>Share it</h2><p>If the numbers look right, it could join the library. <a href="${REPO}/issues/new?template=material.yml&title=${encodeURIComponent('material: '+m.name)}" target="_blank" rel="noopener">Suggest it on GitHub</a>. Your video is not sent, you add it there yourself.</p></section><button class="btn" id="drop">Remove from this browser</button>`:''}</aside>`;
-  const main=u=>curveOf(m,D)(u);
-  const chart=()=>{const s=$('#chart');if(!s)return;const W=s.clientWidth,H=s.clientHeight,pts=[];for(let i=0;i<=400;i++)pts.push(main(i/400));const all=pts.concat(film.map(q=>q[1])),lo=Math.min(...all),hi=Math.max(...all),X=u=>20+u*(W-40),Y=v=>34+(hi-v)/(hi-lo||1)*(H-34-34),gap=[50,100,200,500].find(g=>D/g<=7)||500;let g='';for(let k=0;k<=D;k+=gap)g+=`<path d="M${X(k/D)} 30V${H-24}" stroke="var(--line)"/><text x="${X(k/D)}" y="${H-8}" fill="var(--ink2)" text-anchor="${k?'middle':'start'}">${k}${k?'':' ms'}</text>`;
-    s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=g+film.map(q=>`<circle cx="${n1(X(q[0]))}" cy="${n1(Y(q[1]))}" r="2.6" fill="var(--red)"/>`).join('')+`<path d="M${pts.map((v,i)=>n1(X(i/400))+' '+n1(Y(v))).join('L')}" fill="none" stroke="var(--blue)" stroke-width="2"/><path id="pin" stroke="var(--ink)" stroke-width="2" d="M0 28V${H-22}"/><g><circle cx="${W-214}" cy="15" r="4" fill="var(--red)"/><text x="${W-204}" y="19.5" fill="var(--red)">Measured</text><circle cx="${W-120}" cy="15" r="4" fill="var(--blue)"/><text x="${W-110}" y="19.5" fill="var(--blue)">Your interface</text></g>`;pin()};
+  if(set.fmt=='Curve'&&!linearFor(m,kind,D,how))set.fmt='CSS';
+  const main=u=>curveOf(m,D,pushOf(m,how))(u);
+  const HOW={subtle:'For everyday interface: notices, menus, buttons.',clear:'For a moment that matters.',full:'As filmed. For play and celebration.'};
+  const chart=()=>{const s=$('#chart');if(!s)return;const W=s.clientWidth,H=s.clientHeight,pts=[],kp=kept(m,pushOf(m,how)),seen=film.map(q=>[q[0]/kp,q[1]]).filter(q=>q[0]<=1); // a lower drop follows the same path and stops sooner
+   for(let i=0;i<=400;i++)pts.push(main(i/400));const all=pts.concat(seen.map(q=>q[1])),lo=Math.min(...all),hi=Math.max(...all),X=u=>20+u*(W-40),Y=v=>34+(hi-v)/(hi-lo||1)*(H-34-34),gap=[50,100,200,500].find(g=>D/g<=7)||500;let g='';for(let k=0;k<=D;k+=gap)g+=`<path d="M${X(k/D)} 30V${H-24}" stroke="var(--line)"/><text x="${X(k/D)}" y="${H-8}" fill="var(--ink2)" text-anchor="${k?'middle':'start'}">${k}${k?'':' ms'}</text>`;
+    s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=g+seen.map(q=>`<circle cx="${n1(X(q[0]))}" cy="${n1(Y(q[1]))}" r="2.6" fill="var(--red)"/>`).join('')+`<path d="M${pts.map((v,i)=>n1(X(i/400))+' '+n1(Y(v))).join('L')}" fill="none" stroke="var(--blue)" stroke-width="2"/><path id="pin" stroke="var(--ink)" stroke-width="2" d="M0 28V${H-22}"/><g><circle cx="${W-214}" cy="15" r="4" fill="var(--red)"/><text x="${W-204}" y="19.5" fill="var(--red)">Measured</text><circle cx="${W-120}" cy="15" r="4" fill="var(--blue)"/><text x="${W-110}" y="19.5" fill="var(--blue)">Your interface</text></g>`;pin()};
   const pin=()=>$('#pin')?.setAttribute('transform',`translate(${20+t/D*($('#chart').clientWidth-40)} 0)`);
   const flen=()=>Math.max(D,Math.min(2600,c.n/fps(m)*1000));
   const draw=()=>{anims.forEach(a=>a.currentTime=Math.min(t,D));c.at($('#sb'),t/flen()*c.n);pin();$('#scrub').value=clamp(t/D)*1000;$('#now').value=`${Math.round(Math.min(t,D))} of ${D} ms`};
-  const code=()=>{$('#code').textContent=set.fmt=='CSS'?cssFor(m,kind,D):promptFor(m,kind,D)};
-  const build=()=>{anims=rig($('#ui'),m,kind,D);$$('#kinds button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==kind));$$('#fmt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f==set.fmt));$('.lane.a h2 span').textContent=COMP[kind].name;$('#lenv').value=D+' ms';code();chart();draw()};
+  const code=()=>{$('#code').textContent=set.fmt=='CSS'?cssFor(m,kind,D,how):set.fmt=='Curve'?linearFor(m,kind,D,how):promptFor(m,kind,D,how)};
+  const build=()=>{const L=$('#len');lim=lengths(m,how);L.min=lim[0];L.max=lim[2];L.value=D;anims=rig($('#ui'),m,kind,D,how);$$('#hows button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h==how));if($('#howp'))$('#howp').textContent=HOW[how];$$('#kinds button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==kind));$$('#fmt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f==set.fmt));$('.lane.a h2 span').textContent=COMP[kind].name;$('#lenv').value=D+' ms';code();chart();draw()};
   const halt=()=>{playing=false;cancelAnimationFrame(raf);const b=$('#play');if(b)b.textContent='Play'};
   const tick=now=>{t+=(now-last)*(slow?.2:1);last=now;const L=m.loop?D:flen()+(loop?500:0);if(t>=L){if(loop)t=m.loop?t%D:0;else{t=flen();draw();return halt()}}draw();raf=requestAnimationFrame(tick)};
   const go=()=>{if(playing)return halt();if(t>=flen()-1||t>=D&&!playing)t=0;playing=true;last=performance.now();$('#play').textContent='Pause';raf=requestAnimationFrame(tick)};
   $('#play').onclick=go;$('#slow').onchange=e=>slow=e.target.checked;$('#loop').onchange=e=>loop=e.target.checked;$('#scrub').oninput=e=>{halt();t=e.target.value/1000*D;draw()};
-  $('#len').oninput=e=>{D=set.ms[m.id]=+e.target.value;t=Math.min(t,D);build()};$('#len').onchange=()=>{halt();t=0;go()};
-  $$('#kinds button').forEach(b=>b.onclick=()=>{kind=set.kind[m.id]=b.dataset.k;build();halt();t=0;go()});$$('#fmt button').forEach(b=>b.onclick=()=>{set.fmt=b.dataset.f;build()});
+  $('#len').oninput=e=>{D=set.ms[m.id+how]=+e.target.value;t=Math.min(t,D);build()};$('#len').onchange=()=>{halt();t=0;go()};
+  $$('#kinds button').forEach(b=>b.onclick=()=>{kind=set.kind[m.id]=b.dataset.k;build();halt();t=0;go()});$$('#hows button').forEach(b=>b.onclick=()=>{how=set.how=b.dataset.h;D=set.ms[m.id+how]||lengths(m,how)[1];build();halt();t=0;go()});$$('#fmt button').forEach(b=>b.onclick=()=>{set.fmt=b.dataset.f;build()});
   $('#copy').onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText($('#code').textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren($('#code'));b.textContent='Selected, press Ctrl or Cmd + C'}setTimeout(()=>b.isConnected&&(b.textContent='Copy'),1600)};
   if(own)$('#drop').onclick=()=>{store('shelf',shelf().filter(q=>q.id!=m.id));location.hash='all'};
   const ro=new ResizeObserver(chart);ro.observe($('#chart'));build();if(!calm)go();else{t=D;draw()}

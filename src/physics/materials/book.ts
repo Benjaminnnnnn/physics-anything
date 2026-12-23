@@ -12,6 +12,7 @@ export const book: Material = {
   ms: 360,
   min: 240,
   max: 900,
+  falls: true,
   source: youtube('QwCq9-kImZk', 41, 'ElyriaHighPhysics'),
   facts: [
     ['Bounce', 'none seen'],
@@ -25,7 +26,7 @@ export const book: Material = {
         const f = D * 0.42;
         const u = clamp(t / f);
         const v = clamp((t - f) / (D - f));
-        return { y: 1 - u * u, x: SLIDE * (1 - v) ** 3 };
+        return { y: 1 - u * u, x: SLIDE * (1 - v) ** 3, o: u }; // fades in while it falls
       },
     },
   ],

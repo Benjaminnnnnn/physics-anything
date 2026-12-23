@@ -16,7 +16,7 @@ import { compareMotion, inspectMotion } from './core/inspector.js';
 import { extractMotion } from './core/extractor.js';
 import { auditSite } from './core/site-auditor.js';
 import { queryMotionGuidelines } from './core/guidelines.js';
-import { MATERIALS, materialCss, materialPrompt } from './physics/index.js';
+import { FORMATS, MATERIALS, STRENGTHS, materialCss, materialPrompt } from './physics/index.js';
 import { READERS, filmMotion, findMaterial, savedMotions } from './film.js';
 import { getMotionGuidelineById, searchMotionGuidelines } from './core/guidance-registry.js';
 import { getImprovementSummary, markImprovement } from './core/tracker.js';
@@ -576,9 +576,11 @@ program
 
 program
   .command('materials [id]')
-  .description('List measured real-world materials, or print one as CSS keyframes (e.g. materials ball --on card --ms 900)')
+  .description('List measured real-world materials, or print one as CSS (e.g. materials ball --on card)')
   .option('--on <component>', 'Component to move (card, button, row, list, tag, wait, like)')
-  .option('--ms <ms>', 'Length in milliseconds', Number)
+  .option('--strength <how>', `How hard it lands: ${STRENGTHS.join(', ')}. Default: subtle`)
+  .option('--as <format>', `${FORMATS.join(' or ')}. linear is one easing curve for a transition. Default: keyframes`)
+  .option('--ms <ms>', 'Length in milliseconds. Default: what suits the strength', Number)
   .option('--prompt', 'Print a prompt for a coding agent instead of plain CSS')
   .option('--json', 'Output strict JSON to stdout')
   .action((id: string | undefined, opts) => {
@@ -593,10 +595,10 @@ program
         console.log(`  ${c.bold(c.cyan(m.id.padEnd(9)))} ${c.white(m.name.padEnd(16))} ${m.job}`);
         console.log(`  ${' '.repeat(26)} ${c.dim(`${m.facts[0][0]}: ${m.facts[0][1]} · fits ${m.fits.join(', ')}`)}`);
       }
-      console.log(`\n  ${c.dim('Next: physics-anything materials ball --on card --ms 900')}\n`);
+      console.log(`\n  ${c.dim('Next: physics-anything materials ball --on card --strength subtle')}\n`);
       return;
     }
-    const options = { component: opts.on, durationMs: opts.ms };
+    const options = { component: opts.on, durationMs: opts.ms, strength: opts.strength, format: opts.as };
     const material = findMaterial(id);
     const css = materialCss(material, options);
     if (opts.json) console.log(JSON.stringify({ ...material, css }, null, 2));
