@@ -1,6 +1,6 @@
 ---
 name: physics-motion
-description: Gives measured CSS keyframes for how real things move (rubber ball, jelly, balloon, dropped book, metronome, steel spring, ball on a ball). Use when adding or improving a UI animation, or when the user wants something to bounce, wobble, swing, drop, shake, or feel physical, heavy or alive. Not for plain hovers and fades.
+description: Gives measured CSS keyframes for how real things move (rubber ball, spinning coin, soft-close door, Newton's cradle, jelly, balloon, dropped book, metronome, steel spring, ball on a ball). Use when adding or improving a UI animation, or when the user wants something to bounce, wobble, swing, drop, shake, or feel physical, heavy or alive. Not for plain hovers and fades.
 license: MIT
 ---
 
@@ -13,6 +13,9 @@ license: MIT
 | Moment | Material | Fits |
 | --- | --- | --- |
 | Something drops in: a notice, a new card | `ball` | card, row, button |
+| A panel, sheet or sidebar slides in | `door` | panel, card, row |
+| Something is earned: a badge, a streak | `coin` | badge, button, card |
+| Someone or something joins a row | `cradle` | row |
 | A group reacts together | `jelly` | row, list, button |
 | A small reward pops off a button | `stack` | like |
 | Something hangs: a tag, a badge | `balloon` | tag, card, button |

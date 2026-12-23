@@ -6,7 +6,7 @@ license: MIT
 
 # Make a motion from a video
 
-**Related skills:** if no video is needed, **physics-motion** has seven motions ready to use.
+**Related skills:** if no video is needed, **physics-motion** has ten motions ready to use.
 
 Needs Chromium once: `npx playwright install chromium`. iPhone videos also need ffmpeg. Only use footage the user made or may use.
 

@@ -10,6 +10,8 @@ const COMPONENTS: Record<ComponentKind, { name: string; selector: string; travel
   tag: { name: 'tag', selector: '.tag', travel: [0, 0] },
   wait: { name: 'loader', selector: '.loader', travel: [34, 0] },
   like: { name: 'like button', selector: '.like', travel: [0, 56] },
+  badge: { name: 'badge', selector: '.badge', travel: [0, 0] },
+  panel: { name: 'panel', selector: '.panel', travel: [280, 0] },
 };
 
 /** Share of the full drop, push or hit. */
@@ -110,7 +112,7 @@ function linearCss(m: Material, component: (typeof COMPONENTS)[ComponentKind], d
   --${m.id}: linear(${stops});
 }
 ${component.selector} {
-  transition: ${property} ${durationMs}ms var(--${m.id})${fades ? `, opacity ${Math.round(arrived * durationMs)}ms linear` : ''};${q === 'r' ? '\n  transform-origin: 50% -18px;' : ''}
+  transition: ${property} ${durationMs}ms var(--${m.id})${fades ? `, opacity ${Math.round(arrived * durationMs)}ms linear` : ''};${m.hangs ? '\n  transform-origin: 50% -18px;' : ''}
 }
 /* where it comes from: any distance works */
 @starting-style {
@@ -136,7 +138,7 @@ export function materialCss(material: string | Material, options: MaterialOption
     const fades = frames.some((k) => k.o < 20);
     const lines = frames.map((k) => `  ${n1(k.u * 100)}% { transform: ${transform(k)};${fades ? ` opacity: ${n1(k.o / 20)};` : ''} }`);
     const body = [`  animation: ${name} ${Math.round(each)}ms linear ${m.loop ? 'infinite' : 'both'};`];
-    if (frames.some((k) => k.r)) body.push('  transform-origin: 50% -18px;');
+    if (m.hangs) body.push('  transform-origin: 50% -18px;');
     if (lag)
       body.push(
         '  /* set --i to 0, 1, 2... and --count on each item */',

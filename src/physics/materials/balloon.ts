@@ -14,6 +14,7 @@ export const balloon: Material = {
   ms: 900,
   min: 500,
   max: 2400,
+  hangs: true,
   keeps: (push) => count(push) / 3,
   source: youtube('hvnT9CFuxvU', 3, 'Knock On Stuff'),
   facts: [

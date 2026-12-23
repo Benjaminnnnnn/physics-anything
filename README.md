@@ -74,20 +74,27 @@ Red is what the camera measured. Blue is the same motion on a piece of interface
 
 <table>
 <tr>
-<td width="50%"><img src="assets/materials/ball.gif" width="100%" alt="Rubber ball beside a bouncing notice"><br><b>Rubber ball</b> <code>ball</code><br>Keeps 64% of its speed on the first bounce, 73% on the second.<br><i>For things that drop in.</i></td>
-<td width="50%"><img src="assets/materials/jelly.gif" width="100%" alt="Slapped jelly beside a row of tiles passing a wave along"><br><b>Slapped jelly</b> <code>jelly</code><br>The wave takes about one wobble to cross.<br><i>For rows and lists that react together.</i></td>
+<td width="50%"><img src="assets/materials/coin.gif" width="100%" alt="Spinning coin beside a wobbling streak badge"><br><b>Spinning coin</b> <code>coin</code><br>Most things slow down as they stop. A coin speeds up.<br><i>For a badge, a streak, a reward.</i></td>
+<td width="50%"><img src="assets/materials/door.gif" width="100%" alt="Cupboard door closing beside a panel sliding in"><br><b>Soft-close door</b> <code>door</code><br>Rushes in, then glides shut at one steady speed. It does not ease out.<br><i>For panels, sheets and sidebars.</i></td>
 </tr>
 <tr>
+<td><img src="assets/materials/cradle.gif" width="100%" alt="Newton's cradle beside a row of faces"><br><b>Newton's cradle</b> <code>cradle</code><br>Keeps 97% of its speed each round trip.<br><i>For someone joining a row.</i></td>
+<td><img src="assets/materials/ball.gif" width="100%" alt="Rubber ball beside a bouncing notice"><br><b>Rubber ball</b> <code>ball</code><br>Keeps 64% of its speed on the first bounce, 73% on the second.<br><i>For things that drop in.</i></td>
+</tr>
+<tr>
+<td><img src="assets/materials/jelly.gif" width="100%" alt="Slapped jelly beside a row of tiles passing a wave along"><br><b>Slapped jelly</b> <code>jelly</code><br>The wave takes about one wobble to cross.<br><i>For rows and lists that react together.</i></td>
 <td><img src="assets/materials/stack.gif" width="100%" alt="A small ball riding a big one, beside a like button throwing off a plus one"><br><b>Ball on a ball</b> <code>stack</code><br>The small one leaves 1.8 times faster than it landed.<br><i>For a little reward.</i></td>
+</tr>
+<tr>
 <td><img src="assets/materials/balloon.gif" width="100%" alt="Nudged balloon beside a swinging tag"><br><b>Nudged balloon</b> <code>balloon</code><br>Keeps 86% of each swing.<br><i>For tags, badges and tooltips.</i></td>
-</tr>
-<tr>
 <td><img src="assets/materials/book.gif" width="100%" alt="Dropped book beside a notice that lands dead"><br><b>Dropped book</b> <code>book</code><br>No bounce. Slides 13% of the drop.<br><i>For saved, sent and locked.</i></td>
-<td><img src="assets/materials/metro.gif" width="100%" alt="Metronome beside a loader"><br><b>Metronome</b> <code>metro</code><br>1.16 swings a second, and never settles.<br><i>For waiting.</i></td>
 </tr>
 <tr>
+<td><img src="assets/materials/metro.gif" width="100%" alt="Metronome beside a loader"><br><b>Metronome</b> <code>metro</code><br>1.16 swings a second, and never settles.<br><i>For waiting.</i></td>
 <td><img src="assets/materials/spring.gif" width="100%" alt="Steel spring beside a buzzing button"><br><b>Steel spring</b> <code>spring</code><br>Buzzes 10 times a second.<br><i>For a quick "no".</i></td>
-<td align="center"><h3>Yours?</h3>Foam, a flicked ruler, a spinning coin.<br>A steady phone is enough to start.<br><br><a href="CONTRIBUTING.md#add-a-material"><b>Add a material</b></a></td>
+</tr>
+<tr>
+<td align="center" colspan="2"><h3>Yours?</h3>Foam, a flicked ruler, a cat landing.<br>A steady phone is enough to start.<br><br><a href="CONTRIBUTING.md#add-a-material"><b>Add a material</b></a></td>
 </tr>
 </table>
 

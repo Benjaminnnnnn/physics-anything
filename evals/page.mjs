@@ -112,7 +112,7 @@ await Promise.all([
   }, { reducedMotion: 'reduce' }),
   visit('every view fits from 340 to 1360 px', async (p) => {
     for (const width of [1360, 1000, 768, 390, 340])
-      for (const view of ['all', 'ball', 'stack', 'guess', 'film', 'use']) {
+      for (const view of ['all', 'ball', 'stack', 'cradle', 'door', 'guess', 'film', 'use']) {
         await p.setViewportSize({ width, height: 800 });
         await p.goto(`${url}#${view}`);
         await p.evaluate(() => new Promise(requestAnimationFrame)); // let the view change

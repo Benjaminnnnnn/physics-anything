@@ -24,7 +24,7 @@ Needs Node 20 or newer. Auditing websites also needs Chromium: `npx playwright i
 
 `facts` holds only what the clip shows. If something could not be measured, say so. That honesty is the point of the project.
 
-Wanted: sponge or foam, a ruler on a table edge (240 frames a second), a spinning coin, a water drop.
+Wanted: sponge or foam, a ruler on a table edge (240 frames a second), a cat landing, a water drop.
 
 ## Commits and pull requests
 
