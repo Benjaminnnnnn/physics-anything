@@ -6,7 +6,7 @@
 Real-world physics for your coding agent.</p>
 
 <img src="assets/hero.gif" width="100%" alt="Real footage of a coin spinning to a stop. Its wobble is measured frame by frame, getting quicker as it stops. A streak badge lands with the same wobble.">
-<br><sub>Footage: <a href="https://www.youtube.com/watch?v=LCS8kJv02D0">Mário J.R. Matos</a>, CC BY 4.0, cropped and brightened.</sub>
+<br><sub>Footage: <a href="https://www.youtube.com/watch?v=LCS8kJv02D0">Mário J.R. Matos</a>, CC BY, cropped and color corrected.</sub>
 
 <p>
 <a href="https://github.com/Benjaminnnnnn/physics-anything/actions/workflows/ci.yml"><img src="https://github.com/Benjaminnnnnn/physics-anything/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -79,19 +79,19 @@ Red is what the camera measured. Blue is the same motion on a piece of interface
 <td width="50%"><img src="assets/materials/door.gif" width="100%" alt="Cupboard door closing beside a panel sliding in"><br><b>Soft-close door</b> <code>door</code><br>Rushes in, then glides shut at one steady speed. It does not ease out.<br><i>For panels, sheets and sidebars.</i></td>
 </tr>
 <tr>
-<td><img src="assets/materials/cradle.gif" width="100%" alt="Newton's cradle beside a row of faces"><br><b>Newton's cradle</b> <code>cradle</code><br>Keeps 97% of its speed each round trip.<br><i>For someone joining a row.</i></td>
+<td><img src="assets/materials/cradle.gif" width="100%" alt="Newton's cradle beside a row of faces"><br><b>Newton's cradle</b> <code>cradle</code><br>Keeps 92% of its swing each round trip.<br><i>For someone joining a row.</i></td>
 <td><img src="assets/materials/ball.gif" width="100%" alt="Rubber ball beside a bouncing notice"><br><b>Rubber ball</b> <code>ball</code><br>Keeps 64% of its speed on the first bounce, 73% on the second.<br><i>For things that drop in.</i></td>
 </tr>
 <tr>
 <td><img src="assets/materials/jelly.gif" width="100%" alt="Slapped jelly beside a row of tiles passing a wave along"><br><b>Slapped jelly</b> <code>jelly</code><br>The wave takes about one wobble to cross.<br><i>For rows and lists that react together.</i></td>
-<td><img src="assets/materials/stack.gif" width="100%" alt="A small ball riding a big one, beside a like button throwing off a plus one"><br><b>Ball on a ball</b> <code>stack</code><br>The small one leaves 1.8 times faster than it landed.<br><i>For a little reward.</i></td>
+<td><img src="assets/materials/stack.gif" width="100%" alt="A small ball riding a big one, beside a like button throwing off a plus one"><br><b>Ball on a ball</b> <code>stack</code><br>The small one leaves about 1.75 times faster than it landed.<br><i>For a little reward.</i></td>
 </tr>
 <tr>
 <td><img src="assets/materials/balloon.gif" width="100%" alt="Nudged balloon beside a swinging tag"><br><b>Nudged balloon</b> <code>balloon</code><br>Keeps 86% of each swing.<br><i>For tags, badges and tooltips.</i></td>
-<td><img src="assets/materials/book.gif" width="100%" alt="Dropped book beside a notice that lands dead"><br><b>Dropped book</b> <code>book</code><br>No bounce. Slides 13% of the drop.<br><i>For saved, sent and locked.</i></td>
+<td><img src="assets/materials/book.gif" width="100%" alt="Dropped book beside a notice that lands dead"><br><b>Dropped book</b> <code>book</code><br>No bounce. Slides a third of the drop.<br><i>For saved, sent and locked.</i></td>
 </tr>
 <tr>
-<td><img src="assets/materials/metro.gif" width="100%" alt="Metronome beside a loader"><br><b>Metronome</b> <code>metro</code><br>1.16 swings a second, and never settles.<br><i>For waiting.</i></td>
+<td><img src="assets/materials/metro.gif" width="100%" alt="Metronome beside a loader"><br><b>Metronome</b> <code>metro</code><br>1.17 swings a second, and never settles.<br><i>For waiting.</i></td>
 <td><img src="assets/materials/spring.gif" width="100%" alt="Steel spring beside a buzzing button"><br><b>Steel spring</b> <code>spring</code><br>Buzzes 10 times a second.<br><i>For a quick "no".</i></td>
 </tr>
 <tr>
@@ -142,11 +142,11 @@ That recording is our own demo app, broken on purpose. [Everything the auditor d
 clip  ->  follow the object  ->  fit the physics  ->  few keyframes  ->  CSS
 ```
 
-Each material is one short file in [`src/physics/materials`](src/physics/materials): a formula, the measured numbers and the clip they came from. Curves are reduced to the fewest keyframes that stay within about a third of a pixel.
+Each material is a folder in [`src/physics/materials`](src/physics/materials): the points measured in every frame, the real frames, and a short formula that turns the numbers into motion. Curves are reduced to the fewest keyframes that stay within about a third of a pixel.
 
 ## Contributing
 
-A material is one file, and the best first contribution. [Start here](CONTRIBUTING.md), or pick a [good first issue](https://github.com/Benjaminnnnnn/physics-anything/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). Agents are welcome too: [AGENTS.md](AGENTS.md).
+A material is one small folder, and the best first contribution. [Start here](CONTRIBUTING.md), or pick a [good first issue](https://github.com/Benjaminnnnnn/physics-anything/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). Agents are welcome too: [AGENTS.md](AGENTS.md).
 
 Questions and ideas go in [Discussions](https://github.com/Benjaminnnnnn/physics-anything/discussions). What changed is in [Releases](https://github.com/Benjaminnnnnn/physics-anything/releases).
 

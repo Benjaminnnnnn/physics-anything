@@ -1,0 +1,66 @@
+{
+  "clip": {
+    "title": "Dropping book and piece of paper",
+    "url": "https://www.youtube.com/watch?v=QwCq9-kImZk&t=41s",
+    "by": "ElyriaHighPhysics",
+    "license": "CC BY"
+  },
+  "read": {
+    "cutFrom": 41,
+    "start": 0,
+    "seconds": 1.1,
+    "fps": 30,
+    "by": "eye: lower right corner of the front of the book, off ruled frames, good to about 6 px of the clip",
+    "crop": [0, 0, 1920, 1080],
+    "size": [1280, 720]
+  },
+  "footage": {
+    "box": [545, 484, 467, 236],
+    "from": 9,
+    "count": 24,
+    "every": 1,
+    "size": [620, 313],
+    "cols": 6,
+    "filter": "hqdn3d=1.5:1.5:3:3,eq=gamma=1.25:contrast=1.1,unsharp=5:5:0.4"
+  },
+  "numbers": {
+    "slide": 0.34,
+    "ease": 1.3,
+    "land": 0.44
+  },
+  "points": [
+    [986,206],
+    [986,206],
+    [986,206],
+    [989,210],
+    [989,210],
+    [989,216],
+    [989,226],
+    [986,254],
+    [979,290],
+    [967,348],
+    [959,408],
+    [949,467],
+    [938,569],
+    [933,655],
+    [927,709],
+    [912,706],
+    [892,703],
+    [874,701],
+    [859,700],
+    [840,698],
+    [824,697],
+    [807,697],
+    [798,697],
+    [784,695],
+    [778,695],
+    [761,694],
+    [761,694],
+    [758,694],
+    [757,694],
+    [755,692],
+    [754,692],
+    [754,692],
+    [754,692]
+  ]
+}

@@ -38,7 +38,7 @@ npm run typecheck && npm run build && npm test
 - **What we could not tell from the clip:**
 
 - [ ] Every number in `facts` comes from this clip, none are guesses
-- [ ] Row added to `docs/materials-sources.md`
+- [ ] `npm run materials` was run, and the footage shows no faces
 
 </details>
 

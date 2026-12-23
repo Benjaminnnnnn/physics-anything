@@ -1,5 +1,6 @@
-import { TAU, youtube } from '../motion.js';
-import type { Material } from '../types.js';
+import { TAU } from '../../motion.js';
+import type { Material } from '../../types.js';
+import measured from './measured.json' with { type: 'json' };
 
 export const metronome: Material = {
   id: 'metro',
@@ -12,11 +13,11 @@ export const metronome: Material = {
   max: 2000,
   loop: true,
   fixed: true, // it has to cross its whole track
-  source: youtube('7k9N7CpLPY4', 4, 'Alexander Refsum Jensenius'),
+  source: measured.clip,
   facts: [
-    ['Swings per second', '1.16'],
+    ['Swings per second', '1.17'],
     ['Swing lost each time', 'none'],
-    ['Match to a pure swing', '96%'],
+    ['Match to a pure swing', '98%'],
   ],
   how: 'A clockwork keeps feeding it energy, so it is the one motion here that is meant to loop.',
   parts: [{ pose: (t, D) => ({ x: Math.cos((TAU * t) / D) }) }],

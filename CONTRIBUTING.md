@@ -17,8 +17,11 @@ Needs Node 20 or newer. Auditing websites also needs Chromium: `npx playwright i
 
 1. **Film it, or find a clip** marked CC BY or CC0. Keep the camera still and the background plain. Fast things need a high frame rate.
 2. **Measure it.** Open `materials.html`, choose *Film your own* and click the thing that moves. This part is experimental, so check the reading against the clip.
-3. **Copy the closest file** in `src/physics/materials/`, change it, and add it to the list in `index.ts`. `ball.ts` is a good start.
-4. **Add the same material to `materials.html`** and a row to `docs/materials-sources.md`. `npm test` tells you if the page and the package differ.
+3. **Copy the closest folder** in `src/physics/materials/` and add it to the list in `index.ts`. `ball` is a good start. It holds:
+   - `measured.json`: the clip, its author and license, where to look, one point per frame, and the numbers read from them. `node scripts/measure.mjs your-id` fills in the points.
+   - `footage.avif`: the real frames, cut by `node scripts/footage.mjs your-id` (needs ffmpeg). Keep faces and other people out of the crop.
+   - `motion.ts`: turns the numbers into motion.
+4. **Add a check** to `tests/measured.test.mjs` that works your numbers out from the points, and the same formula to `POSE` in `materials.html`. Then run `npm run materials`, which fills in the page and the list of sources.
 5. **Try it:** `npm run build && node dist/cli.js materials your-id`
 6. **Record its picture:** `npm run media -- your-id` (needs ffmpeg).
 

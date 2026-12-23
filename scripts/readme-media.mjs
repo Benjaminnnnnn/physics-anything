@@ -13,7 +13,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'assets');
 const STEP = 30; // ms per frame. GIF delays are in 10 ms units, so 30 is exact and 33.3 is not.
 
-// materials.html supplies the font, the colours and the drawings of what the camera saw.
+// materials.html supplies the font, the colours and the real frames.
 // ponytail: uses the page's own cam() and rig(); if the page is split up, import them from there instead.
 async function stage(browser, width, height, html, css = '') {
   const page = await browser.newPage({ viewport: { width, height } });
@@ -56,7 +56,7 @@ const heroCss = `.hero{display:grid;grid-template:minmax(0,1fr)/repeat(3,1fr);ga
   .hero h2 i{font-style:normal;font-size:15px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;letter-spacing:0}
   .hero .sheet{position:relative;overflow:hidden;border:0;background:var(--paper);border-radius:6px;box-shadow:0 1px 2px #1b1f2426,0 8px 22px -10px #1b1f2440}
   .hero .sheet>svg{position:absolute;inset:0;width:100%;height:100%}.hero text{font:500 14px var(--font)}.hero .ui{zoom:1.25}
-  #clip:after{content:"Footage: Mário J.R. Matos, CC BY 4.0";position:absolute;left:12px;bottom:10px;font-size:11.5px;color:#ffffffc0}`;
+  #clip:after{content:"Footage: Mário J.R. Matos, CC BY";position:absolute;left:12px;bottom:10px;font-size:11.5px;color:#ffffffc0}`;
 
 // The coin's real frames, its curve and the badge, all on one clock. 1.8 s is close to the speed of the clip.
 async function heroStage(browser) {
@@ -64,7 +64,7 @@ async function heroStage(browser) {
   await page.evaluate(async () => {
     const m = find('coin'), D = 1800, c = reel(m), clip = document.querySelector('#clip'), curve = document.querySelector('#curve');
     clip.innerHTML = c.svg;
-    await Object.assign(new Image(), { src: REEL.coin.src }).decode();
+    await Object.assign(new Image(), { src: FILM.coin.src }).decode();
     const anims = rig(document.querySelector('#badge'), m, 'badge', D, 'full');
     const { width: w, height: h } = curve.getBoundingClientRect(), X = (u) => 24 + u * (w - 48), Y = (v) => h * 0.44 - v * h * 0.3, f = curveOf(m, D, 1);
     curve.setAttribute('viewBox', `0 0 ${w} ${h}`);
@@ -136,8 +136,9 @@ const scenes = {
 for (const m of MATERIALS)
   scenes[m.id] = async (browser) => {
     const page = await stage(browser, 440, 230, '<div class="tile-1"><div id="cam"></div><div class="ui" id="ui"></div></div>',
-      `.tile-1{display:grid;grid-template-columns:1fr 1fr;height:100%;background:#f1f2f4}#cam{padding:16px;min-width:0;min-height:0}#cam svg{width:100%;height:198px;display:block;overflow:visible}.tile-1 .ui{position:relative;inset:auto}.tile-1 .hold{zoom:.74}`);
-    const frames = await page.evaluate((id) => {
+      `.tile-1{display:grid;grid-template-columns:1fr 1fr;height:100%;background:#f1f2f4}#cam{min-width:0}#cam>svg{width:100%;height:100%;display:block}.tile-1 .ui{position:relative;inset:auto}.tile-1 .hold{zoom:.7}`);
+    const frames = await page.evaluate(async (id) => {
+      await Object.assign(new Image(), { src: FILM[id].src }).decode();
       const m = find(id), c = cam(m), D = lengths(m, SHOW)[1], rest = m.loop ? 0 : 700, period = D + rest;
       document.querySelector('#cam').innerHTML = c.svg;
       const anims = rig(document.querySelector('#ui'), m, fits(m)[0], D, SHOW);
