@@ -24,7 +24,7 @@ export const jelly: Material = {
     ['Match to one travelling wave', '82%'],
     ['Real speed', 'unknown, slow motion'],
   ],
-  how: 'We read the height of the surface at six places and fitted one wave to all of them. The crest reaches them one after another. The first splash leaves the picture, so we start just after it.',
+  how: 'We read the height of the surface at six places and fitted one wave to all of them. The crest reaches them one after another. The first splash leaves the picture, so we start just after it. Ours fades out after 1 or 2 wobbles, sooner than the real one.',
   parts: [
     {
       selector: '.item',

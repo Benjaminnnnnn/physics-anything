@@ -22,7 +22,7 @@ export const spring: Material = {
     ['Wobble kept each time', '89%'],
     ['Match to a pure spring', '98%'],
   ],
-  how: 'An ordinary spring setting gives you the same motion, so you do not need this one from us. The clip is 30 frames a second, so an even faster buzz could look the same.',
+  how: 'The real one rings for seconds. Ours fades out after 2 to 5 wobbles, much faster than the 89% above. An ordinary spring setting gives you the same motion, so you do not need this one from us. The clip is 30 frames a second, so an even faster buzz could look the same.',
   parts: [
     {
       pose: (t, D, push) => {
