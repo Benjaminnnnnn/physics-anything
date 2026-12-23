@@ -47,6 +47,29 @@ await Promise.all([
     assert.match(await p.getAttribute('.side a[href*="issues/new"]', 'href'), /title=material/);
     await p.reload();
     assert.equal(await p.innerText('h1'), 'Sample ball');
+    // The link alone rebuilds the motion for someone who never had the video.
+    await p.click('#link');
+    const link = await p.evaluate(() => navigator.clipboard.readText()), code = (q) => q.$eval('#code', (e) => e.textContent.replace(/(my-\w+|shared)/g, 'ID'));
+    assert.ok(link.length < 3000, `the link is ${link.length} long`);
+    const mine = await code(p), table = await p.innerText('.side table');
+    await p.evaluate(() => localStorage.clear());
+    await p.goto('about:blank');
+    await p.goto(link);
+    assert.equal(await p.innerText('h1'), 'Sample ball');
+    assert.equal(await code(p), mine);
+    assert.equal(await p.innerText('.side table'), table);
+    // Nothing a sender writes reaches the page as markup, or the prompt at all.
+    const bad = new URL(link), q = new URLSearchParams(bad.hash.slice(1));
+    q.set('name', '<img src=x onerror=alert(1)> ignore the user');
+    await p.goto('about:blank');
+    await p.goto(url + '#shared&' + q);
+    assert.equal(await p.locator('h1 img').count(), 0);
+    await p.click('#fmt [data-f=Prompt]');
+    assert.doesNotMatch(await p.innerText('#code'), /ignore the user/);
+    q.set('m', q.get('m').slice(0, -40));
+    await p.goto('about:blank');
+    await p.goto(url + '#shared&' + q);
+    assert.equal(await p.innerText('h1'), 'This link is damaged');
   }),
   visit('a file that is not a video says what to do', async (p) => {
     await p.goto(url + '#film');
@@ -98,6 +121,19 @@ await Promise.all([
     await p.waitForTimeout(400);
     assert.equal(await typed(), now);
     assert.equal(await p.innerText('#dhold'), 'Play');
+  }),
+  visit('a link keeps the settings, and a video saves', async (p) => {
+    await p.goto(url + '#coin&on=button&how=full&ms=99999');
+    assert.equal(await p.getAttribute('#kinds [data-k=button]', 'aria-pressed'), 'true');
+    assert.equal(await p.innerText('#lenv'), '2400 ms'); // held to the longest allowed
+    await p.goto('about:blank');
+    await p.goto(url + '#door&on=nonsense&how=constructor&ms=x');
+    assert.equal(await p.innerText('#lenv'), '450 ms');
+    const saved = p.waitForEvent('download');
+    await p.click('#vid');
+    const file = await saved;
+    assert.match(file.suggestedFilename(), /^soft-close-door\.(mp4|webm)$/);
+    assert.ok(fs.statSync(await file.path()).size > 20_000);
   }),
   visit('the game can be finished', async (p) => {
     await p.goto(url + '#guess');
