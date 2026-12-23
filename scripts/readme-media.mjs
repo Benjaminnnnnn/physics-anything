@@ -122,14 +122,14 @@ const scenes = {
       `<div class="ba"><section><h2>Default <code>ease</code></h2><div class="sheet"><div class="u-card toast plain"></div></div></section><section><h2>Rubber ball</h2><div class="sheet"><div class="u-card toast notice"></div></div></section></div>`,
       `.ba{display:grid;grid-template:minmax(0,1fr)/1fr 1fr;gap:20px;padding:22px;height:100%;box-sizing:border-box}.ba section{display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}.ba h2{margin:0;font-size:22px;letter-spacing:-.02em}.ba code{font:600 20px var(--mono)}
        .ba .sheet{position:relative;background:var(--paper);border-radius:6px;display:grid;place-items:end center;padding-bottom:44px;box-shadow:0 1px 2px #1b1f2426,0 8px 22px -10px #1b1f2440}.ba .sheet:after{content:"";position:absolute;inset:auto 15% 43px;border-bottom:1.5px solid var(--line2)}
-       .ba .u-card{width:250px;font-size:16px}.ba .plain{animation:plain 900ms ease both}@keyframes plain{from{transform:translate(0,-110px)}}
-       ${materialCss('ball', { component: 'card', durationMs: 900 })}`);
+       .ba .u-card{width:250px;font-size:16px}.ba .plain{animation:plain 540ms ease both}@keyframes plain{from{opacity:0;transform:translate(0,-55px)}}
+       ${materialCss('ball', { component: 'card', strength: 'clear' })}`);
     await page.evaluate(() => { const a = document.getAnimations(); a.forEach((q) => q.pause()); window.draw = (i) => a.forEach((q) => (q.currentTime = Math.max(0, i - 6) * 30)); });
     await gif(page, 'before-after.gif', 62, (i) => window.draw(i));
   },
 
   async agent(browser) {
-    const css = materialCss('ball', { component: 'card', durationMs: 900 });
+    const css = materialCss('ball', { component: 'card', strength: 'clear' });
     const page = await stage(browser, 880, 400,
       `<div class="ag"><pre id="term"></pre><div class="sheet"><div class="mock"><i></i><i></i><i></i></div><div class="u-card toast notice"></div></div></div>`,
       `.ag{display:grid;grid-template:minmax(0,1fr)/1.35fr 1fr;height:100%}.ag pre{margin:0;padding:24px;background:#14181d;color:#d5dbe3;font:14px/1.6 var(--mono);white-space:pre-wrap;overflow:hidden}.ag pre b{color:#fff;font-weight:600}.ag pre em{font-style:normal;color:#8fb2ff}.ag pre s{text-decoration:none;color:#8d97a3}
@@ -141,7 +141,7 @@ const scenes = {
       const ask = 'Make the "saved" notice land like a rubber ball', lines = css.split('\n');
       window.draw = (i) => {
         const typed = ask.slice(0, Math.max(0, i - 6)), called = i > 60, shown = Math.max(0, Math.floor((i - 78) / 2)), play = i - 112;
-        term.innerHTML = `<s>&gt;</s> <b>${typed}</b>${called ? '' : i % 20 < 12 ? '▍' : ''}` + (called ? `\n\n<em>get_physics_motion</em>({\n  material: "ball",\n  component: "card",\n  durationMs: 900\n})` : '')
+        term.innerHTML = `<s>&gt;</s> <b>${typed}</b>${called ? '' : i % 20 < 12 ? '▍' : ''}` + (called ? `\n\n<em>get_physics_motion</em>({\n  material: "ball",\n  component: "card",\n  strength: "clear"\n})` : '')
           + (shown ? `\n\n<s>${lines.slice(0, Math.min(shown, 7)).join('\n')}${shown > 7 ? `\n  ... ${lines.length - 7} more lines` : ''}</s>` : '');
         card.style.visibility = play >= 0 ? 'visible' : 'hidden';
         a.forEach((q) => (q.currentTime = Math.max(0, play) * 30));
@@ -156,9 +156,9 @@ for (const m of MATERIALS)
     const page = await stage(browser, 440, 230, '<div class="tile-1"><div id="cam"></div><div class="ui" id="ui"></div></div>',
       `.tile-1{display:grid;grid-template-columns:1fr 1fr;height:100%;background:#f1f2f4}#cam{padding:16px;min-width:0;min-height:0}#cam svg{width:100%;height:198px;display:block;overflow:visible}.tile-1 .ui{position:relative;inset:auto}.tile-1 .hold{zoom:.74}`);
     const frames = await page.evaluate((id) => {
-      const m = find(id), c = cam(m), rest = m.loop ? 0 : 480, period = m.ms + rest;
+      const m = find(id), c = cam(m), D = lengths(m, SHOW)[1], rest = m.loop ? 0 : 700, period = D + rest;
       document.querySelector('#cam').innerHTML = c.svg;
-      const anims = rig(document.querySelector('#ui'), m, fits(m)[0], m.ms);
+      const anims = rig(document.querySelector('#ui'), m, fits(m)[0], D, SHOW);
       const total = Math.max(1, Math.round(Math.min(2600, (c.n / fps(m)) * 1000) / period)) * period;
       window.draw = (i) => { const t = i * 30; c.at(document, (t / total) * c.n); anims.forEach((a) => (a.currentTime = t % period)); };
       return Math.round(total / 30);

@@ -55,10 +55,14 @@ Say what should happen. The agent picks the material and writes the CSS.
 Or do it by hand:
 
 ```bash
-npx physics-anything materials ball --on card --ms 900
+npx physics-anything materials ball --on card
+npx physics-anything materials ball --on card --strength full     # subtle, clear or full
+npx physics-anything materials ball --on card --as linear         # one easing curve, for a transition
 ```
 
-You get keyframes with no library to install. They animate only `transform` and `opacity`, and turn off for people who ask for reduced motion.
+**It starts subtle.** Turning it down is not a fudge: the ball falls from lower, so it bounces less and settles sooner, the way a real one does. The share of speed it keeps at each bounce is always the measured one.
+
+You get CSS with no library to install. It animates only `transform` and `opacity` (or `translate` and `rotate` as a curve), and turns off for people who ask for reduced motion.
 
 ### Next to the default
 

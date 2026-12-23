@@ -171,7 +171,7 @@ export function toMaterial(m: SavedMotion): Material {
   };
   return {
     id: m.id, name: m.name, line: m.line, job: 'Filmed for this project.', fits: ['card', 'row', 'button'],
-    ms: m.ms, min: m.min, max: m.max, facts: m.facts,
+    ms: m.ms, min: m.min, max: m.max, falls: true, facts: m.facts,
     how: [m.doubt && `The reading may be wrong: ${m.doubt}`, m.how].filter(Boolean).join(' '),
     source: { url: m.read.clip, by: 'this project', license: 'check the clip' },
     parts: [{ pose }],

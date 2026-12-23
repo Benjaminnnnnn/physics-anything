@@ -3,10 +3,13 @@ export {
   getMaterial,
   materialCss,
   materialPrompt,
+  STRENGTHS,
+  FORMATS,
   type ComponentKind,
   type Material,
   type MaterialOptions,
   type Pose,
+  type Strength,
 } from './physics/index.js';
 export {
   inspectMotion,

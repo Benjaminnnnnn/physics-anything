@@ -8,6 +8,9 @@ export interface Pose {
 
 export type ComponentKind = 'card' | 'button' | 'row' | 'list' | 'tag' | 'wait' | 'like';
 
+/** How hard it is dropped, pushed or hit. Never changes what was measured. */
+export type Strength = 'subtle' | 'clear' | 'full';
+
 export interface Material {
   id: string;
   name: string;
@@ -17,11 +20,17 @@ export interface Material {
   job: string;
   /** Components it suits. The first is the default. */
   fits: ComponentKind[];
-  /** Default, shortest and longest length in ms. */
+  /** Default, shortest and longest length in ms, at full strength. */
   ms: number;
   min: number;
   max: number;
   loop?: boolean;
+  /** A lower drop takes less time. A gentler push does not: a swing keeps its rhythm. */
+  falls?: boolean;
+  /** Share of the motion still worth showing when it starts at `push` (0 to 1) of full strength. The rest is too small to see. */
+  keeps?: (push: number) => number;
+  /** Only makes sense at full strength. */
+  fixed?: boolean;
   /** Share of the length spent passing the motion from the first item to the last. */
   stagger?: number;
   /** The clip the numbers were measured from. */
@@ -31,5 +40,5 @@ export interface Material {
   /** How it was measured, and what we left out. */
   how: string;
   /** Moving parts. Leave out `selector` to use the component's own. */
-  parts: { selector?: string; pose: (t: number, durationMs: number) => Pose }[];
+  parts: { selector?: string; pose: (t: number, durationMs: number, push: number) => Pose }[];
 }

@@ -11,6 +11,7 @@ export const metronome: Material = {
   min: 500,
   max: 2000,
   loop: true,
+  fixed: true, // it has to cross its whole track
   source: youtube('7k9N7CpLPY4', 4, 'Alexander Refsum Jensenius'),
   facts: [
     ['Swings per second', '1.16'],

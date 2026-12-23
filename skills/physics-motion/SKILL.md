@@ -22,10 +22,24 @@ license: MIT
 
 The project may have its own in `motions/`. `get_physics_motion()` with no arguments lists those too.
 
-## Get the keyframes
+## Then pick how hard it lands
 
-- MCP: `get_physics_motion({ material: "ball", component: "card", durationMs: 900 })`
-- CLI: `npx physics-anything materials ball --on card --ms 900`
+Most agent-made motion fails by being too much, not too little. Start at `subtle` and go up only for a reason.
+
+| Strength | For | A card falls |
+| --- | --- | --- |
+| none | Anything seen many times an hour, typing, keyboard shortcuts, hovers. Do not animate it | |
+| `subtle` | Everyday interface. The default | 28 px, 3 small bounces |
+| `clear` | A moment that matters: paid, shipped, finished | 55 px, 4 bounces |
+| `full` | Play and celebration, as filmed | 110 px, 6 bounces |
+
+A lower drop is really shorter and has fewer bounces, so leave the length out. The share of speed kept at each bounce stays the measured one.
+
+## Get the CSS
+
+- MCP: `get_physics_motion({ material: "ball", component: "card", strength: "subtle" })`
+- CLI: `npx physics-anything materials ball --on card --strength subtle`
+- One easing curve instead of keyframes: `format: "linear"` or `--as linear`. It works for any distance and fits an existing CSS transition. Only for motions with one moving value; the tool says so when it cannot.
 
 ## Put them in the project
 
@@ -36,6 +50,7 @@ The project may have its own in `motions/`. `get_physics_motion()` with no argum
 
 ## Do not
 
+- Use `full` because it looks impressive once. The user will see it a hundred times.
 - Put more than one physical moment on a screen. One is memorable, five are noise.
 - Use it for plain hovers and fades. The project's normal easing is right there.
 - Invent a measurement, or call a made-up curve measured. If nothing fits, say so or ask for a video.

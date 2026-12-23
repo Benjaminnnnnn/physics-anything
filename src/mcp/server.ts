@@ -124,16 +124,18 @@ export async function runMcpServer(): Promise<void> {
     {
       material: z.string().optional().describe('Material id from the list, e.g. "ball"'),
       component: z.string().optional().describe('Component to move: card, button, row, list, tag, wait or like. Must be one the material fits'),
-      durationMs: z.number().optional().describe('Length in ms, within the material min and max'),
+      strength: z.enum(['subtle', 'clear', 'full']).optional().describe('How hard it lands. subtle (default) for everyday interface, clear for a moment that matters, full only for play or celebration'),
+      format: z.enum(['keyframes', 'linear']).optional().describe('linear gives one easing curve for a CSS transition, for motions with a single moving value. Default keyframes'),
+      durationMs: z.number().optional().describe('Length in ms. Leave it out: a lower drop is already shorter'),
     },
-    async ({ material, component, durationMs }) => {
+    async ({ material, component, durationMs, strength, format }) => {
       const reply = (data: unknown) => ({ content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] });
       if (!material) {
         return reply([...MATERIALS, ...savedMotions()].map(({ id, name, line, job, fits, ms, min, max }) => ({ id, name, line, job, fits, ms, min, max })));
       }
       try {
         const m = findMaterial(material);
-        return reply({ name: m.name, line: m.line, measured: m.facts, how: m.how, source: m.source, css: materialCss(m, { component, durationMs }) });
+        return reply({ name: m.name, line: m.line, measured: m.facts, how: m.how, source: m.source, css: materialCss(m, { component, durationMs, strength, format }) });
       } catch (err) {
         return { isError: true, ...reply({ error: err instanceof Error ? err.message : String(err) }) };
       }

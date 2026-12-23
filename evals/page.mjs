@@ -57,7 +57,14 @@ await Promise.all([
     const clip = () => p.evaluate(() => navigator.clipboard.readText());
     await p.goto(url + '#ball');
     await p.click('#copy');
-    assert.match(await clip(), /@keyframes ball/);
+    assert.match(await clip(), /@keyframes ball[\s\S]*ball 330ms/, 'subtle is the default');
+    await p.click('#hows [data-h=full]');
+    await p.click('#fmt [data-f=Curve]');
+    await p.click('#copy');
+    assert.match(await clip(), /linear\([\s\S]*translate 900ms/);
+    await p.goto(url + '#stack'); // two things move, so there is no single curve to offer
+    assert.equal(await p.$('#fmt [data-f=Curve]'), null);
+    assert.match(await p.innerText('#code'), /@keyframes stack/);
     await p.goto(url + '#use');
     await p.click('.ways .btn >> nth=1');
     assert.equal(JSON.parse(await clip()).mcpServers['physics-anything'].command, 'npx');
@@ -65,7 +72,7 @@ await Promise.all([
   visit('the front page shows the material you pick, and pauses', async (p) => {
     await p.goto(url);
     await p.click('.tabs [data-s=book]');
-    assert.match(await p.innerText('#cap2'), /360 ms/);
+    assert.match(await p.innerText('#cap2'), /250 ms/);
     await p.click('#hold');
     const line = () => p.$eval('#sline', (e) => e.style.clipPath);
     const at = await line();
