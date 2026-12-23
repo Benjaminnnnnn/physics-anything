@@ -29,9 +29,3 @@ export function bounce(u: number, kept: number[], push: number): number {
   }
   return 0;
 }
-
-export const youtube = (id: string, startSeconds: number, by: string) => ({
-  url: `https://www.youtube.com/watch?v=${id}&t=${startSeconds}s`,
-  by,
-  license: 'CC BY',
-});

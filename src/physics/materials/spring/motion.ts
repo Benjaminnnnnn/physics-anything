@@ -1,7 +1,8 @@
-import { settle, TAU, youtube } from '../motion.js';
-import type { Material } from '../types.js';
+import { settle, TAU } from '../../motion.js';
+import type { Material } from '../../types.js';
+import measured from './measured.json' with { type: 'json' };
 
-const DAMPING = 0.0164;
+const DAMPING = measured.numbers.damping;
 /** A gentler push dies away sooner, so fewer wobbles are shown. 5 at full strength. */
 const count = (push: number): number => 1 + 4 * Math.sqrt(push);
 
@@ -15,10 +16,10 @@ export const spring: Material = {
   min: 350,
   max: 1200,
   keeps: (push) => count(push) / 5,
-  source: youtube('0lWG2yzqnSs', 28, 'Forrest Charnock'),
+  source: measured.clip,
   facts: [
     ['Wobbles per second', '10.2'],
-    ['Wobble kept each time', '90%'],
+    ['Wobble kept each time', '89%'],
     ['Match to a pure spring', '98%'],
   ],
   how: 'An ordinary spring setting gives you the same motion, so you do not need this one from us. The clip is 30 frames a second, so an even faster buzz could look the same.',

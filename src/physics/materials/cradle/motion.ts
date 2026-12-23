@@ -1,7 +1,8 @@
-import { clamp, youtube } from '../motion.js';
-import type { Material } from '../types.js';
+import { clamp } from '../../motion.js';
+import type { Material } from '../../types.js';
+import measured from './measured.json' with { type: 'json' };
 
-const KEPT = 0.97; // speed kept per round trip
+const KEPT = measured.numbers.kept; // share of the swing kept per round trip
 /** Half swings after the first hit. The real one goes on for minutes. */
 const swings = (push: number): number => (push < 0.5 ? 1 : push < 1 ? 2 : 3);
 
@@ -23,14 +24,13 @@ export const cradle: Material = {
   min: 700,
   max: 2800,
   keeps: (push) => (swings(push) + 0.5) / 3.5,
-  source: youtube('Fmtktph0Eqw', 0, 'Self-Inquiring Universe'),
+  source: measured.clip,
   facts: [
-    ['Speed kept per round trip', '97%'],
+    ['Swing kept per round trip', '92%'],
     ['Time per round trip', 'the same within 1%'],
-    ['Match to a pure swing', '99%'],
-    ['Real speed', 'about 1000 frames a second, says its author'],
+    ['Real speed', 'unknown, slow motion'],
   ],
-  how: 'We timed the far ball across fixed lines on seven swings. At its highest it leaves the picture, so the top of the swing comes from the fit. The real one clicks on for minutes. Ours fades out after one to three.',
+  how: 'We followed the end balls each time they swung clear of the frame. The clip slows down partway through, so we only use the slow part. The real one clicks on for minutes. Ours fades out after one to three swings.',
   parts: [
     { selector: '.item:first-child', pose: (t, D, push) => ({ x: Math.min(0, swing(t, D, push)), o: clamp((t / D) * (swings(push) + 0.5) * 2) }) }, // fades in on its way to the first hit
     { selector: '.item:last-child', pose: (t, D, push) => ({ x: Math.max(0, swing(t, D, push)) }) },

@@ -1,7 +1,9 @@
-import { bounce, clamp, falls, youtube } from '../motion.js';
-import type { Material } from '../types.js';
+import { bounce, clamp, falls } from '../../motion.js';
+import type { Material } from '../../types.js';
+import measured from './measured.json' with { type: 'json' };
 
-const SPEED_KEPT = [0.64, 0.73, 0.78];
+/** Share of speed kept at each bounce. The last one repeats. */
+const SPEED_KEPT = measured.numbers.kept;
 
 export const ball: Material = {
   id: 'ball',
@@ -14,7 +16,7 @@ export const ball: Material = {
   max: 1600,
   falls: true,
   keeps: (push) => falls(SPEED_KEPT, push) / falls(SPEED_KEPT, 1),
-  source: youtube('HfnXBDOhGE0', 1, 'lookang AI'),
+  source: measured.clip,
   facts: [
     ['Speed kept, first bounce', '64%'],
     ['Second bounce', '73%'],

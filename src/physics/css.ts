@@ -8,7 +8,7 @@ const COMPONENTS: Record<ComponentKind, { name: string; selector: string; travel
   row: { name: 'row', selector: '.row', travel: [60, 90] },
   list: { name: 'list', selector: '.list', travel: [60, 80] },
   tag: { name: 'tag', selector: '.tag', travel: [0, 0] },
-  wait: { name: 'loader', selector: '.loader', travel: [34, 0] },
+  wait: { name: 'loader', selector: '.loader', travel: [58, 0] },
   like: { name: 'like button', selector: '.like', travel: [0, 56] },
   badge: { name: 'badge', selector: '.badge', travel: [0, 0] },
   panel: { name: 'panel', selector: '.panel', travel: [280, 0] },

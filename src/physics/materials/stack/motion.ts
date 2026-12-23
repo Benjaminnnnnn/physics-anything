@@ -1,24 +1,25 @@
-import { clamp, youtube } from '../motion.js';
-import type { Material } from '../types.js';
+import { clamp } from '../../motion.js';
+import type { Material } from '../../types.js';
+import measured from './measured.json' with { type: 'json' };
 
-const KICK = 1.8; // speed leaving, against speed landing
+const KICK = measured.numbers.kick; // speed leaving, against speed landing
 const DIP = 0.3;
 const LAND = 0.2; // share of the length before the two hit
 
 export const stack: Material = {
   id: 'stack',
   name: 'Ball on a ball',
-  line: 'The small ball leaves 1.8 times faster than it landed.',
+  line: 'The small ball leaves almost twice as fast as it landed.',
   job: 'For a little reward that pops off its button.',
   fits: ['like'],
   ms: 700,
   min: 350,
   max: 1400,
   falls: true,
-  source: youtube('2W3bq16f1Cw', 40, 'Oliver Hector'),
+  source: measured.clip,
   facts: [
-    ['Speed leaving, against landing', '1.8 times'],
-    ['Height it reaches', '3.2 times the drop'],
+    ['Speed leaving, against landing', 'about 1.75 times'],
+    ['Height it reaches', 'about 3 times the drop'],
     ['Real speed', 'unknown, slow motion'],
   ],
   how: 'A tennis ball rides on a basketball. When they land, the big one hands its energy to the small one.',

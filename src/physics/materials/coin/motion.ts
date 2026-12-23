@@ -1,8 +1,9 @@
-import { clamp, TAU, youtube } from '../motion.js';
-import type { Material } from '../types.js';
+import { clamp, TAU } from '../../motion.js';
+import type { Material } from '../../types.js';
+import measured from './measured.json' with { type: 'json' };
 
-/** Wobbles left before it stops go with (time left) to this power. The average of four spins: 0.54, 0.54, 0.56 and 0.61. */
-const QUICKEN = 0.56;
+/** Wobbles left before it stops go with (time left) to this power. The average of four spins: 0.53, 0.54, 0.56 and 0.61. */
+const QUICKEN = measured.numbers.quicken;
 /** A smaller spin has fewer wobbles left: 3 at subtle, 6 at clear, 10 at full. */
 const count = (push: number): number => Math.round(10 * push ** 0.85);
 
@@ -16,10 +17,10 @@ export const coin: Material = {
   min: 600,
   max: 2400,
   keeps: (push) => count(push) / 10,
-  source: youtube('LCS8kJv02D0', 98, 'Mário J.R. Matos'),
+  source: measured.clip,
   facts: [
     ['Wobbles left', 'time left to the power 0.56'],
-    ['Same in four spins', '0.54 to 0.61'],
+    ['Same in four spins', '0.53 to 0.61'],
     ['Match to that rule', '99.9%'],
     ['Lean with ten wobbles left', 'about 8°'],
     ['Real speed', 'unknown, slow motion'],

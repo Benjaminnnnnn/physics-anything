@@ -20,6 +20,7 @@
     "build": "npm run build:server && npm run build:web",
     "build:server": "tsc -p tsconfig.json && chmod +x dist/cli.js",
     "build:web": "vite build --config web/vite.config.ts",
+    "materials": "npm run build:server && node scripts/materials.mjs",
     "dev": "tsc -w -p tsconfig.json",
     "dev:web": "vite --config web/vite.config.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p web/tsconfig.json",

@@ -99,9 +99,9 @@ await Promise.all([
     await p.click('.tabs [data-s=coin]'); // stay on it, however slow the machine
     const first = await frame();
     await p.waitForFunction((v) => document.querySelector('.show .film').getAttribute('viewBox') !== v, first);
-    assert.match(await p.innerText('#filmby'), /CC BY 4\.0/);
+    assert.match(await p.innerText('#filmby'), /CC BY, cropped/);
     await p.click('.tabs [data-s=book]');
-    assert.equal(await p.locator('.show .film').count(), 0);
+    assert.match(await p.innerText('#filmby'), /ElyriaHighPhysics/);
     assert.match(await p.innerText('#cap2'), /250 ms/);
     await p.click('#hold');
     const line = () => p.$eval('#sline', (e) => e.style.clipPath);
