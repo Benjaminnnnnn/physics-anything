@@ -196,20 +196,168 @@
   font-weight: 600;
   letter-spacing: -0.02em;
 }
-.wf .para {
+.under-ttl {
   left: 1.6em;
-  right: 1.6em;
+  top: 3.9em;
+  color: var(--ink2);
+  font-size: 0.9em;
+}
+.side-list {
+  inset: 0 auto 0 0;
+  width: 27%;
+  padding: 1.2em 0 0 1em;
+  display: grid;
+  align-content: start;
+  gap: 0.7em;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  font-size: 0.86em;
+  white-space: nowrap;
   color: var(--ink2);
 }
-.hue {
-  display: block;
-  width: 100%;
-  height: 100%;
+.side-list b {
+  color: var(--ink);
+}
+.ask-me {
+  right: 1.2em;
+  top: 1.2em;
+}
+.reply {
+  left: 1.2em;
+  right: 2em;
+  top: 5em;
+  text-wrap: pretty;
+}
+.reply.first {
+  top: 1.2em;
+}
+.last {
+  right: 1em;
+  bottom: 13%;
+}
+.composer {
+  inset: auto 1.2em 9%;
+  height: calc(min(38%, 6.3em) + 10%);
+  border: 1px solid var(--line2);
+  border-radius: 1.2em;
+}
+.filed {
+  bottom: 14%;
+  width: 22%;
+  height: min(38%, 7.3em);
+  display: grid;
+  align-content: start;
+  gap: 0.45em;
+  padding: 0.6em;
+  border-radius: 0.7em;
+  background: #fff;
+  box-shadow: var(--lift);
+  font-size: 0.86em;
+}
+.filed i {
+  height: 0.3em;
+  border-radius: 1em;
+  background: #17181a24;
+}
+.one-file {
+  left: 11%;
+}
+.two-file {
+  left: 38%;
+}
+.three-file {
+  left: 65%;
+}
+.lane,
+.job {
+  width: 28%;
+}
+.lane {
+  top: 1em;
+  text-align: center;
+}
+.l1 {
+  left: 4%;
+}
+.l2 {
+  left: 36%;
+}
+.l3 {
+  left: 68%;
+}
+.job {
+  bottom: 8%;
+  height: 18%;
+  display: grid;
+  place-items: center;
+  border-radius: 0.7em;
+  background: #eceef3;
+  font-weight: 600;
+  font-size: 0.92em;
+}
+.job[data-up] {
+  bottom: 29%;
+}
+.new-job {
+  background: var(--blue);
+  color: #fff;
+}
+.wf .toast {
+  bottom: 9%;
+  width: max-content;
+}
+.corner {
+  right: 4%;
+}
+.center {
+  left: 0;
+  right: 0;
+  margin: auto;
+}
+.finish {
+  inset: auto 0 12%;
+  display: grid;
+  text-align: center;
+}
+.finish b {
+  font-size: 1.35em;
+  letter-spacing: -0.02em;
+}
+.mark {
+  left: 50%;
+  bottom: 38%;
+  width: 7em;
+  height: 7em;
+  margin-left: -3.5em;
+  border-radius: 2.2em;
+  background: linear-gradient(#303238, #131416);
 }
 .shot {
+  bottom: 12%;
+  width: 16.4%;
+  height: 40%;
   border-radius: 0.8em;
   overflow: hidden;
-  background: #eef0f4;
+}
+.shot .paint {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.pic-1 {
+  left: 5%;
+}
+.pic-2 {
+  left: 23.4%;
+}
+.pic-3 {
+  left: 41.8%;
+}
+.pic-4 {
+  left: 60.2%;
+}
+.pic-5 {
+  left: 78.6%;
 }
 .bub {
   padding: 0.6em 0.95em;

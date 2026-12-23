@@ -5,7 +5,7 @@
 <p><b>Film it. Measure it. Ship it as UI motion.</b><br>
 Real-world physics for your coding agent.</p>
 
-<img src="assets/hero.gif" width="100%" alt="Real footage of a coin spinning to a stop. Its wobble is measured frame by frame, getting quicker as it stops. A streak badge lands with the same wobble.">
+<img src="assets/hero.gif" width="100%" alt="Real footage of a coin spinning to a stop. Its wobble is measured frame by frame, getting quicker as it stops. A "task finished" badge lands with the same wobble.">
 <br><sub>Footage: <a href="https://www.youtube.com/watch?v=LCS8kJv02D0">Mário J.R. Matos</a>, CC BY, cropped and color corrected.</sub>
 
 <p>
@@ -19,7 +19,7 @@ Real-world physics for your coding agent.</p>
 
 </div>
 
-Ask an agent for "a nice bounce" and it guesses a curve. physics-anything gives it one measured from a real object on video, as plain CSS.
+Ask an agent for "a nice bounce" and it guesses a curve. physics-anything gives it one measured from a real object on video, as plain CSS. The materials are matched to the moments AI apps are made of: thinking, handing over, finishing, refusing, opening a document.
 
 ## Install
 
@@ -43,7 +43,7 @@ Ask an agent for "a nice bounce" and it guesses a curve. physics-anything gives 
 
 | Skill | Say something like |
 | --- | --- |
-| [`physics-motion`](skills/physics-motion/SKILL.md) | "Make the saved notice land like a rubber ball" |
+| [`physics-motion`](skills/physics-motion/SKILL.md) | "Make the task finished notice land like a rubber ball" |
 | [`physics-film`](skills/physics-film/SKILL.md) | "Make the drawer close like the door in door.mov" |
 | [`physics-audit`](skills/physics-audit/SKILL.md) | "Find out why this menu stutters, and fix it" |
 
@@ -51,7 +51,7 @@ Ask an agent for "a nice bounce" and it guesses a curve. physics-anything gives 
 
 Say what should happen. The agent picks the material and writes the CSS.
 
-<img src="assets/agent.gif" width="100%" alt="A prompt asks for the saved notice to land like a rubber ball. The agent calls get_physics_motion, receives CSS keyframes, and the notice bounces into place.">
+<img src="assets/agent.gif" width="100%" alt="A prompt asks for the "task finished" notice to land like a rubber ball. The agent calls get_physics_motion, receives CSS keyframes, and the notice bounces into place.">
 
 Or do it by hand:
 
@@ -71,28 +71,28 @@ You get CSS with no library to install. It animates only `transform` and `opacit
 
 ## Materials
 
-Red is what the camera measured. Blue is the same motion on a piece of interface.
+Red is what the camera measured. Beside it, the same motion at work in an AI app.
 
 <table>
 <tr>
-<td width="50%"><img src="assets/materials/coin.gif" width="100%" alt="Spinning coin beside a wobbling streak badge"><br><b>Spinning coin</b> <code>coin</code><br>Most things slow down as they stop. A coin speeds up.<br><i>For a badge, a streak, a reward.</i></td>
-<td width="50%"><img src="assets/materials/door.gif" width="100%" alt="Cupboard door closing beside a panel sliding in"><br><b>Soft-close door</b> <code>door</code><br>Rushes in, then glides shut at one steady speed. It does not ease out.<br><i>For panels, sheets and sidebars.</i></td>
+<td width="50%"><img src="assets/materials/coin.gif" width="100%" alt="Spinning coin beside a wobbling "task finished" badge"><br><b>Spinning coin</b> <code>coin</code><br>Most things slow down as they stop. A coin speeds up.<br><i>For long work that comes to rest: an agent finishing its task.</i></td>
+<td width="50%"><img src="assets/materials/door.gif" width="100%" alt="Cupboard door closing beside a document sliding in next to a chat"><br><b>Soft-close door</b> <code>door</code><br>Rushes in, then glides shut at one steady speed. It does not ease out.<br><i>For things that slide in and stay: a document beside the chat.</i></td>
 </tr>
 <tr>
-<td><img src="assets/materials/cradle.gif" width="100%" alt="Newton's cradle beside a row of faces"><br><b>Newton's cradle</b> <code>cradle</code><br>Keeps 92% of its swing each round trip.<br><i>For someone joining a row.</i></td>
-<td><img src="assets/materials/ball.gif" width="100%" alt="Rubber ball beside a bouncing notice"><br><b>Rubber ball</b> <code>ball</code><br>Keeps 64% of its speed on the first bounce, 73% on the second.<br><i>For things that drop in.</i></td>
+<td><img src="assets/materials/cradle.gif" width="100%" alt="Newton's cradle beside a row of agents"><br><b>Newton's cradle</b> <code>cradle</code><br>Keeps 92% of its swing each round trip.<br><i>For work passed along: one agent hands over to the next.</i></td>
+<td><img src="assets/materials/ball.gif" width="100%" alt="Rubber ball beside a "research finished" notice bouncing in"><br><b>Rubber ball</b> <code>ball</code><br>Keeps 64% of its speed on the first bounce, 73% on the second.<br><i>For things that drop in: a finished task, a new message.</i></td>
 </tr>
 <tr>
-<td><img src="assets/materials/jelly.gif" width="100%" alt="Slapped jelly beside a row of tiles passing a wave along"><br><b>Slapped jelly</b> <code>jelly</code><br>The wave takes about one wobble to cross.<br><i>For rows and lists that react together.</i></td>
-<td><img src="assets/materials/stack.gif" width="100%" alt="A small ball riding a big one, beside a like button throwing off a plus one"><br><b>Ball on a ball</b> <code>stack</code><br>The small one leaves about 1.75 times faster than it landed.<br><i>For a little reward.</i></td>
+<td><img src="assets/materials/jelly.gif" width="100%" alt="Slapped jelly beside a voice bar passing a wave along"><br><b>Slapped jelly</b> <code>jelly</code><br>The wave takes about one wobble to cross.<br><i>For a group that reacts together: a voice bar, a list of sources.</i></td>
+<td><img src="assets/materials/stack.gif" width="100%" alt="A small ball riding a big one, beside a thumbs-up button throwing off a plus one"><br><b>Ball on a ball</b> <code>stack</code><br>The small one leaves about 1.75 times faster than it landed.<br><i>For a little reward: a thumbs-up on an answer.</i></td>
 </tr>
 <tr>
-<td><img src="assets/materials/balloon.gif" width="100%" alt="Nudged balloon beside a swinging tag"><br><b>Nudged balloon</b> <code>balloon</code><br>Keeps 86% of each swing.<br><i>For tags, badges and tooltips.</i></td>
-<td><img src="assets/materials/book.gif" width="100%" alt="Dropped book beside a notice that lands dead"><br><b>Dropped book</b> <code>book</code><br>No bounce. Slides a third of the drop.<br><i>For saved, sent and locked.</i></td>
+<td><img src="assets/materials/balloon.gif" width="100%" alt="Nudged balloon beside a swinging attached file"><br><b>Nudged balloon</b> <code>balloon</code><br>Keeps 86% of each swing.<br><i>For things that hang: an attached file, a context tag.</i></td>
+<td><img src="assets/materials/book.gif" width="100%" alt="Dropped book beside a saved memory that lands dead"><br><b>Dropped book</b> <code>book</code><br>No bounce. Slides a third of the drop.<br><i>For things that are final: a plan approved, a memory saved.</i></td>
 </tr>
 <tr>
-<td><img src="assets/materials/metro.gif" width="100%" alt="Metronome beside a loader"><br><b>Metronome</b> <code>metro</code><br>1.17 swings a second, and never settles.<br><i>For waiting.</i></td>
-<td><img src="assets/materials/spring.gif" width="100%" alt="Steel spring beside a buzzing button"><br><b>Steel spring</b> <code>spring</code><br>Buzzes 10 times a second.<br><i>For a quick "no".</i></td>
+<td><img src="assets/materials/metro.gif" width="100%" alt="Metronome beside a thinking indicator"><br><b>Metronome</b> <code>metro</code><br>1.17 swings a second, and never settles.<br><i>For waiting: the model is thinking.</i></td>
+<td><img src="assets/materials/spring.gif" width="100%" alt="Steel spring beside a refused button that buzzes"><br><b>Steel spring</b> <code>spring</code><br>Buzzes 10 times a second.<br><i>For a quick "no": an action that is not allowed.</i></td>
 </tr>
 <tr>
 <td align="center" colspan="2"><h3>Yours?</h3>Foam, a flicked ruler, a cat landing.<br>A steady phone is enough to start.<br><br><a href="CONTRIBUTING.md#add-a-material"><b>Add a material</b></a></td>

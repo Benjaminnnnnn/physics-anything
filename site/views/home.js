@@ -8,7 +8,7 @@ import { demo } from './demo.js';
 import { today } from './guess.js';
 import { showcase } from './showcase.js';
 
-const ASK = 'Make the saved notice land like a rubber ball.';
+const ASK = 'Make the "task finished" notice land like a rubber ball.';
 
 /** A material in the gallery. It plays when it comes into view, and when someone points at it. */
 function tile(m) {

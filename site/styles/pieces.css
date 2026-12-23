@@ -180,7 +180,7 @@
 .pile :is(.old, .older) > * {
   visibility: hidden;
 }
-/* reading list */
+/* memory */
 .u-shelf {
   width: 280px;
   padding: 8px;
@@ -219,15 +219,6 @@
   background: #fff;
   box-shadow: var(--lift);
 }
-.u-new .paint {
-  width: 34px;
-  height: 46px;
-  border-radius: 3px 6px 6px 3px;
-  box-shadow:
-    inset 3px 0 0 #0000001f,
-    inset 4px 0 0 #ffffff40,
-    var(--rim);
-}
 .done {
   margin-left: auto;
   width: 22px;
@@ -242,7 +233,7 @@
   width: 100%;
   height: 100%;
 }
-/* event pass, hung from the top edge */
+/* an attached file, hung from the top edge */
 .hold:has(.u-tag) {
   align-self: start;
 }
@@ -273,13 +264,37 @@
   border-radius: 0 0 4px 4px;
   z-index: 1;
 }
-.u-tag .paint {
+.sheetlet {
   flex: 1;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   margin-bottom: 10px;
+  padding: 26px 14px 0;
   border-radius: 15px;
+  background: var(--well);
+  overflow: hidden;
 }
-.u-tag b {
+.sheetlet b {
+  padding: 0 0 2px;
+}
+.sheetlet i {
+  flex: none;
+  height: 4px;
+  border-radius: 2px;
+  background: #17181a24;
+}
+.sheetlet i:nth-of-type(3n) {
+  width: 62%;
+}
+.sheetlet .paint:nth-of-type(n) {
+  width: 100%;
+  height: 34%;
+  margin: 3px 0;
+  border-radius: 7px;
+}
+.u-tag > b {
   font-weight: 500;
   letter-spacing: -0.012em;
   padding: 0 8px;
@@ -289,7 +304,7 @@
   color: var(--soft);
   padding: 0 8px;
 }
-/* loader: a playhead that keeps time */
+/* loader: it keeps time while the model thinks */
 .u-up {
   display: flex;
   align-items: center;
@@ -304,9 +319,10 @@
   white-space: nowrap;
 }
 .u-up .paint {
-  width: 62px;
-  height: 62px;
-  border-radius: 14px;
+  width: 58px;
+  height: 58px;
+  margin: 2px;
+  border-radius: 50%;
 }
 .u-wait {
   position: relative;
@@ -321,7 +337,7 @@
   width: 5px;
   height: 20px;
   border-radius: 3px;
-  background: var(--red);
+  background: var(--blue);
   box-shadow: 0 0 0 2.5px #fff;
 }
 .bar {
@@ -365,10 +381,10 @@
   font-weight: 600;
   font-size: 13px;
   color: #fff;
-  background: #d92c4a;
+  background: var(--blue);
   box-shadow:
     0 0 0 2px #fff,
-    0 6px 12px -4px #d92c4a80;
+    0 6px 12px -4px #2b4df080;
 }
 .u-pill {
   position: relative;
@@ -378,45 +394,13 @@
   height: 44px;
   padding: 0 17px;
   border-radius: 22px;
-  color: #a3152f;
-  background: #ffe9ed;
+  color: #1c3cc0;
+  background: #e8edff;
 }
 .u-pill svg {
   width: 19px;
   height: 19px;
-  color: #e8354f;
-  fill: #e8354f;
-}
-/* passcode */
-.u-lock {
-  display: grid;
-  justify-items: center;
-  gap: 18px;
-  text-align: center;
-}
-.u-lock small {
-  font-size: 14px;
-  font-weight: 500;
-  color: #c4233d;
-}
-.pin {
-  display: flex;
-  gap: 8px;
-  margin-top: 11px;
-}
-.pin b {
-  display: grid;
-  place-items: center;
-  width: 50px;
-  height: 58px;
-  border-radius: 15px;
-  background: #fff;
-  box-shadow:
-    0 0 0 1.5px #f0748a,
-    0 0 0 5px #f0748a24;
-  font-size: 23px;
-  font-weight: 500;
-  letter-spacing: -0.03em;
+  fill: #2b4df033;
 }
 .small {
   zoom: 0.9;
@@ -504,42 +488,15 @@
   font-weight: 500;
   letter-spacing: -0.012em;
 }
-.u-app > div:first-child {
-  padding: 15px 16px;
-  display: grid;
-  gap: 11px;
-  justify-items: start;
-}
-.u-app > div:first-child .paint {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-}
 .u-panel {
   position: absolute;
   inset: 0 0 0 auto;
-  width: 74%;
+  width: 60%;
   padding: 8px;
   background: #fff;
   box-shadow:
     -1px 0 0 #17181a12,
     -24px 0 40px -24px #17181a33;
-}
-.u-panel .paint {
-  height: 86px;
-  margin-bottom: 10px;
-  border-radius: 15px;
-}
-.u-panel p {
-  display: flex;
-  justify-content: space-between;
-  margin: 0;
-  padding: 0 7px;
-}
-.u-panel small {
-  padding: 0 7px;
-  color: var(--soft);
-  font-size: 12.5px;
 }
 .u-panel u {
   position: absolute;
@@ -611,34 +568,199 @@
   .small {
     zoom: 0.55;
   }
-}.mail {
+}
+/* an agent asks to do something it may not */
+.u-ask {
+  width: 268px;
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: var(--lift);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.u-ask b {
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+.u-ask code {
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--well);
+  font: 12.5px/1.4 var(--mono);
+}
+.u-ask small {
+  font-size: 13px;
+  color: #c4233d;
+}
+.u-ask .u-btn {
+  height: 44px;
+  margin-top: 4px;
+  justify-content: center;
+}
+/* what an agent has done so far */
+.u-steps {
+  width: 268px;
+  padding: 8px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: var(--lift);
+  font-size: 14.5px;
+  letter-spacing: -0.012em;
+}
+.u-steps > div:not(.slot),
+.u-steps .new {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding: 0 14px;
+  color: var(--soft);
+}
+.u-steps svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+.u-steps .ok svg {
+  color: #1d8a5a;
+}
+.u-steps .new {
+  height: 50px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--lift);
+  color: var(--ink);
+  font-weight: 500;
+}
+.u-steps .no {
+  color: #c4233d;
+}
+.u-steps em {
+  margin-left: auto;
+  font: 12.5px var(--mono);
+  color: var(--soft);
+}
+/* voice */
+.u-voice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 64px;
+  padding: 0 22px 0 9px;
+  border-radius: 32px;
+  background: #fff;
+  box-shadow: var(--lift);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+.u-voice .paint {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+}
+.u-voice span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.u-voice b {
+  width: 4px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--blue);
+}
+.u-voice b:nth-child(3n + 2) {
+  height: 22px;
+}
+.u-voice b:nth-child(4n) {
+  height: 30px;
+}
+/* an answer, and what you can do with it */
+.u-answer {
+  width: 268px;
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  font-size: 15px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.u-answer p {
+  margin: 0;
+}
+/* a document beside the chat */
+.chat {
+  display: grid;
+  gap: 8px;
+  width: 40%;
+  padding: 14px 10px;
+  font-size: 12px;
+}
+.chat p {
+  margin: 0;
+  max-width: 100%;
+}
+.chat .me {
+  justify-self: end;
+}
+.u-panel {
+  display: flex;
+  flex-direction: column;
+}
+.u-panel b {
+  padding: 8px 8px 0;
+}
+.u-panel small {
+  padding: 0 8px;
+  color: var(--soft);
+  font-size: 12.5px;
+}
+.gantt {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--well);
+}
+.gantt i {
+  height: 9px;
+  border-radius: 5px;
+  background: var(--blue);
+  width: 38%;
+}
+.gantt i:nth-child(2) {
+  margin-left: 24%;
+  width: 46%;
+  background: #7f97ff;
+}
+.gantt i:nth-child(3) {
+  margin-left: 52%;
+  width: 30%;
+  background: #ffb547;
+}
+.gantt i:nth-child(4) {
+  margin-left: 78%;
+  width: 22%;
+  background: #17181a;
+}
+/* what the agent can reach for */
+.tool-search {
   --g: #2b4df0;
 }
-.calendar {
-  --g: #d63a1c;
+.tool-code {
+  --g: #17181a;
 }
-.message {
+.tool-file {
   --g: #1d8a5a;
 }
-.music {
-  --g: #e09a1a;
-}
-.photo {
+.tool-mail {
   --g: #6b4fd6;
 }
-
-.mail {
-  --g: #2b4df0;
-}
-.calendar {
+.tool-calendar {
   --g: #d63a1c;
-}
-.message {
-  --g: #1d8a5a;
-}
-.music {
-  --g: #e09a1a;
-}
-.photo {
-  --g: #6b4fd6;
 }

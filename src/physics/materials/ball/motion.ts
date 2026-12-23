@@ -9,7 +9,7 @@ export const ball: Material = {
   id: 'ball',
   name: 'Rubber ball',
   line: 'Hard hits cost it more than soft ones.',
-  job: 'For things that drop in: notices, new cards.',
+  job: 'For things that drop in: a finished task, a new message.',
   fits: ['card', 'row', 'button'],
   ms: 900,
   min: 450,

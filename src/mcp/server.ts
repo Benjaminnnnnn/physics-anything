@@ -120,7 +120,7 @@ export async function runMcpServer(): Promise<void> {
   // Real-world physics: list the measured materials, or get one as ready-to-paste CSS
   server.tool(
     'get_physics_motion',
-    'Turn real-world physics into UI motion. Call with no arguments to list materials measured from real footage (rubber ball, spinning coin, soft-close door, Newton\'s cradle, jelly, balloon...) with when to use each. Call with a material to get CSS keyframes that use only transform and opacity and respect prefers-reduced-motion.',
+    'Turn real-world physics into UI motion. Call with no arguments to list materials measured from real footage (rubber ball, spinning coin, soft-close door, Newton\'s cradle, jelly, balloon...) with when to use each, including AI app moments such as thinking, agent hand-off, task finished, refused action and document panel. Call with a material to get CSS keyframes that use only transform and opacity and respect prefers-reduced-motion.',
     {
       material: z.string().optional().describe('Material id from the list, e.g. "ball"'),
       component: z.string().optional().describe('Component to move: card, button, row, list, tag, wait, like, badge or panel. Must be one the material fits'),

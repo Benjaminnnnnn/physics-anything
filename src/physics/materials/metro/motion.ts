@@ -6,7 +6,7 @@ export const metronome: Material = {
   id: 'metro',
   name: 'Metronome',
   line: 'Slows at each end and never settles.',
-  job: 'For waiting: something is still going.',
+  job: 'For waiting: the model is thinking.',
   fits: ['wait'],
   ms: 860,
   min: 500,
