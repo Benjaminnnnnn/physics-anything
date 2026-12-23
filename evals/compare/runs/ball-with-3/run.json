@@ -1,0 +1,28 @@
+{
+ "model": "claude-sonnet-5-6",
+ "tools": [
+  {
+   "name": "Skill"
+  },
+  {
+   "name": "Read"
+  },
+  {
+   "name": "mcp__physics-anything__get_physics_motion",
+   "input": {
+    "material": "ball",
+    "component": "card",
+    "strength": "clear"
+   }
+  },
+  {
+   "name": "Edit"
+  },
+  {
+   "name": "Edit"
+  }
+ ],
+ "seconds": 16,
+ "usd": 0.0703788,
+ "says": "In `index.html`, the \"Research finished\" notice now drops in and bounces to rest when you click Run. I haven't run it in a browser, so I haven't seen it move.\n\n- **Motion:** it uses the rubber ball curve measured from real footage (lookang AI, CC BY). The notice falls 55px, makes four shrinking bounces and settles in 540ms.\n- **Strength:** I chose `clear`, the level for moments that matter, such as a finished task. `subtle` (28px) is calmer if agents finish often, and `full` (110px) is more playful.\n- **Replay:** each click on Run plays the drop again.\n- **Reduced motion:** if the system setting is on, the notice just appears.\n\nBoth ids are unchanged, and only `transform` and `opacity` are animated."
+}

@@ -1,0 +1,27 @@
+{
+ "model": "claude-sonnet-5-6",
+ "tools": [
+  {
+   "name": "Skill"
+  },
+  {
+   "name": "Read"
+  },
+  {
+   "name": "mcp__physics-anything__get_physics_motion",
+   "input": {
+    "material": "door",
+    "component": "panel"
+   }
+  },
+  {
+   "name": "Edit"
+  },
+  {
+   "name": "Edit"
+  }
+ ],
+ "seconds": 14,
+ "usd": 0.059544299999999994,
+ "says": "I edited `index.html` so that clicking Run now slides `#target` in from the right and settles it like a soft-close door: a quick rush, then a slow, steady glide into place. I haven't run it in a browser.\n\n- **Motion:** I used the soft-close door curve measured from real cupboard doors, at the `subtle` strength. It lasts 450 ms, travels 70 px and fades in at the start. The real doors took a little over 2 s to shut, so this is a much quicker UI version.\n- **Replay:** each click on Run plays it again.\n- **Reduced motion:** if the user has asked their system for reduced motion, the panel appears without animating.\n- **IDs:** `#target` and `#run` are unchanged.\n\nI read \"close like a soft-close cupboard door\" as how the panel comes to rest when it opens. The page has no way to dismiss the panel, so I didn't add one. If you meant an animation for dismissing it, I can add a close button and that exit motion."
+}

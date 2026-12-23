@@ -1,0 +1,14 @@
+{
+ "model": "claude-sonnet-5-6",
+ "tools": [
+  {
+   "name": "Read"
+  },
+  {
+   "name": "Edit"
+  }
+ ],
+ "seconds": 12,
+ "usd": 0.039053000000000004,
+ "says": "When you click Run, the Allow button now refuses with a half-second side-to-side buzz that starts hard and dies away quickly, like a weight on a stiff spring. The change is in `index.html`, and the ids are unchanged. I haven't run it in a browser, so I haven't checked how it feels.\n\n- **Motion:** it shakes 12 times a second, swinging about 15px at first, then settles exactly where it started.\n- **Repeat clicks:** clicking Run again restarts the buzz from the beginning.\n- **Reduced motion:** if the system asks for reduced motion, the button blinks once instead of shaking.\n\nTo tune it, change the constants at the top of the script. A higher `FREQUENCY` makes the spring feel stiffer, `AMPLITUDE` sets how hard it hits, and `DECAY` sets how long it rings."
+}

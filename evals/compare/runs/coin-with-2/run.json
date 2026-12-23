@@ -1,0 +1,28 @@
+{
+ "model": "claude-sonnet-5-6",
+ "tools": [
+  {
+   "name": "Skill"
+  },
+  {
+   "name": "Read"
+  },
+  {
+   "name": "mcp__physics-anything__get_physics_motion",
+   "input": {
+    "material": "coin",
+    "component": "badge",
+    "strength": "clear"
+   }
+  },
+  {
+   "name": "Edit"
+  },
+  {
+   "name": "Edit"
+  }
+ ],
+ "seconds": 15,
+ "usd": 0.0626804,
+ "says": "I added the coin motion to `index.html`: clicking Run now shows the ✓ badge, which rocks side to side, faster and with less lean each time, then stops dead. I haven't run it in a browser, so try Run yourself.\n\n- **Motion:** it uses the measured spinning-coin keyframes at `clear` strength (720 ms, starting at an 8° tilt), since finishing a long task is a moment that matters. It only animates `transform`.\n- **Replay:** clicking Run again restarts it.\n- **Reduced motion:** if the user has that setting on, the badge just appears.\n- **Ids:** `#target` and `#run` are unchanged.\n\nThe keyframes come from [footage of a spinning coin](https://www.youtube.com/watch?v=LCS8kJv02D0&t=98s) by Mário J.R. Matos (CC BY), and I kept that credit in a CSS comment. The lean is twice the real coin's, so it still shows on a small badge. The footage is slow motion, so the 720 ms length isn't a measured real-world speed.\n\nIf it feels too strong once you've seen it a few times, `subtle` is the gentler option."
+}

@@ -1,0 +1,14 @@
+{
+ "model": "claude-sonnet-5-6",
+ "tools": [
+  {
+   "name": "Read"
+  },
+  {
+   "name": "Edit"
+  }
+ ],
+ "seconds": 10,
+ "usd": 0.034419000000000005,
+ "says": "Clicking Run now makes the Allow button buzz side to side and settle back in place within half a second. I haven't run it in a browser, so I haven't checked how it feels.\n\nThe motion in `index.html` follows a damped spring struck sideways:\n\n- **Stiffness:** it rings at 11 Hz, fast enough to read as a buzz.\n- **Damping:** it's low (0.12), so it swings back and forth several times like steel before settling.\n- **Size:** the first swing is about 15 px, and each one after is smaller.\n\nThe ids are unchanged, and clicking Run again restarts the buzz from the beginning. To tune it, change `HZ`, `DAMPING`, `KICK` or `DURATION` at the top of the script."
+}

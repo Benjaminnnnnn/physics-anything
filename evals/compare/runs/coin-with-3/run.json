@@ -1,0 +1,28 @@
+{
+ "model": "claude-sonnet-5-6",
+ "tools": [
+  {
+   "name": "Skill"
+  },
+  {
+   "name": "Read"
+  },
+  {
+   "name": "mcp__physics-anything__get_physics_motion",
+   "input": {
+    "material": "coin",
+    "component": "badge",
+    "strength": "clear"
+   }
+  },
+  {
+   "name": "Edit"
+  },
+  {
+   "name": "Edit"
+  }
+ ],
+ "seconds": 14,
+ "usd": 0.06172840000000001,
+ "says": "The badge now rattles to rest like a coin when you click **Run**. I edited `index.html`, but I haven't run it in a browser.\n\n- **Motion:** it uses the measured spinning-coin keyframes at `clear` strength, since finishing a long task is a moment worth noticing. It rocks side to side, faster and with less lean each time, then stops dead after 720 ms. It only animates `transform`.\n- **Replay:** each click of Run plays it again.\n- **Reduced motion:** if the user has that setting on, the badge just appears.\n- **Ids:** `#target` and `#run` are unchanged.\n\nThe source footage is slow motion, so the real-life speed is unknown and the 720 ms length isn't measured. The lean is also twice the real coin's, so it shows on a small badge. The footage is CC BY (Mário J.R. Matos), so I put the credit in a CSS comment above the keyframes; keep it if you copy them elsewhere."
+}

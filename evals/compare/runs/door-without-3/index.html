@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Agent</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:32px;background:#f1f2f4;font:16px/1.4 system-ui;color:#17181a}
+button{font:inherit;padding:10px 18px;border:0;border-radius:20px;background:#17181a;color:#fff}
+.stage{position:relative;width:420px;height:260px;display:grid;place-items:center;overflow:hidden;background:#fff;border-radius:16px}
+#target[hidden]{display:none}
+#target{position:absolute;inset:0 0 0 auto;width:260px;box-sizing:border-box;padding:20px;background:#fff;box-shadow:-1px 0 #0002,-20px 0 40px -24px #0004}
+</style>
+<div class="stage"><div id="target" hidden><b>Launch plan</b><br>Version 1</div></div>
+<button id="run">Run</button>
+<script>
+  // Soft-close: the panel swings in quickly, the damper catches it near the
+  // end, and it eases the last stretch shut with no bounce.
+  const target = document.querySelector('#target');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelector('#run').addEventListener('click', () => {
+    target.hidden = false;
+    target.getAnimations().forEach(a => a.cancel());
+    if (reduced.matches) return;
+
+    target.animate([
+      // free swing
+      { transform: 'translateX(100%)', easing: 'cubic-bezier(.4,0,.7,.7)' },
+      // damper catches (speed matches on both sides, so there is no jolt)
+      { transform: 'translateX(18%)', offset: .35, easing: 'cubic-bezier(.08,.68,.3,1)' },
+      // closed
+      { transform: 'translateX(0)' }
+    ], { duration: 900 });
+  });
+</script>
+</html>

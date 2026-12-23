@@ -1,0 +1,14 @@
+{
+ "model": "claude-sonnet-5-6",
+ "tools": [
+  {
+   "name": "Read"
+  },
+  {
+   "name": "Edit"
+  }
+ ],
+ "seconds": 22,
+ "usd": 0.0571812,
+ "says": "Clicking Run now shows the badge and makes it rattle to rest like a spinning coin. I edited only the script in `index.html`, and both ids are unchanged. I haven't run it in a browser.\n\nOver 2.4 seconds:\n- **Tilt:** it starts at 35° and flattens to zero.\n- **Rattle:** the wobble around the rim speeds up from 2 to at most 9 turns per second, then stops abruptly, as a real coin does.\n- **Finish:** the face creeps round as it rolls and lands with the check mark upright.\n\nClicking Run again restarts the motion. If the system's reduced-motion setting is on, the badge just appears.\n\nTo adjust the feel, change `DURATION`, `TILT` or `START_HZ` at the top of the script. When your long task finishes, you can call the same code that the Run click runs."
+}

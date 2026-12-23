@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Agent</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:32px;background:#f1f2f4;font:16px/1.4 system-ui;color:#17181a}
+button{font:inherit;padding:10px 18px;border:0;border-radius:20px;background:#17181a;color:#fff}
+.stage{position:relative;width:420px;height:260px;display:grid;place-items:center;overflow:hidden;background:#fff;border-radius:16px}
+#target[hidden]{display:none}
+#target{width:104px;height:104px;border-radius:32px;background:#17181a;color:#ffb547;display:grid;place-items:center;font-size:44px}
+</style>
+<div class="stage"><div id="target" hidden>✓</div></div>
+<button id="run">Run</button>
+<script>
+  const target = document.querySelector('#target');
+
+  // A coin spinning down: the tilt shrinks as (time left)^0.5 while the
+  // wobble around the rim speeds up as 1 / sqrt(sin tilt), then it stops.
+  const DURATION = 2.4;          // seconds
+  const TILT = 35 * Math.PI / 180;
+  const START_HZ = 2;            // wobbles per second at the start
+  const MAX_HZ = 9;              // higher than this strobes on a 60 Hz screen
+  const RADIUS = 52;             // half the badge width, px
+
+  function coinFrames() {
+    const steps = Math.round(DURATION * 120);
+    let wobble = 0, spin = 0;
+    const samples = [];
+    for (let i = 0; i <= steps; i++) {
+      const tilt = TILT * Math.sqrt(1 - i / steps);
+      samples.push({ tilt, wobble, spin });
+      const hz = Math.min(MAX_HZ, START_HZ * Math.sqrt(Math.sin(TILT) / Math.sin(tilt)));
+      const turn = 2 * Math.PI * hz * DURATION / steps;
+      wobble += turn;
+      spin += turn * (1 - Math.cos(tilt)); // the face creeps round as it rolls
+    }
+    const endSpin = samples[steps].spin;   // so the check mark finishes upright
+    return samples.map(s => ({
+      transform:
+        `perspective(500px) translateZ(${RADIUS * Math.sin(s.tilt)}px) ` +
+        `rotate3d(${Math.cos(s.wobble)}, ${Math.sin(s.wobble)}, 0, ${s.tilt}rad) ` +
+        `rotateZ(${s.spin - endSpin}rad)`
+    }));
+  }
+
+  document.querySelector('#run').addEventListener('click', () => {
+    target.hidden = false;
+    target.getAnimations().forEach(a => a.cancel()); // Run again restarts it
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    target.animate(coinFrames(), { duration: DURATION * 1000 });
+  });
+</script>
+</html>

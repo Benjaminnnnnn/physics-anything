@@ -1,0 +1,28 @@
+{
+ "model": "claude-sonnet-5-6",
+ "tools": [
+  {
+   "name": "Skill"
+  },
+  {
+   "name": "Read"
+  },
+  {
+   "name": "mcp__physics-anything__get_physics_motion",
+   "input": {
+    "material": "door",
+    "component": "panel",
+    "strength": "subtle"
+   }
+  },
+  {
+   "name": "Edit"
+  },
+  {
+   "name": "Edit"
+  }
+ ],
+ "seconds": 14,
+ "usd": 0.061279200000000006,
+ "says": "In `index.html`, clicking Run now slides `#target` in from the right and brings it to rest like a soft-close door: a quick rush, then a steady glide until it stops. I haven't run it in a browser.\n\n- **Motion:** it uses the measured soft-close door curve at `subtle` strength. It travels 70 px in 450 ms and fades in early on, using only `transform` and `opacity`.\n- **Reduced motion:** for users who ask for it, the panel appears without animating.\n- **Unchanged:** the ids are the same, and the Run handler's code is too (only its comment changed). The animation starts when the panel stops being `hidden`.\n\nI read \"close like a soft-close door\" as how the panel shuts into place as it arrives. The page has no close button, so there's no dismiss animation, and clicking Run again while the panel is open does nothing. If you meant the panel should also slide away with this feel when dismissed, tell me what should close it (a × button, Escape, or Run as a toggle) and I'll add it."
+}

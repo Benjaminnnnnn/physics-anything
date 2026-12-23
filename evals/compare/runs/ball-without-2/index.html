@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Agent</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:32px;background:#f1f2f4;font:16px/1.4 system-ui;color:#17181a}
+button{font:inherit;padding:10px 18px;border:0;border-radius:20px;background:#17181a;color:#fff}
+.stage{position:relative;width:420px;height:260px;display:grid;place-items:center;overflow:hidden;background:#fff;border-radius:16px}
+#target[hidden]{display:none}
+#target{align-self:end;margin-bottom:24px;transform-origin:50% 100%;padding:16px 22px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #0001,0 10px 24px -12px #0004}
+</style>
+<div class="stage"><div id="target" hidden><b>Research finished</b><br>12 sources, 4 minutes</div></div>
+<button id="run">Run</button>
+<script>
+  const GRAVITY = 2600;     // px/s²
+  const RESTITUTION = 0.7;  // share of speed kept after each bounce
+  const CONTACT = 0.07;     // seconds spent touching the floor
+  const SQUASH = 0.2;       // flattening on the hardest hit
+  const STRETCH = 0.05;     // elongation at top speed
+
+  const target = document.querySelector('#target');
+  let motion;
+
+  // Samples the whole drop: free fall, then contacts and arcs until it is still.
+  function bounceFrames(height) {
+    const top = Math.sqrt(2 * GRAVITY * height); // speed at the first hit
+    const fall = top / GRAVITY;
+    const phases = [{ time: fall, at: t => ({ y: GRAVITY * t * t / 2 - height, sy: 1 + STRETCH * t / fall }) }];
+
+    for (let hit = top; hit > 0;) {
+      const vIn = hit;
+      const vOut = vIn * RESTITUTION > 90 ? vIn * RESTITUTION : 0; // too slow to leave the floor
+      phases.push({ time: CONTACT, at: t => {
+        const press = Math.sin(Math.PI * t / CONTACT);
+        const speed = t < CONTACT / 2 ? vIn : vOut;
+        return { y: 0, sy: 1 + STRETCH * speed / top * (1 - press) - SQUASH * vIn / top * press };
+      } });
+      if (vOut) phases.push({ time: 2 * vOut / GRAVITY, at: t => {
+        const v = vOut - GRAVITY * t;
+        return { y: -(vOut * t - GRAVITY * t * t / 2), sy: 1 + STRETCH * Math.abs(v) / top };
+      } });
+      hit = vOut;
+    }
+
+    const duration = phases.reduce((sum, p) => sum + p.time, 0);
+    const frames = [];
+    let start = 0;
+    for (const phase of phases) {
+      // About 120 samples a second, always including both ends so impacts stay sharp.
+      const steps = Math.ceil(phase.time * 120);
+      for (let i = frames.length ? 1 : 0; i <= steps; i++) {
+        const t = phase.time * i / steps;
+        const { y, sy } = phase.at(t);
+        frames.push({
+          offset: Math.min((start + t) / duration, 1),
+          transform: `translateY(${y}px) scale(${1 / sy}, ${sy})` // keeps the area constant
+        });
+      }
+      start += phase.time;
+    }
+    return { frames, duration: duration * 1000 };
+  }
+
+  document.querySelector('#run').addEventListener('click', () => {
+    motion?.cancel();
+    target.hidden = false;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // Start fully above the stage.
+    const { frames, duration } = bounceFrames(target.offsetTop + target.offsetHeight * 1.1);
+    motion = target.animate(frames, { duration, fill: 'backwards' });
+  });
+</script>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Agent</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:32px;background:#f1f2f4;font:16px/1.4 system-ui;color:#17181a}
+button{font:inherit;padding:10px 18px;border:0;border-radius:20px;background:#17181a;color:#fff}
+.stage{position:relative;width:420px;height:260px;display:grid;place-items:center;overflow:hidden;background:#fff;border-radius:16px}
+#target[hidden]{display:none}
+#target{width:104px;height:104px;border-radius:32px;background:#17181a;color:#ffb547;display:grid;place-items:center;font-size:44px}
+/* Spinning coin, strength "clear". Measured from "Coin Spinning on a Table" by Mário J.R. Matos (CC BY):
+   https://www.youtube.com/watch?v=LCS8kJv02D0&t=98s. Lean is doubled so a small badge shows it. */
+@keyframes coin {
+  0% { transform: rotate(-8deg); }
+  1.4% { transform: rotate(-7.6deg); }
+  3.1% { transform: rotate(-6.2deg); }
+  10.3% { transform: rotate(4.3deg); }
+  12.2% { transform: rotate(6.2deg); }
+  13.9% { transform: rotate(6.8deg); }
+  15.6% { transform: rotate(6.5deg); }
+  17.2% { transform: rotate(5.3deg); }
+  23.9% { transform: rotate(-3.6deg); }
+  25.6% { transform: rotate(-5.1deg); }
+  27.2% { transform: rotate(-5.8deg); }
+  28.6% { transform: rotate(-5.6deg); }
+  30.3% { transform: rotate(-4.6deg); }
+  36.7% { transform: rotate(3.1deg); }
+  38.3% { transform: rotate(4.4deg); }
+  39.7% { transform: rotate(4.8deg); }
+  42.5% { transform: rotate(3.7deg); }
+  48.3% { transform: rotate(-2.5deg); }
+  51.1% { transform: rotate(-3.9deg); }
+  53.6% { transform: rotate(-3deg); }
+  58.9% { transform: rotate(2deg); }
+  61.4% { transform: rotate(3.1deg); }
+  63.6% { transform: rotate(2.4deg); }
+  68.3% { transform: rotate(-1.5deg); }
+  70.6% { transform: rotate(-2.3deg); }
+  72.5% { transform: rotate(-1.9deg); }
+  76.7% { transform: rotate(1deg); }
+  78.6% { transform: rotate(1.7deg); }
+  80.3% { transform: rotate(1.4deg); }
+  85.3% { transform: rotate(-1.1deg); }
+  91.1% { transform: rotate(0.7deg); }
+  95.3% { transform: rotate(-0.3deg); }
+  100% { transform: translate(0px, 0px); }
+}
+#target.done{animation:coin 720ms linear both}
+@media (prefers-reduced-motion: reduce){
+  #target.done{animation:none}
+}
+</style>
+<div class="stage"><div id="target" hidden>✓</div></div>
+<button id="run">Run</button>
+<script>
+  // Shows the badge and lets it rattle to rest. Each click replays it.
+  document.querySelector('#run').addEventListener('click', () => {
+    const target = document.querySelector('#target');
+    target.hidden = false;
+    target.classList.remove('done');
+    void target.offsetWidth; // restart the animation
+    target.classList.add('done');
+  });
+</script>
+</html>

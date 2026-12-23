@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Agent</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:32px;background:#f1f2f4;font:16px/1.4 system-ui;color:#17181a}
+button{font:inherit;padding:10px 18px;border:0;border-radius:20px;background:#17181a;color:#fff}
+.stage{position:relative;width:420px;height:260px;display:grid;place-items:center;overflow:hidden;background:#fff;border-radius:16px}
+#target[hidden]{display:none}
+#target{padding:12px 32px;border-radius:24px;background:#17181a;color:#fff}
+</style>
+<div class="stage"><div id="target">Allow</div></div>
+<button id="run">Run</button>
+<script>
+  // Refusal buzz: a weight on a stiff steel spring, struck sideways.
+  // x(t) = A · e^(-ζωt) · sin(ω√(1-ζ²)·t)
+  const HZ = 11;          // stiffness: higher buzzes faster
+  const DAMPING = 0.12;   // low, like steel: it rings before it settles
+  const KICK = 18;        // px, before damping
+  const DURATION = 500;   // ms
+
+  const omega = 2 * Math.PI * HZ;
+  const frames = Array.from({ length: 121 }, (_, i) => {
+    const t = (i / 120) * DURATION / 1000;
+    const x = i === 120 ? 0 : KICK * Math.exp(-DAMPING * omega * t)
+      * Math.sin(omega * Math.sqrt(1 - DAMPING ** 2) * t);
+    return { transform: `translateX(${x.toFixed(2)}px)` };
+  });
+
+  const target = document.querySelector('#target');
+  document.querySelector('#run').addEventListener('click', () => {
+    target.hidden = false;
+    target.getAnimations().forEach(a => a.cancel());  // each click is a fresh strike
+    target.animate(frames, DURATION);
+  });
+</script>
+</html>

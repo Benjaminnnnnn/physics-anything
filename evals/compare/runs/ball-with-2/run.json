@@ -1,0 +1,28 @@
+{
+ "model": "claude-sonnet-5-6",
+ "tools": [
+  {
+   "name": "Skill"
+  },
+  {
+   "name": "Read"
+  },
+  {
+   "name": "mcp__physics-anything__get_physics_motion",
+   "input": {
+    "material": "ball",
+    "component": "card",
+    "strength": "clear"
+   }
+  },
+  {
+   "name": "Edit"
+  },
+  {
+   "name": "Edit"
+  }
+ ],
+ "seconds": 16,
+ "usd": 0.07008280000000001,
+ "says": "I added the rubber ball drop to the \"Research finished\" notice in `index.html`. Clicking **Run** shows it, and it falls 55px, bounces and settles in 540ms. I haven't run it in a browser, so check the feel by clicking Run.\n\n- **Motion:** the keyframes come from the physics-motion `ball` material, which was measured from filmed footage. I used the `clear` strength, meant for moments like a finished task. The fall and rebound heights are scaled down from the real ball.\n- **Replay:** clicking Run again replays the drop.\n- **Reduced motion:** if the user has that setting on, the notice just appears.\n- **Ids:** `#target` and `#run` are unchanged.\n\nIf the real app can finish a task while its tab is in the background, show the notice there without the animation, so nobody comes back to a delayed bounce."
+}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Agent</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:32px;background:#f1f2f4;font:16px/1.4 system-ui;color:#17181a}
+button{font:inherit;padding:10px 18px;border:0;border-radius:20px;background:#17181a;color:#fff}
+.stage{position:relative;width:420px;height:260px;display:grid;place-items:center;overflow:hidden;background:#fff;border-radius:16px}
+#target[hidden]{display:none}
+#target{padding:12px 32px;border-radius:24px;background:#17181a;color:#fff}
+/* Refusal buzz: measured steel spring, subtle */
+@keyframes spring {
+  0% { transform: translate(0px, -4.5px); }
+  3.4% { transform: translate(0px, -3.3px); }
+  11.7% { transform: translate(0px, 2.1px); }
+  15.9% { transform: translate(0px, 3.2px); }
+  20% { transform: translate(0px, 2.4px); }
+  28.3% { transform: translate(0px, -1.4px); }
+  32.4% { transform: translate(0px, -2.1px); }
+  35.9% { transform: translate(0px, -1.7px); }
+  44.1% { transform: translate(0px, 0.7px); }
+  48.3% { transform: translate(0px, 1.3px); }
+  64.1% { transform: translate(0px, -0.6px); }
+  79.3% { transform: translate(0px, 0.2px); }
+  100% { transform: translate(0px, 0px); }
+}
+#target.refuse{animation:spring 290ms linear both}
+@media (prefers-reduced-motion: reduce){
+  #target.refuse{animation:none}
+}
+</style>
+<div class="stage"><div id="target">Allow</div></div>
+<button id="run">Run</button>
+<script>
+  // Shows the element and buzzes it to say "no".
+  document.querySelector('#run').addEventListener('click', () => {
+    const target = document.querySelector('#target');
+    target.hidden = false;
+    target.classList.remove('refuse');
+    void target.offsetWidth; // restart the buzz on every click
+    target.classList.add('refuse');
+  });
+</script>
+</html>

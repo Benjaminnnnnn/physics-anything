@@ -35,7 +35,7 @@ npm run eval            # when you touch src/core. About a minute. Run it alone:
 | `materials.html` | Built from `site/` by `npm run materials`, never edited by hand. One file that opens without a server. `.github/workflows/pages.yml` publishes it |
 | `guidance/rules/` | Versioned motion guidelines, one JSON file each |
 | `skills/` | What agents load. One job per skill, and the folder name must match its `name`. `npm test` checks that every tool, rule and option they mention exists |
-| `evals/` | Checks against pages and clips with known answers |
+| `evals/` | Checks against pages and clips with known answers. `compare/` holds agent runs with and without the skill: never edit or drop one |
 | `assets/`, `scripts/readme-media.mjs` | README pictures and the script that records them |
 
 ## House rules

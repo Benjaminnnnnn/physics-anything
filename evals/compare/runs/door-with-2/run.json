@@ -1,0 +1,27 @@
+{
+ "model": "claude-sonnet-5-6",
+ "tools": [
+  {
+   "name": "Skill"
+  },
+  {
+   "name": "Read"
+  },
+  {
+   "name": "mcp__physics-anything__get_physics_motion",
+   "input": {
+    "material": "door",
+    "component": "panel"
+   }
+  },
+  {
+   "name": "Edit"
+  },
+  {
+   "name": "Edit"
+  }
+ ],
+ "seconds": 14,
+ "usd": 0.059664299999999997,
+ "says": "I added the soft-close door motion to `index.html`. Clicking Run now slides `#target` in from the right: it rushes about halfway, then glides shut at a steady speed. I haven't run it in a browser.\n\n- **Motion:** it uses the measured `door` keyframes at `subtle` strength. The panel travels 70px and fades in over 450ms, using only `transform` and `opacity`.\n- **Replay:** clicking Run again restarts the entrance.\n- **Reduced motion:** if the user has that setting on, the panel appears with no animation.\n- **Ids:** `#target` and `#run` are unchanged.\n\nI read \"close like a soft-close cupboard door\" as how the panel settles into place when it arrives. The page has no dismiss button, so I didn't add an exit animation. If you meant closing the panel afterwards, tell me what should trigger it (a close button, Esc or a second click on Run) and I'll add it."
+}

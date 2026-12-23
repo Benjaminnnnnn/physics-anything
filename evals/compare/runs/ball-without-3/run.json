@@ -1,0 +1,17 @@
+{
+ "model": "claude-sonnet-5-6",
+ "tools": [
+  {
+   "name": "Read"
+  },
+  {
+   "name": "Edit"
+  },
+  {
+   "name": "Edit"
+  }
+ ],
+ "seconds": 18,
+ "usd": 0.05254400000000001,
+ "says": "I updated `index.html` so that clicking **Run** drops the \"Research finished\" notice in from above the stage, bounces it like a rubber ball and settles it in the centre. I haven't run it in a browser, so check the feel there.\n\n- **Fall and bounces:** it speeds up under gravity, and each bounce keeps 70% of the speed, so the hops get shorter and quicker until it stops after a little over 2 seconds.\n- **Squash:** it flattens and widens on each hit, most on the first, with its bottom edge staying on the floor.\n- **Replay:** clicking Run again restarts the drop.\n- **Reduced motion:** if the system setting is on, the notice appears without moving.\n\nBoth ids are unchanged. To adjust the feel, edit the constants at the top of the script: raise `RESTITUTION` for a bouncier ball, or lower `SQUASH` if the text distorts more than you like."
+}
