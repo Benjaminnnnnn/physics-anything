@@ -1,0 +1,17 @@
+{
+ "model": "claude-sonnet-5-6",
+ "tools": [
+  {
+   "name": "Read"
+  },
+  {
+   "name": "Edit"
+  },
+  {
+   "name": "Edit"
+  }
+ ],
+ "seconds": 20,
+ "usd": 0.0556707,
+ "says": "I added the coin spin-down to `index.html`: clicking **Run** now shows the badge and rattles it to rest. I haven't run it in a browser, so I haven't checked how it looks.\n\n- **Motion:** the badge starts tilted at 38°, and the raised side circles around the rim. The tilt shrinks while the circling speeds up, then it stops dead and flat, as a real coin does.\n- **Depth:** the low edge stays on the \"table\", and a shadow moves under whichever side is raised. The ✓ stays upright.\n- **Timing:** it lasts 2.2 s and looks the same at any frame rate.\n- **Replays and accessibility:** clicking Run again restarts it. With reduced motion turned on, the badge just appears.\n- **Ids:** `#target` and `#run` are unchanged.\n\nTo adjust the feel, change `DURATION`, `TILT` (how big the first wobble is) or `RATE` (how fast it starts circling) at the top of the script.\n\nRun is the only trigger for now. When you connect this to a real long task, call the same code from its completion handler."
+}

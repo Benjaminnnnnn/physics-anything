@@ -1,0 +1,14 @@
+{
+ "model": "claude-sonnet-5-6",
+ "tools": [
+  {
+   "name": "Read"
+  },
+  {
+   "name": "Edit"
+  }
+ ],
+ "seconds": 15,
+ "usd": 0.0453673,
+ "says": "Clicking **Run** now slides `#target` in from the right and eases it shut like a soft-close door. I edited `index.html` but haven't run it in a browser.\n\n- **Motion:** it takes 900 ms. A quick swing covers 80% of the distance in the first 270 ms, then slows sharply and glides the rest of the way with no bounce. The speed matches where the two phases meet, so it shouldn't jolt.\n- **Replay:** clicking Run again restarts the slide.\n- **Reduced motion:** if the system asks for reduced motion, the panel just appears.\n- **Ids:** they're unchanged.\n\nI read \"close like a soft-close cupboard door\" as how the panel **arrives**, since the page has no way to dismiss it. If you meant a separate close action that slides it back out with the same feel, I can add that.\n\nTo make it feel heavier, raise the `900` duration. To make the catch happen later, lower the `20%` keyframe and raise its `.3` offset. Either change can affect the speed match, so check the join by eye."
+}

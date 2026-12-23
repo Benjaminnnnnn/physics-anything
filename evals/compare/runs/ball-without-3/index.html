@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Agent</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:32px;background:#f1f2f4;font:16px/1.4 system-ui;color:#17181a}
+button{font:inherit;padding:10px 18px;border:0;border-radius:20px;background:#17181a;color:#fff}
+.stage{position:relative;width:420px;height:260px;display:grid;place-items:center;overflow:hidden;background:#fff;border-radius:16px}
+#target[hidden]{display:none}
+#target{transform-origin:50% 100%;padding:16px 22px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #0001,0 10px 24px -12px #0004}
+</style>
+<div class="stage"><div id="target" hidden><b>Research finished</b><br>12 sources, 4 minutes</div></div>
+<button id="run">Run</button>
+<script>
+  const GRAVITY = 2400;    // px/s²
+  const RESTITUTION = 0.7; // share of speed kept on each bounce
+  const CONTACT = 0.06;    // seconds spent touching the floor
+  const SQUASH = 0.18;     // flattening on the first, hardest hit
+
+  // Frames for a drop from `height` px above the resting position.
+  function bounce(height) {
+    const frames = [];
+    let time = 0;
+
+    // Adds `seconds` of motion; `pose` maps local time to [y, vertical scale].
+    function add(seconds, pose) {
+      const steps = Math.ceil(seconds * 120);
+      for (let i = 0; i <= steps; i++) {
+        const t = seconds * i / steps;
+        const [y, sy] = pose(t);
+        frames.push({ at: time + t, transform: `translateY(${y}px) scale(${1 / sy}, ${sy})` });
+      }
+      time += seconds;
+    }
+
+    const fall = Math.sqrt(2 * height / GRAVITY);
+    add(fall, t => [GRAVITY * t * t / 2 - height, 1]);
+
+    const firstSpeed = GRAVITY * fall;
+    let speed = firstSpeed;
+    while (true) {
+      const squash = SQUASH * speed / firstSpeed;
+      add(CONTACT, t => [0, 1 - squash * Math.sin(Math.PI * t / CONTACT)]);
+
+      speed *= RESTITUTION;
+      if (speed * speed / (2 * GRAVITY) < 0.5) break; // hop under half a pixel: at rest
+      add(2 * speed / GRAVITY, t => [GRAVITY * t * t / 2 - speed * t, 1]);
+    }
+
+    return {
+      duration: time * 1000,
+      keyframes: frames.map(({ at, transform }) => ({ offset: Math.min(at / time, 1), transform })),
+    };
+  }
+
+  const target = document.querySelector('#target');
+
+  document.querySelector('#run').addEventListener('click', () => {
+    target.hidden = false;
+    target.getAnimations().forEach(animation => animation.cancel());
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // Start just above the top edge of the stage.
+    const { keyframes, duration } = bounce(target.offsetTop + target.offsetHeight);
+    target.animate(keyframes, { duration });
+  });
+</script>
+</html>

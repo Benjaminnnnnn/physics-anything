@@ -17,8 +17,9 @@ const site = await createServer({ configFile: path.join(root, 'site/vite.config.
 await site.listen();
 
 /** A page with the site's font, colours, drawings and modules, and none of its views. */
-async function stage(browser, width, height, html, css = '') {
+async function stage(browser, width, height, html, css = '', prepare) {
   const page = await browser.newPage({ viewport: { width, height } });
+  await prepare?.(page);
   await page.goto(`${site.resolvedUrls.local[0]}#use`, { waitUntil: 'networkidle' });
   await page.evaluate(({ html, css }) => {
     document.head.insertAdjacentHTML('beforeend', `<style>html,body{margin:0;height:100%;overflow:hidden;background:var(--table)}.sheet,pre{aspect-ratio:auto!important;height:auto!important;min-height:0!important;max-height:none!important;border-radius:0}${css}</style>`);
@@ -131,6 +132,27 @@ const scenes = {
     }, css);
     await gif(page, 'agent.gif', 175, (i) => window.draw(i));
   },
+};
+
+// The first run of two cases from evals/compare, exactly as the agent wrote them.
+scenes.compare = async (browser) => {
+  const runs = path.join(root, 'evals/compare/runs');
+  const page = await stage(browser, 880, 640,
+    `<div class="cmp"><h2>Without</h2><h2>With physics-anything</h2>${['ball', 'door'].flatMap((id) => ['without', 'with'].map((side) => `<iframe src="/runs/${id}-${side}-1/index.html"></iframe>`)).join('')}</div>`,
+    `.cmp{display:grid;grid-template:auto repeat(2,1fr)/1fr 1fr;gap:12px 20px;padding:20px 22px;height:100%;box-sizing:border-box}.cmp h2{margin:0;font-size:22px;letter-spacing:-.02em}.cmp iframe{width:100%;height:100%;border:0;border-radius:6px}`,
+    (page) => page.route('**/runs/**', (r) => r.fulfill({ path: path.join(runs, new URL(r.request().url()).pathname.replace('/runs/', '')), contentType: 'text/html' })));
+  await page.waitForFunction(() => [...document.querySelectorAll('iframe')].every((f) => f.contentDocument?.readyState === 'complete' && f.contentDocument.querySelector('#run')));
+  await page.evaluate(() => {
+    const all = [...document.querySelectorAll('iframe')].map((f) => {
+      const d = f.contentDocument, run = d.querySelector('#run');
+      run.click();
+      run.style.display = 'none';
+      return d.getAnimations();
+    }).flat();
+    all.forEach((a) => a.pause());
+    window.draw = (i) => all.forEach((a) => (a.currentTime = Math.max(0, i - 8) * 30));
+  });
+  await gif(page, 'compare.gif', 125, (i) => window.draw(i));
 };
 
 for (const m of MATERIALS)

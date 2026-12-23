@@ -1,0 +1,27 @@
+{
+ "model": "claude-sonnet-5-6",
+ "tools": [
+  {
+   "name": "Skill"
+  },
+  {
+   "name": "Read"
+  },
+  {
+   "name": "mcp__physics-anything__get_physics_motion",
+   "input": {
+    "material": "spring",
+    "component": "button"
+   }
+  },
+  {
+   "name": "Edit"
+  },
+  {
+   "name": "Edit"
+  }
+ ],
+ "seconds": 12,
+ "usd": 0.0532638,
+ "says": "I edited `index.html` so that clicking Run now buzzes the Allow button (`#target`). I haven't run it in a browser.\n\n- **Motion:** it uses the steel spring curve measured from real footage. The button starts 4.5px off its rest position, wobbles about ten times a second and settles in 290ms.\n- **Direction:** the buzz is up and down, like a weight on a spring. It isn't the side-to-side \"head shake\" some interfaces use for a refusal.\n- **Repeat clicks:** each click on Run restarts the buzz. The ids are unchanged.\n- **Reduced motion:** users who ask for reduced motion see no movement. For them nothing on screen says the action was refused, so consider adding a short text such as \"Not allowed\"."
+}

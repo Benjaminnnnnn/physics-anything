@@ -69,6 +69,12 @@ You get CSS with no library to install. It animates only `transform` and `opacit
 
 <img src="assets/before-after.gif" width="100%" alt="Two notices drop at the same moment. The one using default ease slides to a stop. The rubber ball one bounces and settles.">
 
+### Does an agent need it?
+
+<img src="assets/compare.gif" width="100%" alt="The same request with and without physics-anything. Without it the notice bounces for two and a half seconds and the panel eases out. With it the notice settles in half a second and the panel glides shut.">
+
+Same agent, same request, first run of three. On its own it writes decent physics, but it guesses the numbers and overdoes it: its notice took 2.5 seconds to settle, ours 0.54. It eased the door out every time, while real soft-close doors glide at a steady speed. For a spring, we add little. [Every run and the numbers](evals/compare/README.md)
+
 ## Materials
 
 Red is what the camera measured. Beside it, the same motion at work in an AI app.

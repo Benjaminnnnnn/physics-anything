@@ -1,0 +1,27 @@
+{
+ "model": "claude-sonnet-5-6",
+ "tools": [
+  {
+   "name": "Skill"
+  },
+  {
+   "name": "Read"
+  },
+  {
+   "name": "mcp__physics-anything__get_physics_motion",
+   "input": {
+    "material": "spring",
+    "component": "button"
+   }
+  },
+  {
+   "name": "Edit"
+  },
+  {
+   "name": "Edit"
+  }
+ ],
+ "seconds": 12,
+ "usd": 0.0529678,
+ "says": "Clicking Run now makes Allow give a quick buzz that settles in 290 ms. I edited `index.html` but haven't run it in a browser.\n\n- **Motion:** it uses the measured steel spring at `subtle` strength, about 10 wobbles a second, starting 4.5 px off and dying out. The keyframes are unchanged from the source.\n- **Direction:** the buzz is up and down, like a weight on a spring, not the side-to-side \"no\" shake. If you want side to side, swap the X and Y values in the keyframes.\n- **Replay:** every click on Run restarts it, and the ids are unchanged.\n- **Reduced motion:** users who ask for less motion see no buzz. They then get no visible sign of refusal, so consider adding a short \"Not allowed\" message."
+}

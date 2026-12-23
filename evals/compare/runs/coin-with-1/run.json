@@ -1,0 +1,28 @@
+{
+ "model": "claude-sonnet-5-6",
+ "tools": [
+  {
+   "name": "Skill"
+  },
+  {
+   "name": "Read"
+  },
+  {
+   "name": "mcp__physics-anything__get_physics_motion",
+   "input": {
+    "material": "coin",
+    "component": "badge",
+    "strength": "clear"
+   }
+  },
+  {
+   "name": "Edit"
+  },
+  {
+   "name": "Edit"
+  }
+ ],
+ "seconds": 14,
+ "usd": 0.0644859,
+ "says": "I updated `index.html`: clicking **Run** now shows the badge, and it rattles quickly side to side before stopping dead, like a coin settling on a table. I haven't run it in a browser, so click Run to check how it looks.\n\n- **Motion:** it uses the `coin` motion measured from footage of a spinning coin, at `clear` strength (the level for a finished task). It lasts 720 ms and starts at an 8° tilt, with the rocking getting faster as it gets smaller.\n- **Differences from a real coin:** the badge leans twice as far as the coin did, because a small badge would otherwise hardly show it. The footage was slow motion, so the real speed is unknown and the 720 ms isn't a measured figure.\n- **Replay:** each click starts it again.\n- **Reduced motion:** if the user's system asks for less motion, the badge just appears.\n\nBoth ids are unchanged. If you hook this to a real task, don't replay it for one that finished while the page was in the background; just show the badge.\n\nThe source clip is [Coin Spinning on a Table](https://www.youtube.com/watch?v=LCS8kJv02D0&t=98s) by Mário J.R. Matos, licensed CC BY, so keep the credit comment in the CSS."
+}

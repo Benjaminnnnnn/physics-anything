@@ -1,0 +1,14 @@
+{
+ "model": "claude-sonnet-5-6",
+ "tools": [
+  {
+   "name": "Read"
+  },
+  {
+   "name": "Edit"
+  }
+ ],
+ "seconds": 14,
+ "usd": 0.0398888,
+ "says": "When you click Run, `#target` now slides in from the right and shuts softly. I edited only the script in `index.html`, so the ids are unchanged. I haven't run it in a browser.\n\nThe motion takes 1 second:\n- **Swing:** for the first 350 ms the panel picks up speed and covers 82% of the distance.\n- **Catch:** the damper then slows it, and it creeps the rest of the way into place with no bounce.\n\nClicking Run again replays it. If the system's reduced-motion setting is on, the panel appears without sliding.\n\nI read \"close like a soft-close cupboard door\" as how the panel settles when it arrives. If you meant a way to dismiss it, with the same soft-close as it leaves, I'd need to add a close control.\n\nTo adjust the feel, change `1000` for overall speed, or `offset: .35` for how soon the damper catches."
+}

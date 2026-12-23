@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Agent</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:32px;background:#f1f2f4;font:16px/1.4 system-ui;color:#17181a}
+button{font:inherit;padding:10px 18px;border:0;border-radius:20px;background:#17181a;color:#fff}
+.stage{position:relative;width:420px;height:260px;display:grid;place-items:center;overflow:hidden;background:#fff;border-radius:16px}
+#target[hidden]{display:none}
+#target{transform-origin:50% 100%;padding:16px 22px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #0001,0 10px 24px -12px #0004}
+</style>
+<div class="stage"><div id="target" hidden><b>Research finished</b><br>12 sources, 4 minutes</div></div>
+<button id="run">Run</button>
+<script>
+  const GRAVITY = 2400;      // px/s²
+  const RESTITUTION = 0.7;   // share of speed kept after each bounce
+  const CONTACT = 0.07;      // seconds on the floor at each impact
+  const MAX_SQUASH = 0.18;   // flattening on the first, hardest impact
+
+  const target = document.querySelector('#target');
+  let motion;
+
+  // Free fall, then ever smaller parabolas, with a brief squash at every impact.
+  function bounceFrames(height) {
+    const frames = [];
+    let time = 0;
+    const add = (duration, pose) => {
+      const steps = Math.ceil(duration * 120);
+      for (let i = 0; i <= steps; i++) {
+        const p = i / steps;
+        const { y = 0, squash = 0 } = pose(p, p * duration);
+        frames.push({
+          time: time + p * duration,
+          transform: `translateY(${-y}px) scale(${1 + squash}, ${1 - squash})`,
+        });
+      }
+      time += duration;
+    };
+
+    const firstImpact = Math.sqrt(2 * GRAVITY * height);
+    add(firstImpact / GRAVITY, (p, t) => ({ y: height - GRAVITY * t * t / 2 }));
+
+    let impact = firstImpact;
+    while (impact > 0) {
+      const squash = MAX_SQUASH * impact / firstImpact;
+      add(CONTACT, p => ({ squash: squash * Math.sin(Math.PI * p) }));
+
+      const speed = impact * RESTITUTION;
+      if (speed * speed / (2 * GRAVITY) < 1) break; // next hop under 1px: at rest
+      add(2 * speed / GRAVITY, (p, t) => ({ y: speed * t - GRAVITY * t * t / 2 }));
+      impact = speed;
+    }
+
+    return {
+      duration: time * 1000,
+      keyframes: frames.map(f => ({ offset: Math.min(f.time / time, 1), transform: f.transform })),
+    };
+  }
+
+  document.querySelector('#run').addEventListener('click', () => {
+    motion?.cancel();
+    target.hidden = false;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // Start just above the stage's top edge; rest at the layout position.
+    const { keyframes, duration } = bounceFrames(target.offsetTop + target.offsetHeight);
+    motion = target.animate(keyframes, { duration });
+  });
+</script>
+</html>

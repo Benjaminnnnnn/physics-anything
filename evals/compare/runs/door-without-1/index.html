@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Agent</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:32px;background:#f1f2f4;font:16px/1.4 system-ui;color:#17181a}
+button{font:inherit;padding:10px 18px;border:0;border-radius:20px;background:#17181a;color:#fff}
+.stage{position:relative;width:420px;height:260px;display:grid;place-items:center;overflow:hidden;background:#fff;border-radius:16px}
+#target[hidden]{display:none}
+#target{position:absolute;inset:0 0 0 auto;width:260px;box-sizing:border-box;padding:20px;background:#fff;box-shadow:-1px 0 #0002,-20px 0 40px -24px #0004}
+</style>
+<div class="stage"><div id="target" hidden><b>Launch plan</b><br>Version 1</div></div>
+<button id="run">Run</button>
+<script>
+  // Soft-close door: a quick swing, then the damper catches and eases it shut, with no bounce.
+  // The curves either side of the catch are matched in speed, so there is no visible jolt.
+  const target = document.querySelector('#target');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelector('#run').addEventListener('click', () => {
+    target.hidden = false;
+    target.getAnimations().forEach(a => a.cancel());
+    if (reduced.matches) return;
+    target.animate([
+      { transform: 'translateX(100%)', easing: 'cubic-bezier(.45,0,.75,.7)' },
+      { transform: 'translateX(20%)', offset: .3, easing: 'cubic-bezier(.05,.55,.25,1)' },
+      { transform: 'translateX(0)' }
+    ], 900);
+  });
+</script>
+</html>

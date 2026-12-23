@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Agent</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:32px;background:#f1f2f4;font:16px/1.4 system-ui;color:#17181a}
+button{font:inherit;padding:10px 18px;border:0;border-radius:20px;background:#17181a;color:#fff}
+.stage{position:relative;width:420px;height:260px;display:grid;place-items:center;overflow:hidden;background:#fff;border-radius:16px}
+#target[hidden]{display:none}
+#target{padding:12px 32px;border-radius:24px;background:#17181a;color:#fff}
+</style>
+<div class="stage"><div id="target">Allow</div></div>
+<button id="run">Run</button>
+<script>
+  const target = document.querySelector('#target');
+
+  // A weight on a stiff spring, flicked sideways: it starts at rest position
+  // with a velocity, rings quickly, and decays exponentially.
+  const AMPLITUDE = 18;   // px, before damping
+  const FREQUENCY = 12;   // Hz, higher is a stiffer spring
+  const DECAY = 0.1;      // s, time for the swing to fall to 37%
+  const DURATION = 0.5;   // s, swing is under 1px well before this
+
+  // Sampled finely so linear interpolation between frames keeps the curve.
+  const steps = 120;
+  const buzz = Array.from({ length: steps + 1 }, (_, i) => {
+    const t = DURATION * i / steps;
+    const x = i === steps ? 0
+      : AMPLITUDE * Math.exp(-t / DECAY) * Math.sin(2 * Math.PI * FREQUENCY * t);
+    return { transform: `translateX(${x.toFixed(2)}px)` };
+  });
+
+  let motion;
+  document.querySelector('#run').addEventListener('click', () => {
+    target.hidden = false;
+    motion?.cancel();   // a second click strikes the spring again
+
+    // With reduced motion, signal the refusal with a blink instead of a shake.
+    motion = matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? target.animate({ opacity: [1, 0.35, 1] }, 300)
+      : target.animate(buzz, DURATION * 1000);
+  });
+</script>
+</html>

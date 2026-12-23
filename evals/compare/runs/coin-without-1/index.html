@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Agent</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:32px;background:#f1f2f4;font:16px/1.4 system-ui;color:#17181a}
+button{font:inherit;padding:10px 18px;border:0;border-radius:20px;background:#17181a;color:#fff}
+.stage{position:relative;width:420px;height:260px;display:grid;place-items:center;overflow:hidden;background:#fff;border-radius:16px}
+#target[hidden]{display:none}
+#target{width:104px;height:104px;border-radius:32px;background:#17181a;color:#ffb547;display:grid;place-items:center;font-size:44px}
+</style>
+<div class="stage"><div id="target" hidden>✓</div></div>
+<button id="run">Run</button>
+<script>
+  // The badge rattles to rest like a spinning coin: the tilt dies away while
+  // the low point circles the rim faster and faster, then it stops dead.
+  const badge = document.querySelector('#target');
+  const DURATION = 2.4;      // seconds
+  const TILT = 34;           // starting tilt, degrees
+  const START_HZ = 2.2;      // starting wobble rate
+  const MAX_HZ = 13;         // higher rates look like flicker on a 60 Hz screen
+  const rad = d => d * Math.PI / 180;
+
+  // Tilt and wobble rate at time t. Rate grows as 1 / sqrt(sin(tilt)).
+  const tiltAt = t => TILT * Math.pow(Math.max(0, 1 - t / DURATION), 0.6);
+  const hzAt = tilt => Math.min(MAX_HZ, START_HZ * Math.sqrt(Math.sin(rad(TILT)) / Math.sin(rad(tilt))));
+
+  // The face slowly turns as the rim rolls, at rate hz * (1 - cos(tilt)).
+  // Sample it up front so that it can finish exactly upright.
+  const STEP = 1 / 240;
+  const track = [{ phase: 0, turn: 0 }];
+  for (let t = 0; t < DURATION; t += STEP) {
+    const { phase, turn } = track[track.length - 1];
+    const tilt = tiltAt(t + STEP / 2);
+    if (tilt === 0) break;
+    const d = 360 * hzAt(tilt) * STEP;
+    track.push({ phase: phase + d, turn: turn + d * (1 - Math.cos(rad(tilt))) });
+  }
+  const endTurn = track[track.length - 1].turn;
+
+  let frame = 0;
+  function rest() {
+    badge.style.transform = badge.style.boxShadow = '';
+  }
+
+  document.querySelector('#run').addEventListener('click', () => {
+    cancelAnimationFrame(frame);
+    badge.hidden = false;
+    rest();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let start;
+    const draw = now => {
+      start ??= now;
+      // A frame's timestamp can be slightly earlier than the click's clock reading.
+      const t = Math.max(0, (now - start) / 1000);
+      if (t >= DURATION) return rest();
+
+      const { phase, turn } = track[Math.min(track.length - 1, Math.round(t / STEP))];
+      const tilt = tiltAt(t);
+      const x = Math.cos(rad(phase)), y = Math.sin(rad(phase));
+      const lift = Math.sin(rad(tilt));
+
+      badge.style.transform =
+        `perspective(420px) rotate3d(${x}, ${y}, 0, ${tilt}deg) rotate(${turn - endTurn}deg)`;
+      // Shadow falls under the raised side. Undo the face turn so it stays put.
+      const a = rad(phase - (turn - endTurn));
+      badge.style.boxShadow =
+        `${-Math.sin(a) * lift * 28}px ${Math.cos(a) * lift * 28}px ${lift * 36}px rgb(0 0 0 / ${lift * 0.6})`;
+
+      frame = requestAnimationFrame(draw);
+    };
+    draw(performance.now());
+  });
+</script>
+</html>

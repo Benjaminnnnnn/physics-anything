@@ -1,0 +1,28 @@
+{
+ "model": "claude-sonnet-5-6",
+ "tools": [
+  {
+   "name": "Skill"
+  },
+  {
+   "name": "Read"
+  },
+  {
+   "name": "mcp__physics-anything__get_physics_motion",
+   "input": {
+    "material": "ball",
+    "component": "card",
+    "strength": "clear"
+   }
+  },
+  {
+   "name": "Edit"
+  },
+  {
+   "name": "Edit"
+  }
+ ],
+ "seconds": 16,
+ "usd": 0.12548,
+ "says": "The \"Research finished\" notice now drops in and bounces like a rubber ball when you click **Run**. I edited `index.html` but haven't run it in a browser.\n\n- **Motion:** it falls 55px, bounces with shrinking height and settles in 540ms. The curve comes from filmed footage of a real ball (lookang AI, CC BY), and I kept that credit in a CSS comment.\n- **Strength:** I used `clear`, the level meant for moments like a task finishing. If it feels like too much for how often agents finish, `subtle` drops it about half as far.\n- **Replay:** each click of Run plays it again. Both ids are unchanged.\n- **Reduced motion:** for people who have that setting on, the notice appears without moving.\n\nWhen you connect this to a real agent, show the notice without the bounce if the tab was in the background when the work finished. That way people don't come back to a replayed landing."
+}

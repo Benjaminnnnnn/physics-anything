@@ -1,0 +1,17 @@
+{
+ "model": "claude-sonnet-5-6",
+ "tools": [
+  {
+   "name": "Read"
+  },
+  {
+   "name": "Edit"
+  },
+  {
+   "name": "Edit"
+  }
+ ],
+ "seconds": 24,
+ "usd": 0.0666196,
+ "says": "I edited `index.html` so that clicking Run makes the badge rattle to rest like a spinning coin. I haven't run it in a browser, so I haven't seen the motion yet.\n\n- **Motion:** over 2.4 s the badge starts tilted at 34°, and the low edge circles it faster and faster as the tilt flattens. It then stops abruptly, flat and with the checkmark upright.\n- **Depth:** a shadow follows the raised side, and the face turns slightly as the rim rolls.\n- **Ids and replay:** `#target` and `#run` are unchanged, and clicking Run again restarts the motion.\n- **Reduced motion:** if the system asks for less motion, the badge simply appears.\n\nThe wobble rate is capped at 13 per second, because anything faster tends to look like flicker on a 60 Hz screen. To adjust the feel, change `DURATION`, `TILT` or `START_HZ` at the top of the script.\n\nNothing in the page detects when a long task finishes; Run is the only trigger, as you asked."
+}
