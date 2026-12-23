@@ -1,0 +1,38 @@
+<template id="view-guess">
+  <main class="page">
+    <div class="quiz">
+      <h1>What is this row made of?</h1>
+      <p>Every move lasts 0.7 seconds. Go by how it feels.</p>
+      <ol class="bar5"></ol>
+      <div class="stage"><div class="ui" id="ui" aria-hidden="true"></div></div>
+      <button type="button" class="btn main" id="again">Play again</button>
+      <div class="picks"></div>
+      <div class="say2" aria-live="polite" id="fb"></div>
+    </div>
+  </main>
+</template>
+<template id="answer">
+  <div class="ctl"><b data-text="said"></b><button type="button" class="btn main" id="next" data-text="next"></button></div>
+</template>
+
+<template id="view-score">
+  <main class="page">
+    <div class="quiz">
+      <h1 class="score" data-text="score"></h1>
+      <p data-text="note"></p>
+      <ol class="bar5" aria-hidden="true"></ol>
+      <h2>How well you know each one</h2>
+      <table>
+        <thead><tr><th scope="col">Material</th><th scope="col">Named correctly</th><th scope="col">Most mixed up with</th></tr></thead>
+        <tbody id="known"></tbody>
+      </table>
+      <div class="buttons">
+        <button type="button" class="btn main" id="more">Practise with a new set</button>
+        <button type="button" class="btn" id="share">Copy score</button>
+        <button type="button" class="btn" id="raw">Copy full answers</button>
+        <a href="#all">See the materials</a>
+      </div>
+    </div>
+  </main>
+</template>
+<template id="known-row"><tr><th scope="row" data-text="name"></th><td data-text="right"></td><td data-text="mixed"></td></tr></template>

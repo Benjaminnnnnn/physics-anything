@@ -8,7 +8,7 @@ import { filmMotion, findMaterial, materialCss } from '../dist/index.js';
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'film-test-'));
 const clip = path.join(dir, 'clip.mp4'), motions = path.join(dir, 'motions');
 // The sample clip the website carries. It is rendered, so the answer is known: 64%, then 73%.
-fs.writeFileSync(clip, Buffer.from(fs.readFileSync(new URL('../materials.html', import.meta.url), 'utf8').match(/const SAMPLE='([^']+)'/)[1], 'base64'));
+fs.copyFileSync(new URL('../site/assets/sample-ball.mp4', import.meta.url), clip);
 try {
   const [first, ball, doubtful] = await Promise.all([
     filmMotion(clip, { dir: motions }),

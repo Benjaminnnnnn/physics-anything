@@ -1,4 +1,4 @@
-// Uses materials.html the way a visitor would. Run: node evals/page.mjs (needs Chromium, or Google Chrome)
+// Uses materials.html the way a visitor would. Build it first with npm run materials. Run: node evals/page.mjs (needs Chromium, or Google Chrome)
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -86,7 +86,7 @@ await Promise.all([
     await p.click('#copy');
     assert.match(await clip(), /linear\([\s\S]*translate 900ms/);
     await p.goto(url + '#stack'); // two things move, so there is no single curve to offer
-    assert.equal(await p.$('#fmt [data-f=Curve]'), null);
+    assert.equal(await p.isVisible('#fmt [data-f=Curve]'), false);
     assert.match(await p.innerText('#code'), /@keyframes stack/);
     await p.goto(url + '#use');
     await p.click('.ways .btn >> nth=1');

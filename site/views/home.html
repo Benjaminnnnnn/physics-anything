@@ -1,0 +1,68 @@
+<template id="view-home">
+  <main class="page">
+    <div class="hero">
+      <h1>Film real things. Ship their motion.</h1>
+      <p>Bounces, swings and wobbles measured from real video, as CSS you or your coding agent can use.</p>
+      <div class="acts">
+        <a class="btn main" href="#film">Film your own</a>
+        <a class="go" href="#use">Give it to your agent <svg class="arrow"><use href="#i-arrow" /></svg></a>
+      </div>
+    </div>
+
+    <section class="show" aria-label="A real motion beside the interface it moves">
+      <div class="meta"><span id="cap1"></span><span id="cap2"></span></div>
+      <div class="frame">
+        <div id="scam"></div>
+        <div><div class="ui" id="sui" aria-hidden="true"></div></div>
+        <div class="plot">
+          <svg preserveAspectRatio="none" viewBox="0 0 1000 100" fill="none" aria-hidden="true">
+            <path id="sdots" stroke="var(--red)" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+            <path id="sline" stroke="var(--blue)" stroke-width="2" vector-effect="non-scaling-stroke" />
+          </svg>
+        </div>
+      </div>
+      <p class="credit" id="filmby"></p>
+      <div class="tabs"><button type="button" id="hold">Pause</button></div>
+    </section>
+
+    <div id="agent-demo"></div>
+
+    <h2 class="big">Pick a material</h2>
+    <p class="intro">Every one is a real thing on film. The red marks are what we measured. Beside it, the same motion on a piece of interface. Point at one to play it, open it to copy the code.</p>
+    <div class="wall" id="materials">
+      <a class="tile ask" href="#guess">
+        <div class="marks" aria-hidden="true">
+          <div><svg class="ico"><use href="#i-mail" /></svg></div>
+          <div><svg class="ico"><use href="#i-calendar" /></svg></div>
+          <div><svg class="ico"><use href="#i-message" /></svg></div>
+          <div><svg class="ico"><use href="#i-music" /></svg></div>
+          <div><svg class="ico"><use href="#i-photo" /></svg></div>
+        </div>
+        <div><b data-text="title">Can you feel the difference?</b><small data-text="note">Five moves, no labels. Name the material. There is a new set every day.</small></div>
+      </a>
+    </div>
+
+    <section id="own" hidden>
+      <h2>Filmed by you</h2>
+      <p>Kept in this browser only.</p>
+      <div class="wall"></div>
+    </section>
+
+    <h2>Still looking for good footage</h2>
+    <p>We tried these and could not measure them honestly, so they are not here. A phone on a stack of books is enough to fix that.</p>
+    <ul class="want">
+      <li><b>Sponge or foam</b><span>Hands cover it in every clip we found.</span></li>
+      <li><b>Ruler on a table edge</b><span>It moves faster than the camera could see. Needs 240 frames a second.</span></li>
+      <li><b>Cat landing</b><span>Every cat we found lands behind something.</span></li>
+      <li><b>Water drop</b><span>The best clip looked computer made.</span></li>
+    </ul>
+    <a class="btn main" href="#film">Film your own</a>
+  </main>
+</template>
+
+<template id="tile">
+  <a class="tile">
+    <div class="pic"><div class="ui small" aria-hidden="true"></div></div>
+    <div class="cap"><b data-text="name"></b><small data-text="line"></small></div>
+  </a>
+</template>

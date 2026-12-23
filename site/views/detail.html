@@ -1,0 +1,78 @@
+<template id="view-detail">
+  <aside class="index" aria-label="Materials">
+    <h2>Materials</h2>
+    <h2 class="own" hidden>Filmed by you</h2>
+  </aside>
+
+  <main class="work">
+    <div class="say"><h1 data-text="name"></h1><p data-text="line"></p></div>
+    <div class="lanes" id="lanes">
+      <section class="lane b">
+        <h2><b>Measured</b><span data-text="seen"></span></h2>
+        <div class="sheet" id="sb"></div>
+      </section>
+      <section class="lane a">
+        <h2><b>Your interface</b><span id="piece"></span></h2>
+        <div class="sheet"><div class="ui" id="ui" aria-hidden="true"></div></div>
+      </section>
+    </div>
+    <div class="time">
+      <svg id="chart" aria-hidden="true"></svg>
+      <input type="range" id="scrub" min="0" max="1000" aria-label="Position in time" />
+    </div>
+    <div class="ctl">
+      <button type="button" class="btn main" id="play">Play</button>
+      <output id="now"></output>
+      <div class="r">
+        <label><input type="checkbox" id="slow" />Slow</label>
+        <label><input type="checkbox" id="loop" />Loop</label>
+      </div>
+    </div>
+  </main>
+
+  <aside class="side" aria-label="Details">
+    <section>
+      <h2>Try it on</h2>
+      <div class="seg" id="kinds" role="group" aria-label="Piece of interface"></div>
+      <div id="strength">
+        <h2>How hard</h2>
+        <div class="seg" id="hows" role="group" aria-label="How hard it lands">
+          <button type="button" data-h="subtle">Subtle</button>
+          <button type="button" data-h="clear">Clear</button>
+          <button type="button" data-h="full">Full</button>
+        </div>
+        <p class="credit" id="howp"></p>
+      </div>
+      <div class="knob"><label for="len">Length</label><output id="lenv"></output><input type="range" id="len" step="10" /></div>
+    </section>
+    <section class="copy">
+      <h2>Copy it</h2>
+      <div class="seg" id="fmt" role="group" aria-label="Format">
+        <button type="button" data-f="CSS">CSS</button>
+        <button type="button" data-f="Curve">One curve</button>
+        <button type="button" data-f="Prompt">Prompt</button>
+      </div>
+      <pre tabindex="0" role="region" aria-label="Code"><code id="code"></code></pre>
+      <button type="button" class="btn main" id="copy">Copy</button>
+    </section>
+    <section>
+      <h2>What we measured</h2>
+      <p class="unsure" id="doubt" hidden><b>Not sure about these.</b> <span data-text="doubt"></span></p>
+      <table><tbody id="facts"></tbody></table>
+      <p class="how" data-text="how"></p>
+      <p class="credit" id="clip-credit" hidden><a target="_blank" rel="noopener">Watch the clip</a> by <span data-text="by"></span>. Cropped, cleaned up and color corrected here.</p>
+    </section>
+    <section>
+      <h2>Share it</h2>
+      <div class="buttons"><button type="button" class="btn" id="link">Copy link</button><button type="button" class="btn" id="vid">Save video</button></div>
+      <p class="credit" id="sharep" role="status">The link opens this motion with these settings.</p>
+    </section>
+    <section id="suggest" hidden>
+      <h2>Add it to the library</h2>
+      <p>If the numbers look right, it could join the library. <a target="_blank" rel="noopener">Suggest it on GitHub</a>. Your video is not sent, you add it there yourself.</p>
+    </section>
+    <button type="button" class="btn" id="drop" hidden>Remove from this browser</button>
+  </aside>
+</template>
+
+<template id="fact"><tr><th scope="row" data-text="label"></th><td data-text="value"></td></tr></template>

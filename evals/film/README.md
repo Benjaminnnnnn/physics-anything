@@ -1,6 +1,6 @@
 # Scoring "Film your own"
 
-Does the page read motion correctly, and does it say so when it might be wrong? These clips are rendered in Blender, so the true motion is known in every frame. The scorer runs the page's own code out of `materials.html`.
+Does the page read motion correctly, and does it say so when it might be wrong? These clips are rendered in Blender, so the true motion is known in every frame. The scorer runs `src/reader`, the same code the page and the CLI use.
 
 ```bash
 # 1. Render the clips once (about 12 minutes in one go; pass case ids to split the work). They go in .motion-lab, which git ignores.

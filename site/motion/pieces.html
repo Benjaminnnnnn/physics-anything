@@ -1,0 +1,111 @@
+<!--
+  Pieces of interface to try a motion on. "piece-card" is used for every material, "piece-card-book" only for the book.
+  The things that move carry the class names of the CSS we export (.notice, .button, .item...), so the page finds them the way that CSS would.
+-->
+<template id="piece-card">
+  <div class="pile">
+    <div class="u-card toast older"><i class="paint"></i><span><b>Changes saved</b><small>Just now</small></span></div>
+    <div class="u-card toast old"><i class="paint"></i><span><b>Payment received</b><small>$48.00 from Jonas</small></span></div>
+    <div class="u-card toast notice"><i class="paint"></i><span><b>Order shipped</b><small>Arrives Thursday</small></span><u>Track</u></div>
+  </div>
+</template>
+<template id="piece-card-book">
+  <div class="u-shelf">
+    <header>Reading list<span>12 books</span></header>
+    <div class="slot">
+      <div class="u-new notice">
+        <i class="paint d"></i><span><b>The Long Drop</b><small>312 pages</small></span>
+        <i class="done"><svg class="ico"><use href="#i-tick" /></svg></i>
+      </div>
+    </div>
+    <div class="u-new"><i class="paint c"></i><span><b>Salt and Iron</b><small>Page 84 of 240</small></span></div>
+  </div>
+</template>
+<template id="piece-card-spring">
+  <div class="u-card toast notice">
+    <i class="no"><svg class="ico"><use href="#i-cross" /></svg></i><span><b>Card declined</b><small>Try another one</small></span><u>Retry</u>
+  </div>
+</template>
+
+<template id="piece-button"><div class="u-btn button">Add to bag</div></template>
+<template id="piece-button-book"><div class="u-btn button">Publish</div></template>
+<template id="piece-button-balloon"><div class="u-btn vivid button">Get started</div></template>
+<template id="piece-button-jelly">
+  <div class="u-btn vivid let"><span class="item">S</span><span class="item">a</span><span class="item">v</span><span class="item">e</span><span class="item"> </span><span class="item">c</span><span class="item">h</span><span class="item">a</span><span class="item">n</span><span class="item">g</span><span class="item">e</span><span class="item">s</span></div>
+</template>
+<template id="piece-button-spring">
+  <div class="u-lock">
+    <div>
+      <small>Wrong code. Try again.</small>
+      <div class="pin"><b>4</b><b>9</b><b>2</b><b>7</b></div>
+    </div>
+    <div class="u-btn button"><svg class="ico"><use href="#i-lock" /></svg>Unlock</div>
+  </div>
+</template>
+
+<template id="piece-row">
+  <div class="dock row">
+    <div class="u-row">
+      <div class="item mail"><svg class="ico"><use href="#i-mail" /></svg></div>
+      <div class="item calendar"><svg class="ico"><use href="#i-calendar" /></svg></div>
+      <div class="item message"><svg class="ico"><use href="#i-message" /></svg></div>
+      <div class="item music"><svg class="ico"><use href="#i-music" /></svg></div>
+      <div class="item photo"><svg class="ico"><use href="#i-photo" /></svg></div>
+    </div>
+  </div>
+</template>
+<template id="piece-row-cradle">
+  <div class="u-call">
+    <header>Studio call<span>5 here</span></header>
+    <div class="u-faces"><i class="paint item"></i><i class="paint b item"></i><i class="paint c item"></i><i class="paint d item"></i><i class="paint e item"></i></div>
+  </div>
+</template>
+
+<template id="piece-list">
+  <div class="u-list list">
+    <div class="item"><i class="paint"></i><span><b>Maya</b><small>Still on for seven?</small></span><em>18:02</em></div>
+    <div class="item"><i class="paint b"></i><span><b>Jonas</b><small>Sent the photos</small></span><em>17:40</em></div>
+    <div class="item"><i class="paint c"></i><span><b>Ana</b><small>That view!</small></span><em>16:15</em></div>
+    <div class="item"><i class="paint d"></i><span><b>Kofi</b><small>See you Friday</small></span><em>12:30</em></div>
+  </div>
+</template>
+
+<template id="piece-tag">
+  <div class="u-tag tag"><i class="paint"></i><b>Open Air</b><small>Sat 14 June</small></div>
+</template>
+
+<template id="piece-wait">
+  <div class="u-up">
+    <i class="paint e"></i>
+    <div>Mixing your song<div class="u-wait"><div class="loader"></div></div></div>
+  </div>
+</template>
+
+<template id="piece-like">
+  <div class="bar">
+    <div class="u-like">
+      <div class="fly plus-one">+1</div>
+      <div class="u-pill like"><svg class="ico"><use href="#i-heart" /></svg>1,284</div>
+    </div>
+    <span class="act"><svg class="ico"><use href="#i-chat" /></svg>86</span>
+    <span class="act"><svg class="ico"><use href="#i-send" /></svg></span>
+  </div>
+</template>
+
+<template id="piece-badge">
+  <div class="u-badge">
+    <div class="badge"><svg><use href="#i-streak" /></svg></div>
+    <b>7 days in a row</b><small>Your longest yet</small>
+  </div>
+</template>
+
+<template id="piece-panel">
+  <div class="u-app">
+    <div><b>Shop</b><i class="paint b"></i><i class="paint c"></i><i class="paint d"></i></div>
+    <div class="u-panel panel">
+      <i class="paint c"></i>
+      <p><b>Paper lamp</b><b>$84</b></p>
+      <small>Ships on Monday</small><u>Add to bag</u>
+    </div>
+  </div>
+</template>

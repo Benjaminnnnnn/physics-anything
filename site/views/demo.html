@@ -1,0 +1,290 @@
+<!-- A replay of an agent at work: a board that changes with every line in the terminal. Timing and lines are in demo.js. -->
+<template id="agent-demo-view">
+  <section class="asks">
+    <div class="head">
+      <div>
+        <h2 class="big">Then just ask for it</h2>
+        <p>Give your agent a clip and say what should move that way. It measures the clip, writes the CSS and checks the result.</p>
+      </div>
+      <a class="go" href="#use">
+        Set it up
+        <svg class="arrow"><use href="#i-arrow" /></svg>
+      </a>
+    </div>
+    <p class="sr">
+      A replay of an agent at work. It follows a ball in a video, finds it keeps 63% then 71% of its speed, writes keyframes, and a notice in an app lands the same way. Then six other parts of the app use the same
+      bounce.
+    </p>
+    <div class="demo" id="demo" aria-hidden="true">
+      <div class="layer one">
+        <figure class="art" id="dclip">
+          <figcaption>bounce.mp4</figcaption>
+          <div>
+            <video muted playsinline preload="auto"></video>
+            <svg id="dtrack" viewBox="0 0 360 202" preserveAspectRatio="xMidYMax slice">
+              <path stroke="var(--red)" stroke-width="3.2" stroke-linecap="round" />
+              <circle cx="150" r="19" fill="none" stroke="#fff" stroke-width="6" opacity=".7" />
+              <circle cx="150" r="19" fill="none" stroke="var(--red)" stroke-width="2.5" />
+            </svg>
+          </div>
+          <i></i>
+        </figure>
+        <figure class="art" id="dapp">
+          <figcaption>Notes</figcaption>
+          <div>
+            <div class="wf">
+              <div style="left: 0; top: 0; bottom: 0; width: 27%; background: var(--panel); border-right: 1px solid var(--line)"></div>
+              <div style="left: 1em; top: 1.2em; width: 22%; color: var(--ink2); font-size: 0.86em; line-height: 2; white-space: nowrap; overflow: hidden">
+                <b style="color: var(--ink)">Lisbon</b>
+                <br />
+                Recipes
+                <br />
+                Books
+              </div>
+              <div style="left: 31%; top: 0.8em; font-size: 1.35em; font-weight: 600; letter-spacing: -0.02em">Trip to Lisbon</div>
+              <div style="left: 31%; right: 1.2em; top: 3.4em; color: var(--ink2)">Tram 28 early, before the queue. Lunch near the river, then the tile museum.</div>
+              <div class="p toast" style="right: 4%; bottom: 9%; width: 15.8em">
+                <i>
+                  <svg class="ico"><use href="#i-tick" /></svg>
+                </i>
+                <span>
+                  <b>Changes saved</b>
+                  <small>Just now</small>
+                </span>
+                <u>Undo</u>
+              </div>
+            </div>
+          </div>
+          <i></i>
+        </figure>
+        <figure class="art" id="dcurve">
+          <figcaption>Height over time</figcaption>
+          <div>
+            <svg class="fit" viewBox="0 0 1000 100" preserveAspectRatio="none">
+              <path id="ddots" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+              <path id="dline" fill="none" stroke="var(--blue)" stroke-width="2" vector-effect="non-scaling-stroke" />
+            </svg>
+          </div>
+          <i></i>
+        </figure>
+      </div>
+      <div class="layer six">
+        <figure class="art" id="d0">
+          <figcaption>Saved notice</figcaption>
+          <div>
+            <div class="wf">
+              <div class="ttl">Trip to Lisbon</div>
+              <div class="para" style="top: 3.3em">Tram 28 early, before the queue. Lunch near the river.</div>
+              <div class="shot" style="left: 1.6em; right: 1.6em; top: 7.2em; bottom: -1em">
+                <span
+                  class="hue"
+                  style="
+                    background: radial-gradient(60% 45% at 28% 62%, #ff7a3d, transparent), radial-gradient(75% 50% at 85% 40%, #ff9fd0, transparent), radial-gradient(90% 50% at 20% 105%, #1d49c7, transparent), #3f7bff;
+                  "
+                ></span>
+              </div>
+              <div class="p toast" style="left: 50%; bottom: 9%; margin-left: -7.9em; width: 15.8em">
+                <i>
+                  <svg class="ico"><use href="#i-tick" /></svg>
+                </i>
+                <span>
+                  <b>Changes saved</b>
+                  <small>Just now</small>
+                </span>
+                <u>Undo</u>
+              </div>
+            </div>
+          </div>
+          <i></i>
+        </figure>
+        <figure class="art" id="d1">
+          <figcaption>Message</figcaption>
+          <div>
+            <div class="wf">
+              <div style="left: 0; right: 0; top: 0; height: 3.6em; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 0.7em; padding: 0 1em">
+                <i class="paint"></i>
+                <b>Maya</b>
+              </div>
+              <div class="bub you" style="left: 1em; top: 4.6em">Still on for seven?</div>
+              <div class="p bub me" style="right: 1em; bottom: 13%">Yes! See you there</div>
+            </div>
+          </div>
+          <i></i>
+        </figure>
+        <figure class="art" id="d2">
+          <figcaption>Shop</figcaption>
+          <div>
+            <div class="wf">
+              <div class="ttl">New in</div>
+              <div class="shot" style="left: 7%; top: 3.4em; width: 26%; height: 32%">
+                <svg viewBox="0 0 60 60" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <path fill="#f6e3da" d="M0 0h60v60H0z" />
+                  <path fill="none" stroke="#d63a1c" stroke-width="4" d="M39 27h4a6 6 0 0 1 0 13h-4" />
+                  <path fill="#d63a1c" d="M17 20h23v20a7 7 0 0 1-7 7h-9a7 7 0 0 1-7-7z" />
+                  <path fill="#f07a5f" d="M20 20h4v24a7 7 0 0 1-4-5z" />
+                </svg>
+              </div>
+              <div class="shot" style="left: 37%; top: 3.4em; width: 26%; height: 32%">
+                <svg viewBox="0 0 60 60" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <path fill="#e2e8ff" d="M0 0h60v60H0z" />
+                  <path fill="#0d0e12" d="M29 28h2.5v19H29zM21 47h18.500v3H21z" />
+                  <path fill="#2b4df0" d="M23 12h14l7 18H16z" />
+                  <path fill="#7f97ff" d="M25 12h4l-5 18h-5z" />
+                </svg>
+              </div>
+              <div class="shot" style="left: 67%; top: 3.4em; width: 26%; height: 32%">
+                <svg viewBox="0 0 60 60" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <path fill="#e3f3e8" d="M0 0h60v60H0z" />
+                  <path fill="#2f8a5b" d="M30 36C18 34 14 24 15 15c10 1 15 9 15 21z" />
+                  <path fill="#1d6b41" d="M30 36c0-14 6-21 16-22 0 11-5 20-16 22z" />
+                  <path fill="#c9794f" d="M20 35h20l-3 14H23z" />
+                </svg>
+              </div>
+              <div style="left: 0; right: 0; bottom: 0; height: 19%; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 1.2em">
+                <b>Bag</b>
+                <b>$112</b>
+              </div>
+              <div class="p shot" style="left: 50%; bottom: 19%; width: min(5em, 26cqh); aspect-ratio: 1; translate: -50%; box-shadow: 0 0.5em 1em -0.5em #0d0e1266">
+                <svg viewBox="0 0 60 60" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <path fill="#e2e8ff" d="M0 0h60v60H0z" />
+                  <path fill="#0d0e12" d="M29 28h2.5v19H29zM21 47h18.500v3H21z" />
+                  <path fill="#2b4df0" d="M23 12h14l7 18H16z" />
+                  <path fill="#7f97ff" d="M25 12h4l-5 18h-5z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+          <i></i>
+        </figure>
+        <figure class="art" id="d3">
+          <figcaption>Calendar</figcaption>
+          <div>
+            <div class="wf">
+              <div style="left: 3%; width: 21%; top: 0.8em; text-align: center; line-height: 1.2">
+                <small>Mon</small>
+                <br />
+                <b style="font-size: 1.25em">12</b>
+              </div>
+              <div style="left: 27%; width: 21%; top: 0.8em; text-align: center; line-height: 1.2">
+                <small>Tue</small>
+                <br />
+                <b style="font-size: 1.25em">13</b>
+              </div>
+              <div style="left: 25.5%; top: 4.2em; bottom: 0; border-left: 1px solid var(--line)"></div>
+              <div style="left: 51%; width: 21%; top: 0.8em; text-align: center; line-height: 1.2">
+                <small>Wed</small>
+                <br />
+                <b style="font-size: 1.25em">14</b>
+              </div>
+              <div style="left: 49.5%; top: 4.2em; bottom: 0; border-left: 1px solid var(--line)"></div>
+              <div style="left: 75%; width: 21%; top: 0.8em; text-align: center; line-height: 1.2">
+                <small>Thu</small>
+                <br />
+                <b style="font-size: 1.25em">15</b>
+              </div>
+              <div style="left: 73.5%; top: 4.2em; bottom: 0; border-left: 1px solid var(--line)"></div>
+              <div style="left: 3%; top: 42%; width: 21%; height: 26%; padding: 0.35em 0.5em; border-radius: 0.45em; background: #fdeeea; color: #a32c14; font-weight: 600; font-size: 0.86em; overflow: hidden">Gym</div>
+              <div style="left: 27%; top: 64%; width: 21%; height: 22%; padding: 0.35em 0.5em; border-radius: 0.45em; background: #e6f5ec; color: #1d6b41; font-weight: 600; font-size: 0.86em; overflow: hidden">
+                Dentist
+              </div>
+              <div style="left: 75%; top: 48%; width: 21%; height: 34%; padding: 0.35em 0.5em; border-radius: 0.45em; background: #fff3d6; color: #7a5200; font-weight: 600; font-size: 0.86em; overflow: hidden">
+                Flight
+              </div>
+              <div
+                class="p"
+                style="left: 51%; top: 60%; width: 21%; height: 24%; padding: 0.35em 0.5em; border-radius: 0.45em; background: var(--blue); color: #fff; font-weight: 600; font-size: 0.86em; overflow: hidden"
+              >
+                Lunch
+              </div>
+            </div>
+          </div>
+          <i></i>
+        </figure>
+        <figure class="art" id="d4">
+          <figcaption>Photos</figcaption>
+          <div>
+            <div class="wf">
+              <div class="ttl">Lisbon</div>
+              <div style="left: 1.6em; top: 2.9em"><small>5 photos</small></div>
+              <div class="p shot" style="left: 5%; bottom: 12%; width: 16.4%; height: 34%">
+                <span
+                  class="hue"
+                  style="
+                    background: radial-gradient(60% 45% at 28% 62%, #ff7a3d, transparent), radial-gradient(75% 50% at 85% 40%, #ff9fd0, transparent), radial-gradient(90% 50% at 20% 105%, #1d49c7, transparent), #3f7bff;
+                  "
+                ></span>
+              </div>
+              <div class="p shot" style="left: 23.4%; bottom: 12%; width: 16.4%; height: 34%">
+                <span
+                  class="hue"
+                  style="
+                    background: radial-gradient(60% 45% at 41% 62%, #fff0b8, transparent), radial-gradient(75% 50% at 85% 40%, #2f9c8f, transparent), radial-gradient(90% 50% at 20% 105%, #0f5fa8, transparent), #7cc4ff;
+                  "
+                ></span>
+              </div>
+              <div class="p shot" style="left: 41.8%; bottom: 12%; width: 16.4%; height: 34%">
+                <span
+                  class="hue"
+                  style="
+                    background: radial-gradient(60% 45% at 54% 62%, #1d8a5a, transparent), radial-gradient(75% 50% at 85% 40%, #fff2a8, transparent), radial-gradient(90% 50% at 20% 105%, #0c5a4a, transparent), #b6e36a;
+                  "
+                ></span>
+              </div>
+              <div class="p shot" style="left: 60.2%; bottom: 12%; width: 16.4%; height: 34%">
+                <span
+                  class="hue"
+                  style="
+                    background: radial-gradient(60% 45% at 67% 62%, #ff9ec4, transparent), radial-gradient(75% 50% at 85% 40%, #5a3fe0, transparent), radial-gradient(90% 50% at 20% 105%, #2a1c86, transparent), #b69cff;
+                  "
+                ></span>
+              </div>
+              <div class="p shot" style="left: 78.6%; bottom: 12%; width: 16.4%; height: 34%">
+                <span
+                  class="hue"
+                  style="
+                    background: radial-gradient(60% 45% at 40% 62%, #ff5a36, transparent), radial-gradient(75% 50% at 85% 40%, #ffe39a, transparent), radial-gradient(90% 50% at 20% 105%, #b0261a, transparent), #ffb43a;
+                  "
+                ></span>
+              </div>
+            </div>
+          </div>
+          <i></i>
+        </figure>
+        <figure class="art" id="d5">
+          <figcaption>Streak</figcaption>
+          <div>
+            <div class="wf">
+              <div style="left: 0; right: 0; bottom: 12%; text-align: center">
+                <b style="font-size: 1.35em; letter-spacing: -0.02em">7 days in a row</b>
+                <br />
+                <small>Your longest yet</small>
+              </div>
+              <div class="p" style="left: 50%; bottom: 39%; width: 6.6em; height: 6.6em; margin-left: -3.3em">
+                <svg><use href="#i-streak" /></svg>
+              </div>
+            </div>
+          </div>
+          <i></i>
+        </figure>
+      </div>
+      <div class="term short">
+        <div class="tbar">
+          <i></i>
+          <i></i>
+          <i></i>
+          <span>
+            <svg><use href="#i-claude" /></svg>
+            Claude Code
+          </span>
+        </div>
+        <div class="log"></div>
+        <div class="in"><span></span></div>
+      </div>
+    </div>
+    <div class="under">
+      <p>A replay, shortened. The clip is our sample, a ball rendered in 3D. The readings and the motion are what the tools gave back.</p>
+      <button type="button" class="btn" id="askc">Copy a prompt</button>
+      <button type="button" class="btn" id="dhold">Pause</button>
+    </div>
+  </section>
+</template>

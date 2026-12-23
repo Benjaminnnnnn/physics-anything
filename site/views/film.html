@@ -1,0 +1,71 @@
+<template id="view-film">
+  <main class="page">
+    <div class="lead">
+      <h1>Film something real</h1>
+      <p>Your video stays in this browser. Nothing is uploaded.</p>
+    </div>
+    <div class="filming">
+      <div class="screen" id="scr"></div>
+      <div class="steps" id="st" aria-live="polite"></div>
+    </div>
+    <input type="file" id="file" accept="video/*" hidden />
+  </main>
+</template>
+
+<!-- Each step fills the screen on the left, the words on the right, or both. -->
+<template id="film-choose">
+  <div class="drop">
+    <p>Drop a video here</p>
+    <p class="err" role="alert" hidden></p>
+    <button type="button" class="btn main" id="pick">Choose a video</button>
+    <button type="button" class="txt" id="demo">Use our sample clip</button>
+  </div>
+</template>
+<template id="film-opening"><div class="drop"><p>Opening the video</p></div></template>
+<template id="film-tips">
+  <h2>What works</h2>
+  <ul>
+    <li>Stand the phone on something. Held by hand, we can only read a bright ball that bounces five times or more.</li>
+    <li>One object, against a plain background.</li>
+    <li>Keep hands out of the way once it moves.</li>
+    <li>Use slow motion for anything quick.</li>
+  </ul>
+  <h2>Good first tries</h2>
+  <p>A ball dropped by a wall, a key on a string, a sponge let go, a door closing by itself.</p>
+  <h2>No footage to hand?</h2>
+  <p>Our sample is a ball we rendered in 3D, so the right answer is known: it keeps 64% of its speed, then 73%.</p>
+</template>
+<template id="film-start">
+  <h2>Where does the motion start?</h2>
+  <p>We read 5 seconds from the point you choose.</p>
+  <div class="knob"><label for="from">Start at</label><output id="fromv">0.0 s</output><input type="range" id="from" min="0" step="0.05" value="0" /></div>
+  <div class="buttons"><button type="button" class="btn main" id="read">Read from here</button><button type="button" class="btn" id="other">Choose another</button></div>
+</template>
+<template id="film-busy"><h2 data-text="title"></h2><progress></progress></template>
+<template id="film-frame"><canvas tabindex="0" aria-label="Video frame. Click the thing to follow, or use the arrow keys and press Enter."></canvas></template>
+<template id="film-point">
+  <h2>Click the thing to follow</h2>
+  <p data-text="tip">Pick a frame where it is sharp. For something soft, click right on its edge.</p>
+  <div class="knob"><label for="fr">Frame</label><output id="frv"></output><input type="range" id="fr" min="0" value="0" /></div>
+</template>
+<template id="film-nothing">
+  <h2>Nothing there moved enough</h2>
+  <p>Click the moving thing itself, on a frame where it is sharp. If it is blurry in every frame, film it in slow motion.</p>
+  <button type="button" class="btn main" id="re">Try another spot</button>
+</template>
+<template id="film-readings">
+  <h2>Which one stays on it?</h2>
+  <p data-text="tip">Watch the red circle. Choose the reading that sticks to the object the whole way.</p>
+  <fieldset class="reads"><legend class="sr">Readings</legend></fieldset>
+  <label for="nm"><b>Name it</b></label>
+  <input class="name" id="nm" maxlength="40" />
+  <p class="err" id="bad" role="alert" hidden>This browser would not save it. Private windows and full storage both cause this.</p>
+  <div class="buttons"><button type="button" class="btn main" id="use">Use this motion</button><button type="button" class="btn" id="re">Try another spot</button></div>
+</template>
+<template id="film-reading">
+  <label>
+    <input type="radio" name="rd" /><b data-text="name"></b><small data-text="best">Lost it.</small>
+    <small class="unsure"><b>Not sure.</b> <span data-text="doubt"></span></small>
+    <svg viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"><path fill="none" stroke="var(--red)" stroke-width="1.6" vector-effect="non-scaling-stroke" /></svg>
+  </label>
+</template>

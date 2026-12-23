@@ -12,7 +12,6 @@
     "dist",
     "guidance",
     "skills",
-    "materials.html",
     "README.md",
     "LICENSE"
   ],
@@ -23,6 +22,7 @@
     "materials": "npm run build:server && node scripts/materials.mjs",
     "dev": "tsc -w -p tsconfig.json",
     "dev:web": "vite --config web/vite.config.ts",
+    "dev:site": "vite --config site/vite.config.js",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p web/tsconfig.json",
     "eval": "node evals/run-eval.mjs",
     "demo": "node dist/cli.js demo",

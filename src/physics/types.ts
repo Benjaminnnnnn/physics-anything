@@ -14,6 +14,10 @@ export type Strength = 'subtle' | 'clear' | 'full';
 export interface Material {
   id: string;
   name: string;
+  /** What a prompt calls it, when the name came from a stranger. Default: "a" and the name. */
+  called?: string;
+  /** Why the reading may be wrong. */
+  doubt?: string;
   /** What makes it feel like itself, in one sentence. */
   line: string;
   /** When to reach for it. */
@@ -36,7 +40,7 @@ export interface Material {
   /** Share of the length spent passing the motion from the first item to the last. */
   stagger?: number;
   /** The clip the numbers were measured from. */
-  source: { url: string; by: string; license: string };
+  source: { title?: string; url: string; by: string; license: string };
   /** What was measured, as [label, value]. */
   facts: [string, string][];
   /** How it was measured, and what we left out. */

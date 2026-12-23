@@ -1,15 +1,12 @@
 // Every number a material uses must come out of the points in its own folder.
-import { pageData, sourcesTable } from '../scripts/materials.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
-import vm from 'node:vm';
 import { MATERIALS } from '../dist/index.js';
+import { lsq, wobble } from '../dist/reader/fit.js';
 
 const dir = new URL('../src/physics/materials/', import.meta.url);
 const load = (id) => JSON.parse(fs.readFileSync(new URL(`${id}/measured.json`, dir), 'utf8'));
-const html = fs.readFileSync(new URL('../materials.html', import.meta.url), 'utf8');
-const { wobble, lsq } = vm.runInNewContext(html.slice(html.indexOf('// Least squares for k'), html.indexOf('const FILM=')) + ';({wobble,lsq})', { Math, Float64Array });
 
 const near = (got, want, share, what) => assert.ok(Math.abs(got - want) <= Math.abs(want) * share, `${what}: the points give ${got.toFixed(4)}, the folder says ${want}`);
 /** [frame, value] for the frames that were seen. */
@@ -95,10 +92,6 @@ for (const { id, source } of MATERIALS)
     checks[id](m, m.numbers);
   });
 
-test('every material shows real frames, and the page and the docs hold what the folders hold', () => {
-  for (const { id } of MATERIALS) assert.ok(fs.statSync(new URL(`../src/physics/materials/${id}/footage.avif`, import.meta.url)).size > 1e4, `${id} has no footage`);
-  for (const [file, make] of [['materials.html', pageData], ['docs/materials-sources.md', sourcesTable]]) {
-    const now = fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-    assert.ok(make(now) === now, `${file} is out of date. Run: npm run materials`);
-  }
+test('every material shows real frames', () => {
+  for (const { id } of MATERIALS) assert.ok(fs.statSync(new URL(`${id}/footage.avif`, dir)).size > 1e4, `${id} has no footage`);
 });
