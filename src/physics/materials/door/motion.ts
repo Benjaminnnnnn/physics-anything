@@ -10,7 +10,7 @@ export const door: Material = {
   id: 'door',
   name: 'Soft-close door',
   line: 'Rushes in, gets caught, then glides shut at one steady speed.',
-  job: 'For things that slide in and stay: panels, sheets, sidebars.',
+  job: 'For things that slide in and stay: a document beside the chat, a sidebar.',
   fits: ['panel', 'card', 'row'],
   ms: 900,
   min: 500,

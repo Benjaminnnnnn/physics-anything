@@ -18,7 +18,7 @@ export const cradle: Material = {
   id: 'cradle',
   name: "Newton's cradle",
   line: 'One end hits, the other end leaves. The middle stays still.',
-  job: 'For something joining a row: a new face, a new tab.',
+  job: 'For work passed along a row: one agent hands over to the next.',
   fits: ['row'],
   ms: 1400,
   min: 700,

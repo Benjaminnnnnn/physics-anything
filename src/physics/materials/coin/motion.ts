@@ -11,7 +11,7 @@ export const coin: Material = {
   id: 'coin',
   name: 'Spinning coin',
   line: 'Rattles faster and faster, then stops dead.',
-  job: 'For something earned: a badge, a streak, a reward.',
+  job: 'For long work that comes to rest: an agent finishing its task.',
   fits: ['badge', 'button', 'card'],
   ms: 1200,
   min: 600,

@@ -104,7 +104,7 @@ const scenes = {
       `<div class="ba"><section><h2>Default <code>ease</code></h2><div class="sheet"><div class="u-card toast plain"></div></div></section><section><h2>Rubber ball</h2><div class="sheet"><div class="u-card toast notice"></div></div></section></div>`,
       `.ba{display:grid;grid-template:minmax(0,1fr)/1fr 1fr;gap:20px;padding:22px;height:100%;box-sizing:border-box}.ba section{display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}.ba h2{margin:0;font-size:22px;letter-spacing:-.02em}.ba code{font:600 20px var(--mono)}
        .ba .sheet{position:relative;background:var(--paper);border-radius:6px;display:grid;place-items:end center;padding-bottom:44px;box-shadow:0 1px 2px #1b1f2426,0 8px 22px -10px #1b1f2440}.ba .sheet:after{content:"";position:absolute;inset:auto 15% 43px;border-bottom:1.5px solid var(--line2)}
-       .ba .u-card{width:250px;font-size:16px}.ba .plain{animation:plain 540ms ease both}@keyframes plain{from{opacity:0;transform:translate(0,-55px)}}
+       .ba .u-card{width:290px;font-size:16px}.ba .plain{animation:plain 540ms ease both}@keyframes plain{from{opacity:0;transform:translate(0,-55px)}}
        ${materialCss('ball', { component: 'card', strength: 'clear' })}`);
     await page.evaluate(() => { const a = document.getAnimations(); a.forEach((q) => q.pause()); window.draw = (i) => a.forEach((q) => (q.currentTime = Math.max(0, i - 6) * 30)); });
     await gif(page, 'before-after.gif', 62, (i) => window.draw(i));
@@ -115,12 +115,12 @@ const scenes = {
     const page = await stage(browser, 880, 400,
       `<div class="ag"><pre id="term"></pre><div class="sheet"><div class="mock"><i></i><i></i><i></i></div><div class="u-card toast notice"></div></div></div>`,
       `.ag{display:grid;grid-template:minmax(0,1fr)/1.35fr 1fr;height:100%}.ag pre{margin:0;padding:24px;background:#14181d;color:#d5dbe3;font:14px/1.6 var(--mono);white-space:pre-wrap;overflow:hidden}.ag pre b{color:#fff;font-weight:600}.ag pre em{font-style:normal;color:#8fb2ff}.ag pre s{text-decoration:none;color:#8d97a3}
-       .ag .sheet{position:relative;background:var(--paper);display:grid;place-items:end center;padding-bottom:70px}.ag .u-card{width:240px;font-size:15px}.mock{position:absolute;inset:24px 24px auto;display:grid;gap:12px}.mock i{height:12px;border-radius:6px;background:var(--line);width:60%}.mock i+i{width:90%}.mock i+i+i{width:75%}
+       .ag .sheet{position:relative;background:var(--paper);display:grid;place-items:end center;padding-bottom:70px}.ag .u-card{width:270px;font-size:15px}.mock{position:absolute;inset:24px 24px auto;display:grid;gap:12px}.mock i{height:12px;border-radius:6px;background:var(--line);width:60%}.mock i+i{width:90%}.mock i+i+i{width:75%}
        ${css}`);
     await page.evaluate((css) => {
       const a = document.getAnimations(), term = document.querySelector('#term'), card = document.querySelector('.notice');
       a.forEach((q) => q.pause());
-      const ask = 'Make the "saved" notice land like a rubber ball', lines = css.split('\n');
+      const ask = 'Make the "finished" notice land like a rubber ball', lines = css.split('\n');
       window.draw = (i) => {
         const typed = ask.slice(0, Math.max(0, i - 6)), called = i > 60, shown = Math.max(0, Math.floor((i - 78) / 2)), play = i - 112;
         term.innerHTML = `<s>&gt;</s> <b>${typed}</b>${called ? '' : i % 20 < 12 ? '▍' : ''}` + (called ? `\n\n<em>get_physics_motion</em>({\n  material: "ball",\n  component: "card",\n  strength: "clear"\n})` : '')

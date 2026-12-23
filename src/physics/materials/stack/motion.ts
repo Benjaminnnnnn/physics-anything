@@ -10,7 +10,7 @@ export const stack: Material = {
   id: 'stack',
   name: 'Ball on a ball',
   line: 'The small ball leaves almost twice as fast as it landed.',
-  job: 'For a little reward that pops off its button.',
+  job: 'For a little reward that pops off its button: a thumbs-up on an answer.',
   fits: ['like'],
   ms: 700,
   min: 350,

@@ -10,7 +10,7 @@ export const jelly: Material = {
   id: 'jelly',
   name: 'Slapped jelly',
   line: 'The wobble travels from one side to the other.',
-  job: 'For rows and lists that react as a group.',
+  job: 'For a group that reacts together: a voice bar, a list of sources.',
   fits: ['row', 'list', 'button'],
   ms: 900,
   min: 500,

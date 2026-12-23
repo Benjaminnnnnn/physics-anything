@@ -1,6 +1,6 @@
 ---
 name: physics-motion
-description: Gives measured CSS keyframes for how real things move (rubber ball, spinning coin, soft-close door, Newton's cradle, jelly, balloon, dropped book, metronome, steel spring, ball on a ball). Use when adding or improving a UI animation, or when the user wants something to bounce, wobble, swing, drop, shake, or feel physical, heavy or alive. Not for plain hovers and fades.
+description: Gives measured CSS keyframes for how real things move (rubber ball, spinning coin, soft-close door, Newton's cradle, jelly, balloon, dropped book, metronome, steel spring, ball on a ball). Use when adding or improving a UI animation, or when the user wants something to bounce, wobble, swing, drop, shake, or feel physical, heavy or alive. Covers AI app moments such as thinking, agent hand-off, task finished, refused action, document panel, voice, sources, feedback. Not for plain hovers and fades.
 license: MIT
 ---
 
@@ -10,18 +10,18 @@ license: MIT
 
 ## Pick a material by what the moment means
 
-| Moment | Material | Fits |
-| --- | --- | --- |
-| Something drops in: a notice, a new card | `ball` | card, row, button |
-| A panel, sheet or sidebar slides in | `door` | panel, card, row |
-| Something is earned: a badge, a streak | `coin` | badge, button, card |
-| Someone or something joins a row | `cradle` | row |
-| A group reacts together | `jelly` | row, list, button |
-| A small reward pops off a button | `stack` | like |
-| Something hangs: a tag, a badge | `balloon` | tag, card, button |
-| Something is final: saved, sent, locked | `book` | card, row, button |
-| Still waiting | `metro` | wait |
-| A quick "no": wrong code, locked button | `spring` | button, card, row |
+| Moment | In an AI app | Material | Fits |
+| --- | --- | --- | --- |
+| Something drops in | An agent's "finished" notice, a new message | `ball` | card, row, button |
+| Something slides in and stays | A document opens beside the chat, a sidebar | `door` | panel, card, row |
+| Long work comes to rest | A task that ran for minutes is done | `coin` | badge, button, card |
+| Something is passed along a row | One agent hands over to the next | `cradle` | row |
+| A group reacts together | A voice bar starts listening, sources arrive | `jelly` | row, list, button |
+| A small reward pops off a button | Thumbs-up on an answer | `stack` | like |
+| Something hangs | An attached file, a context tag, a tooltip | `balloon` | tag, card, button |
+| Something is final | A plan approved, a memory saved, tests pass | `book` | card, row, button |
+| Still waiting | The model is thinking | `metro` | wait |
+| A quick "no" | An action that is not allowed, a locked button | `spring` | button, card, row |
 
 The project may have its own in `motions/`. `get_physics_motion()` with no arguments lists those too.
 
@@ -37,6 +37,13 @@ Most agent-made motion fails by being too much, not too little. Start at `subtle
 | `full` | Play and celebration, as filmed | 110 px, 6 bounces |
 
 A lower drop is really shorter and has fewer bounces, so leave the length out. The share of speed kept at each bounce stays the measured one.
+
+## In an AI app, leave these still
+
+- **Text while it streams.** People are reading it.
+- **Each step of a running agent.** There may be forty. Move only the last one, when the work is done.
+- **A question that asks for permission.** Show it at once and hold it still, so nobody clicks something that is moving. Use `spring` only after the answer is no.
+- **Work nobody watched.** If the page was in the background when the task finished, show the result, do not replay the landing.
 
 ## Get the CSS
 

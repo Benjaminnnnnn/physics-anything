@@ -8,7 +8,7 @@ export const book: Material = {
   id: 'book',
   name: 'Dropped book',
   line: 'Speeds up, stops dead, slides a little.',
-  job: 'For things that are final: saved, sent, locked.',
+  job: 'For things that are final: a plan approved, a memory saved.',
   fits: ['card', 'row', 'button'],
   ms: 360,
   min: 240,

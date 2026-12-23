@@ -10,7 +10,7 @@ export const balloon: Material = {
   id: 'balloon',
   name: 'Nudged balloon',
   line: 'Swings from its top and is slow to give up.',
-  job: 'For things that hang: tags, badges, tooltips.',
+  job: 'For things that hang: an attached file, a context tag, a tooltip.',
   fits: ['tag', 'card', 'button'],
   ms: 900,
   min: 500,

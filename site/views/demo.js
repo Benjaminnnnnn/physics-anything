@@ -22,7 +22,7 @@ const CURVE = clean([0.629, 0.711, 0.752]).curve;
 const BOUNCE = toMaterial({ id: 'bounce', axis: 'y', curve: CURVE, read: { clip: '' } });
 
 const SCRIPT = [
-  { ask: 'Make the saved notice land like the ball in bounce.mp4' },
+  { ask: 'Make the "finished" notice land like the ball in bounce.mp4' },
   { tool: 'film_motion(bounce.mp4)', out: '*90* frames on a sheet', then: 'clip', works: 'dclip' },
   { tool: 'film_motion(follow the ball at 151, 34)', out: 'Keeps *63%* of its speed, then *71%*', then: 'track', works: 'dclip', pause: 3300 },
   {

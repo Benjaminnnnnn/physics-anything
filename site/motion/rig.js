@@ -12,10 +12,10 @@ export function pieceOf(m, kind) {
 }
 
 /** Paused animations, one for each moving part. Set `currentTime`, or play them. */
-export function rig(box, m, kind, durationMs, strength = 'full', { fade = true } = {}) {
+export function rig(box, m, kind, durationMs, strength = 'full', { fade = true, piece = pieceOf(m, kind) } = {}) {
   const hold = document.createElement('div');
   hold.className = 'hold';
-  hold.append(pieceOf(m, kind));
+  hold.append(piece);
   box.replaceChildren(hold);
   const { each, lag, parts } = tracks(m, kind, durationMs, pushOf(m, strength));
   return parts.flatMap(({ selector, frames }) => {

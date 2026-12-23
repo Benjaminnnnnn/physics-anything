@@ -78,7 +78,7 @@ export function guess() {
     const view = show('view-guess');
     progress(view);
     $('.bar5', view).setAttribute('aria-label', `Move ${k + 1} of 5`);
-    const play = () => rig($('#ui'), id === 'plain' ? EASE : find(id), 'row', LENGTH, 'full', { fade: false }).forEach((a) => a.play());
+    const play = () => rig($('#ui'), id === 'plain' ? EASE : find(id), 'row', LENGTH, 'full', { fade: false, piece: clone('piece-tools') }).forEach((a) => a.play());
     $('#again').addEventListener('click', play);
     first = setTimeout(play, 350);
     if (!practice || k > 0) $('#again').focus({ preventScroll: true });

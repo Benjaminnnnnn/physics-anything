@@ -10,7 +10,7 @@ export const spring: Material = {
   id: 'spring',
   name: 'Steel spring',
   line: 'Buzzes ten times a second.',
-  job: 'For a quick "no": a wrong code, a locked button.',
+  job: 'For a quick "no": an action that is not allowed, a locked button.',
   fits: ['button', 'card', 'row'],
   ms: 490,
   min: 350,
