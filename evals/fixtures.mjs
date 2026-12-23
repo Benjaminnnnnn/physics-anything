@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { materialCss } from '../dist/index.js';
 
 /**
  * Deterministic benchmark fixtures for Physics Anything evaluation,
@@ -7,6 +8,24 @@ import http from 'node:http';
  */
 
 export const FIXTURES = {
+  'known-good-measured-bounce': `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Fixture: Our Own Measured Bounce</title>
+<style>
+  body { font-family: system-ui, sans-serif; padding: 160px 24px; }
+  .slot:empty { height: 54px; }
+  .notice { width: 240px; padding: 16px; border: 1px solid #ccc; border-radius: 8px; }
+  ${materialCss('ball', { component: 'card', durationMs: 540 })}
+</style>
+</head>
+<body>
+  <button id="save" onclick="document.querySelector('.slot').innerHTML = '<div class=notice>Changes saved</div>'">Save</button>
+  <div class="slot"></div>
+</body>
+</html>`,
+
   'known-good-drawer': `<!doctype html>
 <html lang="en">
 <head>
