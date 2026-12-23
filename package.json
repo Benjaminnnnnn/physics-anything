@@ -1,6 +1,6 @@
 {
   "name": "physics-anything",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Turn real-world physics into UI motion your coding agent can ship. CLI, MCP server and agent skill.",
   "type": "module",
   "main": "./dist/index.js",
