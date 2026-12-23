@@ -105,6 +105,8 @@ Every material links to its clip, and says what we could not measure: [where the
 
 **In the browser:** [open the page](https://benjaminnnnnn.github.io/physics-anything/#film), drop in a video and click the thing that moves. No footage? It has a sample. Your video stays on your device.
 
+**Send it to someone:** every motion has a link that replays it, and a button that saves it as a video beside the interface it moves. Both are made in your browser. The link carries the motion, not your video.
+
 **With your agent:** give it a clip and say what should move that way.
 
 > Make the drawer close like the door in door.mov.
