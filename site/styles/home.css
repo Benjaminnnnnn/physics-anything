@@ -1,0 +1,333 @@
+.intro {
+  font-size: 17px;
+}
+.page .intro {
+  margin-bottom: 28px;
+}
+.wall {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  border: solid var(--line);
+  border-width: 1px 0 0 1px;
+  background: var(--hatch);
+}
+.tile {
+  position: relative;
+  height: 372px;
+  grid-column: span 3;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: var(--paper);
+  border: solid var(--line);
+  border-width: 0 1px 1px 0;
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+}
+.tile:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  background: linear-gradient(100deg, var(--red), var(--blue));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.tile:hover:after {
+  opacity: 1;
+}
+.tile:focus-visible {
+  outline-offset: -3px;
+}
+.tile .cap {
+  padding: 0 20px 18px;
+  position: relative;
+}
+.tile .cap b,
+.tile.ask b {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  display: block;
+}
+.tile .cap small,
+.tile.ask small {
+  font-size: 14px;
+  color: var(--ink2);
+  display: block;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.tile .pic {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 14px 14px 16px;
+  border-radius: 18px;
+  background: #f1f2f4;
+  overflow: hidden;
+  min-height: 0;
+}
+.tile.ask {
+  grid-column: 1/-1;
+  height: 236px;
+  background: linear-gradient(120deg, var(--red-t), var(--blue-t));
+  align-content: end;
+  padding: 20px 22px;
+  grid-template-rows: 1fr auto;
+}
+.tile.ask b {
+  font-size: 34px;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  max-width: 16ch;
+}
+.tile.ask small {
+  color: var(--ink2);
+  font-size: 15px;
+  margin-top: 6px;
+  max-width: 44ch;
+}
+.tile.ask .marks {
+  display: flex;
+  gap: 9px;
+  align-items: start;
+}
+.tile.ask .marks div {
+  --g: #6b7383;
+}
+.want {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0 32px;
+  margin-bottom: 18px;
+}
+.want li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line2);
+}
+.want b {
+  display: block;
+}
+.want span {
+  color: var(--ink2);
+  font-size: 14.5px;
+}
+.tile .ui {
+  position: relative;
+  background: none;
+}
+.hero {
+  text-align: center;
+  padding: 40px 0 56px;
+  position: relative;
+}
+.hero h1 {
+  font-size: clamp(40px, 6.2vw, 76px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+  text-wrap: balance;
+  max-width: 13ch;
+  margin: 0 auto;
+}
+.hero p {
+  color: var(--ink2);
+  font-size: 18px;
+  line-height: 1.5;
+  max-width: 44ch;
+  margin: 24px auto 30px;
+  text-wrap: pretty;
+}
+.hero .acts {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+}
+.hero .btn {
+  height: 46px;
+  padding: 0 20px;
+  font-size: 16px;
+  text-decoration: none;
+}
+.go {
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.go svg {
+  transition: transform 0.25s var(--out);
+}
+.go:hover svg {
+  transform: translateX(4px);
+}
+.hero:before,
+.hero:after {
+  content: "";
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  background: var(--hatch);
+}
+.hero:before {
+  left: 0;
+  top: 16px;
+}
+.hero:after {
+  right: 80px;
+  top: 176px;
+}
+.show {
+  position: relative;
+  max-width: 960px;
+  margin: 0 auto 96px;
+}
+.show .meta {
+  display: flex;
+  justify-content: space-between;
+  font: 12px/1 var(--mono);
+  padding-bottom: 9px;
+}
+.show .meta span {
+  color: var(--red);
+}
+.show .meta span + span {
+  color: var(--blue);
+}
+.frame {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) 116px/1fr 1fr;
+  height: 480px;
+  padding: 1px;
+  background: linear-gradient(100deg, var(--red), #8a4bb0 50%, var(--blue));
+}
+.frame:before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+}
+.frame > * {
+  position: relative;
+  background: var(--paper);
+  min-width: 0;
+  min-height: 0;
+}
+#filmby {
+  min-height: 18px;
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: var(--ink2);
+}
+.frame .ui {
+  zoom: 1.12;
+}
+.frame .plot {
+  grid-column: 1/-1;
+  border-top: 1px solid var(--line);
+}
+.plot svg {
+  position: absolute;
+  inset: 14px 24px;
+  width: calc(100% - 48px);
+  height: calc(100% - 28px);
+  overflow: visible;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  padding-top: 14px;
+}
+.tabs button {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 5px;
+  color: var(--ink2);
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+.tabs button:hover {
+  color: var(--ink);
+}
+.tabs [aria-pressed="true"] {
+  background: #eef0f4;
+  color: var(--ink);
+}
+.tabs #hold {
+  border-left: 1px solid var(--line2);
+  border-radius: 0;
+  margin-left: 8px;
+  padding-left: 18px;
+  min-width: 76px;
+}
+.big {
+  font-size: clamp(30px, 3.6vw, 46px) !important;
+  line-height: 1.04;
+  letter-spacing: -0.04em !important;
+  margin: 0 0 14px !important;
+  text-wrap: balance;
+}
+@media (max-width: 760px) {
+  .hero {
+    padding: 16px 0 36px;
+  }
+  .hero:before,
+.hero:after {
+    display: none;
+  }
+  .show {
+    margin-bottom: 64px;
+  }
+  .frame {
+    height: 360px;
+    grid-template-rows: minmax(0, 1fr) 84px;
+  }
+  .tabs {
+    gap: 2px;
+  }
+  .tabs button {
+    padding: 0 9px;
+    height: 40px;
+  }
+}
+@media (max-width: 1120px) {
+  .wall .tile {
+    grid-column: span 3;
+  }
+}
+@media (max-width: 760px) {
+  .wall .tile {
+    grid-column: 1/-1;
+  }
+  .wall .tile:not(.ask) {
+    height: 300px;
+  }
+}
+@media (max-width: 480px) {
+  .frame .ui {
+    zoom: 0.57 !important;
+  }
+}

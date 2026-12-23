@@ -6,25 +6,24 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createServer } from 'vite';
 import { launchChromium, MATERIALS, materialCss } from '../dist/index.js';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const root = path.resolve(import.meta.dirname, '..');
 const out = path.join(root, 'assets');
 const STEP = 30; // ms per frame. GIF delays are in 10 ms units, so 30 is exact and 33.3 is not.
 
-// materials.html supplies the font, the colours and the real frames.
-// ponytail: uses the page's own cam() and rig(); if the page is split up, import them from there instead.
+const site = await createServer({ configFile: path.join(root, 'site/vite.config.js'), server: { port: 0, host: '127.0.0.1', hmr: false }, logLevel: 'warn' });
+await site.listen();
+
+/** A page with the site's font, colours, drawings and modules, and none of its views. */
 async function stage(browser, width, height, html, css = '') {
   const page = await browser.newPage({ viewport: { width, height } });
-  await page.goto(pathToFileURL(path.join(root, 'materials.html')).href);
+  await page.goto(`${site.resolvedUrls.local[0]}#use`, { waitUntil: 'networkidle' });
   await page.evaluate(({ html, css }) => {
-    stopAll();
     document.head.insertAdjacentHTML('beforeend', `<style>html,body{margin:0;height:100%;overflow:hidden;background:var(--table)}.sheet,pre{aspect-ratio:auto!important;height:auto!important;min-height:0!important;max-height:none!important;border-radius:0}${css}</style>`);
-    const shading = document.querySelector('body > svg:has(defs)');
-    document.body.innerHTML = html;
-    document.body.append(shading);
-    document.querySelectorAll('.toast:empty').forEach((e) => (e.innerHTML = TOAST()));
+    document.querySelector('#app').outerHTML = html;
+    document.querySelectorAll('.toast:empty').forEach((e) => e.append(...document.querySelector('#agent-demo-view').content.querySelector('.toast').cloneNode(true).childNodes));
     return document.fonts.ready;
   }, { html, css });
   return page;
@@ -47,33 +46,34 @@ async function gif(page, name, frames, draw) {
 }
 
 const HERO = { w: 1080, h: 430 };
-const heroHtml = `<div class="hero">
+const heroHtml = `<div class="trio">
   <section><h2><i>1</i>Film it</h2><div class="sheet" id="clip"></div></section>
   <section><h2><i>2</i>Measure it</h2><div class="sheet"><svg id="curve"></svg></div></section>
   <section><h2><i>3</i>Ship it</h2><div class="sheet"><div class="ui" id="badge"></div></div></section></div>`;
-const heroCss = `.hero{display:grid;grid-template:minmax(0,1fr)/repeat(3,1fr);gap:20px;padding:26px;height:100%;box-sizing:border-box;text-align:left}
-  .hero section{display:grid;grid-template-rows:auto minmax(0,1fr);gap:14px;min-width:0}.hero h2{margin:0;font-size:25px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;color:var(--ink)}
-  .hero h2 i{font-style:normal;font-size:15px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;letter-spacing:0}
-  .hero .sheet{position:relative;overflow:hidden;border:0;background:var(--paper);border-radius:6px;box-shadow:0 1px 2px #1b1f2426,0 8px 22px -10px #1b1f2440}
-  .hero .sheet>svg{position:absolute;inset:0;width:100%;height:100%}.hero text{font:500 14px var(--font)}.hero .ui{zoom:1.25}
+const heroCss = `.trio{display:grid;grid-template:minmax(0,1fr)/repeat(3,1fr);gap:20px;padding:26px;height:100%;box-sizing:border-box;text-align:left}
+  .trio section{display:grid;grid-template-rows:auto minmax(0,1fr);gap:14px;min-width:0}.trio h2{margin:0;font-size:25px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;color:var(--ink)}
+  .trio h2 i{font-style:normal;font-size:15px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;letter-spacing:0}
+  .trio .sheet{position:relative;overflow:hidden;border:0;background:var(--paper);border-radius:6px;box-shadow:0 1px 2px #1b1f2426,0 8px 22px -10px #1b1f2440}
+  .trio .sheet>svg{position:absolute;inset:0;width:100%;height:100%}.trio text{font:500 14px var(--font)}.trio .ui{zoom:1.25}
   #clip:after{content:"Footage: Mário J.R. Matos, CC BY";position:absolute;left:12px;bottom:10px;font-size:11.5px;color:#ffffffc0}`;
 
 // The coin's real frames, its curve and the badge, all on one clock. 1.8 s is close to the speed of the clip.
 async function heroStage(browser) {
   const page = await stage(browser, HERO.w, HERO.h, heroHtml, heroCss);
   await page.evaluate(async () => {
-    const m = find('coin'), D = 1800, c = reel(m), clip = document.querySelector('#clip'), curve = document.querySelector('#curve');
-    clip.innerHTML = c.svg;
-    await Object.assign(new Image(), { src: FILM.coin.src }).decode();
+    const [{ camera, frameAt }, { curveOf, seenAt }, { FOOTAGE }, { rig, seek }, { find }] = await Promise.all(['motion/camera', 'motion/chart', 'motion/footage', 'motion/rig', 'lib/store'].map((q) => import(`/${q}.js`)));
+    const m = find('coin'), D = 1800, c = camera(m), curve = document.querySelector('#curve'), seen = seenAt(m, 1);
+    document.querySelector('#clip').append(c.el);
+    await Object.assign(new Image(), { src: FOOTAGE.coin.src }).decode();
     const anims = rig(document.querySelector('#badge'), m, 'badge', D, 'full');
     const { width: w, height: h } = curve.getBoundingClientRect(), X = (u) => 24 + u * (w - 48), Y = (v) => h * 0.44 - v * h * 0.3, f = curveOf(m, D, 1);
     curve.setAttribute('viewBox', `0 0 ${w} ${h}`);
     window.draw = (t) => {
       const u = Math.min(1, Math.max(0, t / D)), k = Math.round(u * 300);
-      c.at(clip, frameAt(m, c, Math.max(0, t), D, 1));
-      anims.forEach((a) => (a.currentTime = Math.max(0, t)));
+      c.draw(frameAt(m, c, Math.max(0, t), D, 1));
+      seek(anims, Math.max(0, t));
       curve.innerHTML = `<path d="M${Array.from({ length: k + 1 }, (_, i) => `${X(i / 300)} ${Y(f(i / 300))}`).join('L')}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/>`
-        + FILM.coin.dots.filter((q) => q[0] <= u).map((q) => `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="3.6" fill="var(--red)"/>`).join('')
+        + seen.filter((q) => q[0] <= u).map((q) => `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="3.6" fill="var(--red)"/>`).join('')
         + `<text x="${w / 2}" y="${h - 24}" text-anchor="middle" fill="var(--ink2)">It speeds up as it stops</text>`;
     };
   });
@@ -90,9 +90,9 @@ const scenes = {
     await page.setViewportSize({ width: 1280, height: 640 });
     await page.evaluate(() => {
       window.draw(848);
-      const hero = document.querySelector('.hero');
-      hero.style.cssText = 'height:430px;width:1080px;zoom:1.02;margin:auto';
-      hero.insertAdjacentHTML('beforebegin', '<div style="padding:44px 115px 0;color:var(--ink)"><div style="font-size:68px;font-weight:700;letter-spacing:-.04em;line-height:1">physics-anything</div><div style="font-size:28px;color:var(--ink2);margin-top:12px">Real-world physics as UI motion, for your coding agent.</div></div>');
+      const trio = document.querySelector('.trio');
+      trio.style.cssText = 'height:430px;width:1080px;zoom:1.02;margin:auto';
+      trio.insertAdjacentHTML('beforebegin', '<div style="padding:44px 115px 0;color:var(--ink)"><div style="font-size:68px;font-weight:700;letter-spacing:-.04em;line-height:1">physics-anything</div><div style="font-size:28px;color:var(--ink2);margin-top:12px">Real-world physics as UI motion, for your coding agent.</div></div>');
     });
     await page.screenshot({ path: path.join(out, 'social-preview.png') });
     await page.close();
@@ -137,15 +137,16 @@ for (const m of MATERIALS)
   scenes[m.id] = async (browser) => {
     const page = await stage(browser, 440, 230, '<div class="tile-1"><div id="cam"></div><div class="ui" id="ui"></div></div>',
       `.tile-1{display:grid;grid-template-columns:1fr 1fr;height:100%;background:#f1f2f4}#cam{min-width:0}#cam>svg{width:100%;height:100%;display:block}.tile-1 .ui{position:relative;inset:auto}.tile-1 .hold{zoom:.7}`);
-    const frames = await page.evaluate(async (id) => {
-      await Object.assign(new Image(), { src: FILM[id].src }).decode();
-      const m = find(id), c = cam(m), D = lengths(m, SHOW)[1], rest = m.loop ? 0 : 700, period = D + rest;
-      document.querySelector('#cam').innerHTML = c.svg;
-      const anims = rig(document.querySelector('#ui'), m, fits(m)[0], D, SHOW);
-      const total = Math.max(1, Math.round(Math.min(2600, (c.n / fps(m)) * 1000) / period)) * period;
-      window.draw = (i) => { const t = i * 30; c.at(document, m.loop ? (t / total) * c.n : frameAt(m, c, t, D, PUSH[SHOW], total)); anims.forEach((a) => (a.currentTime = t % period)); };
+    const frames = await page.evaluate(async ({ id, src }) => {
+      const [{ camera, frameAt, runs }, { FOOTAGE }, { lengthsOf, rig, seek, SHOWN }, { find }, { pushOf }] = await Promise.all(['/motion/camera.js', '/motion/footage.js', '/motion/rig.js', '/lib/store.js', src].map((q) => import(q)));
+      await Object.assign(new Image(), { src: FOOTAGE[id].src }).decode();
+      const m = find(id), c = camera(m), D = lengthsOf(m, SHOWN).ms, period = D + (m.loop ? 0 : 700);
+      document.querySelector('#cam').append(c.el);
+      const anims = rig(document.querySelector('#ui'), m, m.fits[0], D, SHOWN);
+      const total = Math.max(1, Math.round(runs(m, c, 0, 2600) / period)) * period;
+      window.draw = (i) => { const t = i * 30; c.draw(m.loop ? (t / total) * c.count : frameAt(m, c, t, D, pushOf(m, SHOWN), total)); seek(anims, t % period); };
       return Math.round(total / 30);
-    }, m.id);
+    }, { id: m.id, src: `/@fs${path.join(root, 'src/physics/css.ts')}` });
     await gif(page, `materials/${m.id}.gif`, frames, (i) => window.draw(i));
   };
 
@@ -156,4 +157,5 @@ try {
   await Promise.all((picked.length ? picked : Object.keys(scenes)).map((n) => scenes[n](browser)));
 } finally {
   await browser.close();
+  await site.close();
 }

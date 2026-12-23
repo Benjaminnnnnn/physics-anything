@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// Scores "Film your own" against rendered clips whose motion is known. Runs the page's own code, cut out of materials.html.
+// Scores "Film your own" against rendered clips whose motion is known. Runs src/reader, the same code the website and `film` run. Build first: npm run build:server
 //   node evals/film/score.mjs            tuning clips, one line each, then totals
 //   node evals/film/score.mjs --hidden   hidden clips. Do not tune on these.
 //   node evals/film/score.mjs --real     real clips, against positions marked by eye
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import vm from 'node:vm';
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import * as S from '../../dist/reader/index.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../..');
 const clips = path.join(root, '.motion-lab/film-clips');
@@ -19,45 +19,31 @@ const arg = process.argv.slice(2), set = arg.includes('--real') ? 'real' : arg.i
 for (const c of JSON.parse(fs.readFileSync(path.join(here, 'real.json'), 'utf8')).cases) cases.push({ ...c, id: 'real/' + c.id, set: 'real', good: true });
 const fileOf = c => c.set === 'real' ? path.join(root, '.motion-lab/film-real', c.id.slice(5) + '.webm') : path.join(clips, (c.clip ?? c.id) + '.json');
 
-function page() {
-  const h = fs.readFileSync(path.join(root, 'materials.html'), 'utf8');
-  const cut = (a, b) => { const i = h.indexOf(a), j = h.indexOf(b, i); if (i < 0 || j < 0) throw new Error(`materials.html changed: cannot find "${a}"`); return h.slice(i, j); };
-  const c = vm.createContext({ Math, Float32Array, Float64Array, Uint8ClampedArray, Uint8Array, Array, Date, Object, console });
-  vm.runInContext(cut('const med=', '/* ---------- materials') + 'const TAU=2*Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),n1=v=>+v.toFixed(1);'
-    + cut('function hops(', 'const POSE=') + cut('const FW=', 'async function openVideo') + cut('const READ=', 'let clip=null')
-    + ';this.S={colour,hits,wobble,patch,mover,edge,judge,suggest,toMaterial,scene,FW,FPS,SECS}', c);
-  return c.S;
-}
-
 const pc = (a, p) => { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(s.length * p))]; };
 
 // Real clip: right means within 10% of the travel, or 2.5 px, at the marked frames. Marks are only good to about 2 px.
-function runReal(c, S) {
+function runReal(c) {
   const file = fileOf(c), [iw, ih] = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', file]).toString().trim().split(',').map(Number);
-  const k = S.FW / Math.max(iw, ih), w = Math.round(iw * k), h = Math.round(ih * k), buf = execFileSync('ffmpeg', ['-loglevel', 'error', '-t', String(S.SECS), '-i', file, '-vf', `fps=${S.FPS},scale=${w}:${h}`, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: 4e9 });
+  const k = S.WIDTH / Math.max(iw, ih), w = Math.round(iw * k), h = Math.round(ih * k), buf = execFileSync('ffmpeg', ['-loglevel', 'error', '-t', String(S.SECONDS), '-i', file, '-vf', `fps=${S.FPS},scale=${w}:${h}`, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: 4e9 });
   const n = Math.floor(buf.length / w / h / 4), frames = [...Array(n)].map((_, i) => ({ data: new Uint8ClampedArray(buf.buffer, buf.byteOffset + i * w * h * 4, w * h * 4) })), M = c.marks, m0 = M[c.click ?? 0], busy = S.scene(frames, w, h).busy;
   return [[0, 0], [.2, -.15], [-.2, .12]].map(([ox, oy]) => {
-    const R = read(S, frames, w, h, { f: m0[0], x: m0[1] + ox * c.size, y: m0[2] + oy * (c.soft ? 10 : c.size) }), order = S.suggest(R, busy), out = {}, span = j => Math.max(...M.map(q => q[j])) - Math.min(...M.map(q => q[j]));
+    const R = read(frames, w, h, { f: m0[0], x: m0[1] + ox * c.size, y: m0[2] + oy * (c.soft ? 10 : c.size) }), order = S.suggest(R, busy), out = {}, span = j => Math.max(...M.map(q => q[j])) - Math.min(...M.map(q => q[j]));
     for (const q of order) {
       const { J } = R[q], j = J.k === 'x' ? 1 : 2, at = new Map(J.ok.map(z => [z.i, z[J.k]])), d = M.filter(z => at.has(z[0])).map(z => at.get(z[0]) - z[j]), mid = pc(d, .5), err = d.length ? Math.max(...d.map(v => Math.abs(v - mid))) : 1e3;
-      const m = S.toMaterial(J, 'x', S.FPS, 0), f = g => { const z = m.facts.find(a => a[0].startsWith(g)); return z && parseFloat(z[1]); }, said = f('Speed kept') !== undefined ? 'bounce' : f('Swings per') !== undefined ? 'swing' : 'path', num = c.kept && said === 'bounce' ? Math.abs((f('Second bounce') ?? f('Speed kept')) / 100 / c.kept[0] - 1) : null;
+      const m = S.toMotion(J, 'x', S.FPS), f = g => { const z = m.facts.find(a => a[0].startsWith(g)); return z && parseFloat(z[1]); }, said = f('Speed kept') !== undefined ? 'bounce' : f('Swings per') !== undefined ? 'swing' : 'path', num = c.kept && said === 'bounce' ? Math.abs((f('Second bounce') ?? f('Speed kept')) / 100 / c.kept[0] - 1) : null;
       const why = span(3 - j) > span(j) * 1.2 ? 'wrong direction' : err > Math.max(2.5, span(j) * .1) ? 'left the object' : d.length < M.length * .8 ? 'lost part of it' : c.kind && said !== c.kind ? `called it a ${said}` : num > .1 ? `number out by ${Math.round(num * 100)}%` : '';
       out[q] = { why, err: err / c.size, span: err / span(j), num, warn: R[q].doubt };
     }
     return { pick: order[0] ?? null, out };
   });
 }
-function read(S, frames, w, h, s) {
-  const R = {}, r = Math.max(6, Math.min(16, Math.min(w, h) / 12 | 0));
-  for (const [q, p] of Object.entries({ colour: S.colour(frames, w, h, s), patch: S.patch(frames, w, h, s, r), mover: S.mover(frames, w, h, s), edge: S.edge(frames, w, h, s, 'y', 5, 22) })) { const J = S.judge(p, frames.length); if (J) { J.n = frames.length; R[q] = { p, J }; } }
-  return R;
-}
+const read = (frames, w, h, s) => Object.fromEntries(Object.keys(S.FOLLOWERS).map(k => [k, S.readOne(k, { frames, w, h }, s)]).filter(([, q]) => q));
 
-function run(c, S) {
-  if (c.set === 'real') return runReal(c, S);
+function run(c) {
+  if (c.set === 'real') return runReal(c);
   const file = path.join(clips, `${c.clip ?? c.id}`), T = JSON.parse(fs.readFileSync(file + '.json', 'utf8'));
-  const k = S.FW / Math.max(T.w, T.h), w = Math.round(T.w * k), h = Math.round(T.h * k), size = T.size * k;
-  const n = Math.floor(Math.min(S.SECS, T.truth.length / T.fps) * S.FPS), at = i => Math.min(T.truth.length - 1, Math.floor((i + .5) / S.FPS * T.fps)); // same frames the page asks the browser for
+  const k = S.WIDTH / Math.max(T.w, T.h), w = Math.round(T.w * k), h = Math.round(T.h * k), size = T.size * k;
+  const n = Math.floor(Math.min(S.SECONDS, T.truth.length / T.fps) * S.FPS), at = i => Math.min(T.truth.length - 1, Math.floor((i + .5) / S.FPS * T.fps)); // same frames the page asks the browser for
   let frames, busy;
   const load = () => { if (frames) return; const buf = execFileSync('ffmpeg', ['-loglevel', 'error', '-i', file + '.webm', '-vf', `scale=${w}:${h}`, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: 4e9 }); frames = [...Array(n)].map((_, i) => ({ data: new Uint8ClampedArray(buf.buffer, buf.byteOffset + at(i) * w * h * 4, w * h * 4) })); };
   const soft = c.motion === 'foam' || c.motion === 'jelly', truth = [...Array(n)].map((_, i) => { const t = T.truth[at(i)]; return { x: t[0] * k, y: (soft ? t[2] : t[1]) * k }; });
@@ -75,7 +61,7 @@ function run(c, S) {
     for (const [q, p] of Object.entries(raw.p)) { const J = S.judge(p, n); if (J) { J.n = n; R[q] = { p, J }; } }
     const order = S.suggest(R, raw.busy), out = {};
     for (const q of order) {
-      const { J } = R[q], m = S.toMaterial(J, 'x', S.FPS, 0), off = pc(J.ok.map(z => z[J.k] - truth[z.i][J.k]), .5);
+      const { J } = R[q], m = S.toMotion(J, 'x', S.FPS), off = pc(J.ok.map(z => z[J.k] - truth[z.i][J.k]), .5);
       const span = Math.max(...truth.map(z => z[J.k])) - Math.min(...truth.map(z => z[J.k])), other = J.k === 'x' ? 'y' : 'x', spanO = Math.max(...truth.map(z => z[other])) - Math.min(...truth.map(z => z[other]));
       const err = pc(J.ok.map(z => Math.abs(z[J.k] - truth[z.i][J.k] - off)), .95), fact = g => { const z = m.facts.find(a => a[0].startsWith(g)); return z && parseFloat(z[1]); };
       const said = fact('Speed kept') !== undefined ? 'bounce' : fact('Swings per') !== undefined ? 'swing' : 'path';
@@ -89,7 +75,7 @@ function run(c, S) {
   });
 }
 
-if (arg[0] === '--one') { const S = page(); for (const id of arg.slice(1)) console.log(JSON.stringify({ id, r: run(cases.find(c => c.id === id), S) })); }
+if (arg[0] === '--one') { for (const id of arg.slice(1)) console.log(JSON.stringify({ id, r: run(cases.find(c => c.id === id)) })); }
 else {
   const ids = cases.filter(c => c.set === set && fs.existsSync(fileOf(c))).map(c => c.id), missing = cases.filter(c => c.set === set).length - ids.length;
   if (!ids.length) { console.error('No clips. Render them first, see evals/film/README.md'); process.exit(1); }

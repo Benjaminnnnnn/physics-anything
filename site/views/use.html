@@ -1,0 +1,79 @@
+<template id="view-use">
+  <main class="page">
+    <div class="lead">
+      <h1>Use it in your project</h1>
+      <p>Nothing to install for one motion: <a href="#all">open a material</a> and copy the CSS or the agent prompt.</p>
+    </div>
+    <div class="ways">
+      <section>
+        <div><h2>Claude Code</h2><p>Adds the skill and the tools together. Paste it into a session.</p></div>
+        <div class="code">
+          <pre tabindex="0" role="region" aria-label="Claude Code"><code>/plugin install physics-anything --marketplace Benjaminnnnnn/physics-anything</code></pre>
+          <button type="button" class="btn">Copy</button>
+        </div>
+      </section>
+      <section>
+        <div><h2>Cursor, Codex and other agents</h2><p>Add this to the MCP settings.</p></div>
+        <div class="code">
+          <pre tabindex="0" role="region" aria-label="Cursor, Codex and other agents"><code>{
+  "mcpServers": {
+    "physics-anything": {
+      "command": "npx",
+      "args": ["-y", "physics-anything", "mcp"]
+    }
+  }
+}</code></pre>
+          <button type="button" class="btn">Copy</button>
+        </div>
+      </section>
+      <section>
+        <div><h2>Then ask for it</h2><p>Say what happens and what it should feel like.</p></div>
+        <div class="code">
+          <pre tabindex="0" role="region" aria-label="Then ask for it"><code>Make the saved notice land like a rubber ball.</code></pre>
+          <button type="button" class="btn">Copy</button>
+        </div>
+      </section>
+      <section>
+        <div>
+          <h2>Bring your own reference</h2>
+          <p>Give your agent a video of anything that moves. It shows you what it followed, saves the motion in your project, and can use it again on any part. In a terminal, it is this.</p>
+        </div>
+        <div class="code">
+          <pre tabindex="0" role="region" aria-label="Bring your own reference"><code>npx playwright install chromium
+npx physics-anything film door.mov
+npx physics-anything film door.mov --at 180,95 --name door
+npx physics-anything materials door --on card</code></pre>
+          <button type="button" class="btn">Copy</button>
+        </div>
+      </section>
+      <section>
+        <div><h2>In a terminal</h2><p>Prints the CSS. Needs Node 20 or newer.</p></div>
+        <div class="code">
+          <pre tabindex="0" role="region" aria-label="In a terminal"><code>npx physics-anything materials ball --on card --ms 900</code></pre>
+          <button type="button" class="btn">Copy</button>
+        </div>
+      </section>
+      <section>
+        <div><h2>In your own code</h2><p>The same CSS as a string.</p></div>
+        <div class="code">
+          <pre tabindex="0" role="region" aria-label="In your own code"><code>import { materialCss } from 'physics-anything';
+
+materialCss('ball', { component: 'card', durationMs: 900 });</code></pre>
+          <button type="button" class="btn">Copy</button>
+        </div>
+      </section>
+      <section>
+        <div>
+          <h2>Check a site you already have</h2>
+          <p>Opens it in a real browser and finds motion that stutters, shifts the page or ignores reduced motion. This runs on your computer, not here.</p>
+        </div>
+        <div class="code">
+          <pre tabindex="0" role="region" aria-label="Check a site you already have"><code>npx playwright install chromium
+npx physics-anything audit http://localhost:3000 --prompt</code></pre>
+          <button type="button" class="btn">Copy</button>
+        </div>
+      </section>
+    </div>
+    <p class="more"><a href="https://github.com/Benjaminnnnnn/physics-anything#readme">Read the full guide on GitHub</a></p>
+  </main>
+</template>

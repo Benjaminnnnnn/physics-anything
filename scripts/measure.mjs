@@ -6,7 +6,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import vm from 'node:vm';
+import * as readers from '../dist/reader/index.js'; // what "Film your own" uses. Build first: npm run build:server
 
 const root = path.resolve(import.meta.dirname, '..');
 const [id, ...flags] = process.argv.slice(2);
@@ -16,10 +16,6 @@ const M = JSON.parse(fs.readFileSync(file, 'utf8'));
 const sources = path.join(root, '.motion-lab/film-real/sources');
 const clip = fs.readdirSync(sources).find((f) => path.parse(f).name === id);
 if (!clip) throw new Error(`Put the clip at ${sources}/${id}.mp4 first. It comes from ${M.clip.url}`);
-
-// The website's own readers, so a material is read the way "Film your own" would read it.
-const html = fs.readFileSync(path.join(root, 'materials.html'), 'utf8');
-const readers = vm.runInNewContext(`${html.slice(html.indexOf('const med='), html.indexOf('/* ---------- physics'))};({colour,patch,mover,edge})`, { Math, Float32Array, Uint8Array, Uint8ClampedArray, Array });
 
 if (!M.read.follow) throw new Error(`${id} was not read by this script: ${M.read.by}`);
 const { start, seconds, fps, crop, size: [w, h], follow } = M.read;

@@ -1,0 +1,144 @@
+.quiz {
+  max-width: 760px;
+  margin: 0 auto;
+}
+.quiz h1 {
+  margin-bottom: 6px;
+}
+.quiz > p {
+  color: var(--ink2);
+  font-size: 17px;
+  margin-bottom: 20px;
+  text-wrap: pretty;
+}
+.stage {
+  position: relative;
+  height: 290px;
+  background: var(--paper);
+  border: 1px solid var(--line2);
+  border-radius: 3px;
+}
+.stage .u-row {
+  align-self: end;
+  margin-bottom: 84px;
+}
+.stage .item {
+  width: 56px;
+  height: 56px;
+  padding: 14px;
+  border-radius: 18px;
+}
+.stage .dock {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.stage .ui {
+  background: none;
+}
+.stage:after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 83px;
+  border-bottom: 1.5px solid var(--line);
+}
+.stage .item {
+  --g: #6b7383;
+}
+.picks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 16px 0;
+}
+.picks .btn {
+  height: 52px;
+  font-size: 16px;
+}
+.picks .btn.yes {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+  opacity: 1;
+}
+.picks .btn.no {
+  background: var(--red-t);
+  border-color: var(--red);
+  color: var(--red);
+  opacity: 1;
+}
+.bar5 {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+.bar5 li {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: #ccd3da;
+}
+.bar5 li.y {
+  background: var(--blue);
+}
+.bar5 li.n {
+  background: var(--red);
+}
+.bar5 li.c {
+  background: var(--ink);
+}
+.say2 {
+  min-height: 52px;
+  font-size: 16px;
+}
+.quiz h1 {
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+  text-wrap: balance;
+}
+@media (max-width: 760px) {
+  .picks {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stage {
+    height: 240px;
+  }
+  .stage .item {
+    width: 44px;
+    height: 44px;
+    padding: 11px;
+  }
+}
+thead th,
+thead td {
+  font-weight: 600;
+  font-size: 13px;
+  padding-top: 0;
+}
+
+
+thead th,
+thead td {
+  font-weight: 600;
+  font-size: 13px;
+  padding-top: 0;
+}
+#again {
+  min-width: 92px;
+  margin-top: 14px;
+}
+.quiz .buttons {
+  margin-top: 22px;
+}
+.quiz .buttons a {
+  margin-left: 6px;
+}
+.page .quiz h2 {
+  margin-top: 28px;
+}

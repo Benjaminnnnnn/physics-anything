@@ -1,0 +1,25 @@
+<!-- Real frames, and the measured path on top. "soft" is for clips much taller or wider than the frame: they fade into a blurred copy of themselves. -->
+<template id="reel">
+  <svg class="cam reel" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <svg class="film" preserveAspectRatio="none"><image /></svg>
+    <g class="live" fill="none" stroke="#ff4a30" stroke-linecap="round" stroke-linejoin="round"><path class="trail" opacity=".8" /><g class="marks"></g></g>
+  </svg>
+</template>
+<template id="reel-soft">
+  <svg class="cam reel" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient><stop stop-color="#fff" stop-opacity="0" /><stop offset=".16" stop-color="#fff" /><stop offset=".84" stop-color="#fff" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
+      <mask maskUnits="userSpaceOnUse"><rect /></mask>
+    </defs>
+    <svg class="back" preserveAspectRatio="xMidYMid slice"><image /></svg>
+    <g class="soft"><svg class="film" preserveAspectRatio="none"><image /></svg></g>
+    <g class="live" fill="none" stroke="#ff4a30" stroke-linecap="round" stroke-linejoin="round"><path class="trail" opacity=".8" /><g class="marks"></g></g>
+  </svg>
+</template>
+<!-- A motion someone filmed: only its numbers were kept, never the video, so a ball follows the path. -->
+<template id="traced">
+  <svg class="cam" aria-hidden="true">
+    <g class="path" fill="none" stroke="var(--red)" vector-effect="non-scaling-stroke" opacity=".34"></g>
+    <g class="live"><circle r="1" fill="url(#gRubber)" /><ellipse cx="-.36" cy="-.46" rx=".26" ry=".16" transform="rotate(-32)" fill="#fff" opacity=".6" /></g>
+  </svg>
+</template>

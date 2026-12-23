@@ -1,5 +1,5 @@
 name: Website
-# materials.html is the website. Every pull request uses it like a visitor would; main also publishes it.
+# materials.html is the website, built from site/ and committed. npm test checks that it is up to date. Every pull request uses it like a visitor would; main also publishes it.
 on:
   push:
     branches: [main]

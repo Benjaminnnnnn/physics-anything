@@ -21,7 +21,7 @@ Needs Node 20 or newer. Auditing websites also needs Chromium: `npx playwright i
    - `measured.json`: the clip, its author and license, where to look, one point per frame, and the numbers read from them. `node scripts/measure.mjs your-id` fills in the points.
    - `footage.avif`: the real frames, cut by `node scripts/footage.mjs your-id` (needs ffmpeg). Keep faces and other people out of the crop.
    - `motion.ts`: turns the numbers into motion.
-4. **Add a check** to `tests/measured.test.mjs` that works your numbers out from the points, and the same formula to `POSE` in `materials.html`. Then run `npm run materials`, which fills in the page and the list of sources.
+4. **Add a check** to `tests/measured.test.mjs` that works your numbers out from the points. Then add what the chart should draw to `CHARTS` in `site/motion/chart.js`, and run `npm run materials`, which builds the page and the list of sources.
 5. **Try it:** `npm run build && node dist/cli.js materials your-id`
 6. **Record its picture:** `npm run media -- your-id` (needs ffmpeg).
 
