@@ -21,14 +21,15 @@ export const coin: Material = {
     ['Wobbles left', 'time left to the power 0.56'],
     ['Same in four spins', '0.54 to 0.61'],
     ['Match to that rule', '99.9%'],
+    ['Lean with ten wobbles left', 'about 8°'],
     ['Real speed', 'unknown, slow motion'],
   ],
-  how: 'We read the tilt in every frame and timed each turn. Most things slow down as they stop. A coin speeds up. Its last few wobbles are too quick for the clip, so there we carry the same rule on. How far it leans is only a rough reading.',
+  how: 'We timed every turn in four spins, then traced the rim through the end of one. Most things slow down as they stop. A coin speeds up, while its lean fades with the time left. The last few wobbles are too quick for the clip, so there we carry the same rule on. Yours leans twice as far as the coin, or a small badge would hardly show it.',
   parts: [
     {
       pose: (t, D, push) => {
         const left = 1 - clamp(t / D);
-        return { r: 16 * Math.sqrt(left) * Math.cos(TAU * count(push) * left ** QUICKEN) };
+        return { r: 16 * left * Math.cos(TAU * count(push) * left ** QUICKEN) };
       },
     },
   ],
